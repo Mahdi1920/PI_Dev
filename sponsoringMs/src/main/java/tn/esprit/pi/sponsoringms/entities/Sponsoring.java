@@ -5,7 +5,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.mongodb.core.mapping.Document;
 import tn.starter.shared.mongo.entities.BaseEntity;
 
-@Document(collection = "sponsoring")
+@Document(collection = "evenement")
 @Getter
 @Setter
 @ToString
@@ -16,6 +16,6 @@ import tn.starter.shared.mongo.entities.BaseEntity;
 public class Sponsoring extends BaseEntity {
 	Double amount;
 	Double duration;
-	long sponsorId;
-	long eventId;
+	String sponsorId;
+	String eventId;
 }
