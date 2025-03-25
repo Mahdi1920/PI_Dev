@@ -4,7 +4,6 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.mongodb.core.mapping.Document;
 import tn.starter.shared.mongo.entities.BaseEntity;
-
 import java.time.LocalDate;
 
 @Document(collection = "sponsoring")
