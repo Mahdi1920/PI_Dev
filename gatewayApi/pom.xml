@@ -9,7 +9,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>tn.esprit.pi</groupId>
-    <artifactId>gatwayApi</artifactId>
+    <artifactId>gatewayApi</artifactId>
     <version>1.0</version>
     <name>gatwayApi</name>
     <description>gatwayApi</description>
