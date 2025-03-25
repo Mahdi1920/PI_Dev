@@ -7,13 +7,12 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="gatwayApi" />
+        <module name="gatewayApi" />
         <module name="shared" />
         <module name="discoveryServer" />
         <module name="configServer" />
-        <module name="sponsoringMs" />
       </profile>
-      <profile name="Annotation profile for userMS" enabled="true">
+      <profile name="Annotation profile for sponsoringMs" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -23,14 +22,18 @@
           <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.6.3/mapstruct-1.6.3.jar" />
         </processorPath>
         <module name="userMS" />
+        <module name="sponsoringMs" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="gatwayApi" target="17" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="configServer" options="-parameters" />
       <module name="discoveryServer" options="-parameters" />
-      <module name="gatwayApi" options="-parameters" />
+      <module name="gatewayApi" options="-parameters" />
       <module name="sponsoringMs" options="-parameters" />
       <module name="userMS" options="-parameters" />
     </option>
