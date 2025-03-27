@@ -1,4 +1,4 @@
-package tn.esprit.pi.sponsorms.controllers.v1;
+package tn.esprit.pi.sponsorms.controllers;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMapping;
