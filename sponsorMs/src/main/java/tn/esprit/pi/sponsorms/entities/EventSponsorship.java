@@ -1,11 +1,13 @@
-package tn.esprit.pi.sponsoringms.entities;
+package tn.esprit.pi.sponsorms.entities;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.mongodb.core.mapping.Document;
 import tn.starter.shared.mongo.entities.BaseEntity;
 
-@Document(collection = "evenement")
+import java.math.BigDecimal;
+import java.time.LocalDate;
+@Document(collection = "event_sponsorships")
 @Getter
 @Setter
 @ToString
@@ -13,9 +15,9 @@ import tn.starter.shared.mongo.entities.BaseEntity;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Sponsoring extends BaseEntity {
-	Double amount;
-	Double duration;
-	String sponsorId;
+public class EventSponsorship extends BaseEntity {
 	String eventId;
+	String sponsorId;
+	String dealId;
+	double amount;
 }
