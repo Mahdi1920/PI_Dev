@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>tn.esprit.pi</groupId>
-	<artifactId>sponsoringMs</artifactId>
+	<artifactId>sponsorMs</artifactId>
 	<version>1.0</version>
-	<name>sponsoringMs</name>
-	<description>sponsoringMs</description>
+	<name>sponsorMs</name>
+	<description>sponsorMs</description>
 	<url/>
 	<licenses>
 		<license/>
