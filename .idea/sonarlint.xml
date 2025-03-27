@@ -4,6 +4,7 @@
     <option name="moduleMapping">
       <map>
         <entry key="gatewayApi" value="gatwayApi" />
+        <entry key="sponsorMs" value="sponsoringMs" />
       </map>
     </option>
   </component>

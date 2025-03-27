@@ -10,6 +10,7 @@
         <option value="$PROJECT_DIR$/shared/pom.xml" />
         <option value="$PROJECT_DIR$/sponsoringMs/pom.xml" />
         <option value="$PROJECT_DIR$/userMS/pom.xml" />
+        <option value="$PROJECT_DIR$/sponsorMs/pom.xml" />
       </list>
     </option>
   </component>
