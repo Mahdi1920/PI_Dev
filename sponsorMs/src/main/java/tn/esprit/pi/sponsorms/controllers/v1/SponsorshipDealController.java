@@ -1,13 +1,13 @@
-package tn.esprit.pi.sponsoringms.controllers;
+package tn.esprit.pi.sponsorms.controllers.v1;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import tn.starter.shared.common.dto.SponsoringDTO;
+import tn.starter.shared.common.dto.SponsorshipDealDTO;
 import tn.starter.shared.mongo.controllers.GenericController;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/sponsoring/")
-public class SponsoringController extends GenericController<SponsoringDTO,String> {
+@RequestMapping("/api/sponsorshipdeal/")
+public class SponsorshipDealController extends GenericController<SponsorshipDealDTO,String> {
 }
