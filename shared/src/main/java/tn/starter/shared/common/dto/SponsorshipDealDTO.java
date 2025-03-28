@@ -1,7 +1,6 @@
 package tn.starter.shared.common.dto;
 
 import tn.starter.shared.common.enums.Level;
-
 import java.time.LocalDate;
 import java.util.List;
 
