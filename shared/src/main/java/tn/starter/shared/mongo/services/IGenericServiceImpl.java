@@ -2,11 +2,9 @@ package tn.starter.shared.mongo.services;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.mongodb.repository.MongoRepository;
 import tn.starter.shared.common.mappers.GenericMapper;
 import tn.starter.shared.mongo.entities.BaseEntity;
 import tn.starter.shared.mongo.repositories.BaseRepository;
-
 import java.util.List;
 
 @Slf4j
