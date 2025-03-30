@@ -31,7 +31,6 @@ public class ISponsorshipServiceImpl implements ISponsorshipDealInterface /*exte
 		sponsorshipDeal.setSponsorId(sponsorId);
 
 		SponsorshipDeal savedDeal = sponsorshipDealRepository.save(sponsorshipDeal);
-
 		// 🔹 Send confirmation email
 		emailService.sendSponsorshipConfirmation(sponsorEmail, sponsorName, sponsorshipDealDTO.contractDetails());
 		return sponsorshipDealMapper.toDto(savedDeal);

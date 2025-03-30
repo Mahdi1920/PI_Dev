@@ -5,9 +5,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.data.mongodb.config.EnableMongoAuditing;
 
-@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class, HibernateJpaAutoConfiguration.class})
+@SpringBootApplication
 @ComponentScan(basePackages = {"tn.esprit.pi.sponsorms", "tn.starter.shared.common.utils"}) // Ensure that KeycloakUtils is in the scanned package
+@EnableMongoAuditing
 public class SponsorMsApplication {
 
 	public static void main(String[] args) {
