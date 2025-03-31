@@ -20,6 +20,7 @@ import java.util.List;
 public class SponsorshipDeal extends BaseEntity {
 	String sponsorId;
 	String eventId;
+	String organizerId;
 	Level sponsorshipLevel;
 	List<String> benefits;
 	String contractDetails;

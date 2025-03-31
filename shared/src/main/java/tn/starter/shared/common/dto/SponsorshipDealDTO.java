@@ -8,6 +8,7 @@ public record SponsorshipDealDTO(
 		String id,
 		String sponsorId,
 		String eventId,
+		String organizerId,
 		Level sponsorshipLevel,
 		List<String> benefits,
 		String contractDetails,

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
 import tn.esprit.pi.sponsorms.mappers.SponsorshipDealMapper;
 import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
+import tn.starter.shared.common.dto.EventDTO;
 import tn.starter.shared.common.dto.SponsorshipDealDTO;
 import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.mongo.services.IGenericService;
@@ -19,9 +20,12 @@ public class ISponsorshipServiceImpl implements ISponsorshipDealInterface /*exte
 	private final SponsorshipDealMapper sponsorshipDealMapper;
 	private final KeycloakUtils keycloakUtils;
 	private final EmailService emailService;
+	private final INotificationInterface notificationService;
+	private final IEventInterface eventService;
 
 	public SponsorshipDealDTO createDeal(SponsorshipDealDTO sponsorshipDealDTO) {
 		SponsorshipDeal sponsorshipDeal = sponsorshipDealMapper.toEntity(sponsorshipDealDTO);
+		EventDTO event = eventService.getEventById(sponsorshipDealDTO.eventId());
 
 		// 🔹 Get Current Sponsor ID & Email from Keycloak
 		String sponsorId = keycloakUtils.getCurrentUserId();
@@ -29,10 +33,21 @@ public class ISponsorshipServiceImpl implements ISponsorshipDealInterface /*exte
 		String sponsorName = keycloakUtils.getCurrentUserName();
 
 		sponsorshipDeal.setSponsorId(sponsorId);
+		sponsorshipDeal.setOrganizerId(event.organizerId());
+		//sponsorshipDeal.setEventId(event.id());
 
 		SponsorshipDeal savedDeal = sponsorshipDealRepository.save(sponsorshipDeal);
-		// 🔹 Send confirmation email
-		emailService.sendSponsorshipConfirmation(sponsorEmail, sponsorName, sponsorshipDealDTO.contractDetails());
+		// 🔹 Send Confirmation Email to Sponsor and Organizer
+		//emailService.sendSponsorshipConfirmation(sponsorEmail, sponsorName, sponsorshipDealDTO.getContractDetails());
+		//emailService.notifyOrganizerOfSponsorship(sponsorshipDeal.getOrganizerEmail(), sponsorName, event.getTitle());
+
+// 🔹 Send Confirmation Email to Sponsor
+		emailService.sendEmail(sponsorEmail, "Sponsorship Deal Confirmed",
+				"Dear " + sponsorName + ",\n\nYour sponsorship deal has been confirmed!");
+
+		// 🔹 Send Email to Event Organizer
+		emailService.sendEmail(event.organizerEmail(), "New Sponsorship Deal",
+				"Dear " + event.organizerName() + ",\n\nA sponsor has joined your event: " + event.title());
 		return sponsorshipDealMapper.toDto(savedDeal);
 	}
 
