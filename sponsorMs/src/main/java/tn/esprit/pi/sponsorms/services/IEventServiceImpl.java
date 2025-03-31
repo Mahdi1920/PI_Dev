@@ -1,0 +1,42 @@
+package tn.esprit.pi.sponsorms.services;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import tn.esprit.pi.sponsorms.entities.Event;
+import tn.esprit.pi.sponsorms.mappers.EventMapper;
+import tn.esprit.pi.sponsorms.repositories.EventRepository;
+import tn.starter.shared.common.dto.EventDTO;
+import tn.starter.shared.common.utils.KeycloakUtils;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class IEventServiceImpl implements IEventInterface {
+
+	private final EventRepository eventRepository;
+	private final EventMapper eventMapper;
+	private final KeycloakUtils keycloakUtils;
+
+	@Override
+	public EventDTO addEvent(EventDTO eventdto) {
+
+		String organizerId = keycloakUtils.getCurrentUserId();
+		String organizerEmail = keycloakUtils.getCurrentUserEmail();
+		String organizerName = keycloakUtils.getCurrentUserName();
+
+		Event event = eventMapper.toEntity(eventdto);
+		log.info("Adding dto event: " + eventdto.toString());
+		log.info("Adding entity event: " + event.toString());
+		event.setOrganizerId(organizerId);
+		event.setOrganizerEmail(organizerEmail);
+		event.setOrganizerName(organizerName);
+
+		return eventMapper.toDto(eventRepository.save(event));
+	}
+
+	public EventDTO getEventById(String eventId) {
+		return eventMapper.toDto(eventRepository.findById(eventId)
+				.orElseThrow(() -> new IllegalArgumentException("Event not found")));
+	}
+}

@@ -46,6 +46,7 @@ public class SecurityConfig {
 			"/swagger-resources",
 			"/swagger-resources/**",
 			"/swagger-ui/**",
+			"/ws/**"
 	};
 
 
