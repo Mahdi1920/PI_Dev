@@ -7,6 +7,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import java.io.Serializable;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -19,8 +20,8 @@ public class BaseEntity implements Serializable {
 	String id;
 
 	@CreatedDate
-	Instant createdAt;
+	LocalDate createdAt;
 
 	@LastModifiedDate
-	Instant updatedAt;
+	LocalDate updatedAt;
 }
