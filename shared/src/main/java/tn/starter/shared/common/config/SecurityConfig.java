@@ -19,28 +19,33 @@ import org.springframework.core.convert.converter.Converter;
 import java.util.*;
 import java.util.stream.Stream;
 import static java.util.stream.Collectors.toSet;
+import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
+
 	@Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}")
 	String jwkSetUri;
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http.
-				sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+		http
+				.cors(withDefaults())
+				.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.csrf(csrf -> csrf.disable())
 				.authorizeHttpRequests((authorize) -> authorize.requestMatchers(AUTH_WHITELIST).permitAll())
 				.authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
-				.oauth2ResourceServer(oAuth2ResourceServerConfigurer -> oAuth2ResourceServerConfigurer.jwt(jwt -> jwt.jwtAuthenticationConverter(new JwtAuthConverter())));
+				.oauth2ResourceServer(oAuth2ResourceServerConfigurer ->
+						oAuth2ResourceServerConfigurer.jwt(jwt ->
+								jwt.jwtAuthenticationConverter(new JwtAuthConverter())));
 
 		return http.build();
 	}
 
+
 	private static final String[] AUTH_WHITELIST = {
-			// -- Swagger UI v3
 			"/v3/api-docs/**",
 			"/v2/api-docs",
 			"/swagger-resources",
@@ -48,7 +53,6 @@ public class SecurityConfig {
 			"/swagger-ui/**",
 			"/ws/**"
 	};
-
 
 	public class JwtAuthConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 		@Override
@@ -62,14 +66,22 @@ public class SecurityConfig {
 		}
 
 		private Collection<? extends GrantedAuthority> extractResourceRoles(Jwt jwt) {
-			var resourceAccess = new HashMap<>(jwt.getClaim("resource_access"));
+			Map<String, Object> resourceAccess = jwt.getClaim("resource_access");
 
-			var eternal = (Map<String, List<String>>) resourceAccess.get("account");
+			if (resourceAccess == null || !resourceAccess.containsKey("account")) {
+				return Collections.emptyList();
+			}
 
-			var roles = eternal.get("roles");
+			Map<String, List<String>> accountRoles = (Map<String, List<String>>) resourceAccess.get("account");
+			List<String> roles = accountRoles.get("roles");
+
+			if (roles == null) {
+				return Collections.emptyList();
+			}
 
 			return roles.stream()
 					.map(role -> new SimpleGrantedAuthority("ROLE_" + role.replace("-", "_")))
 					.collect(toSet());
-		}	}
+		}
+	}
 }

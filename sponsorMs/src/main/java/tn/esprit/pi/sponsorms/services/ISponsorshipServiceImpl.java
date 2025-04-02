@@ -48,6 +48,12 @@ public class ISponsorshipServiceImpl implements ISponsorshipDealInterface /*exte
 		// 🔹 Send Email to Event Organizer
 		emailService.sendEmail(event.organizerEmail(), "New Sponsorship Deal",
 				"Dear " + event.organizerName() + ",\n\nA sponsor has joined your event: " + event.title());
+
+//		String message = "A new sponsorship deal has been created for your event!";
+//		notificationService.sendNotification(savedDeal.getOrganizerId(), message);
+		// Notify organizer when deal is added
+		String organizerId = savedDeal.getOrganizerId();
+		notificationService.sendNotification(organizerId, sponsorName);
 		return sponsorshipDealMapper.toDto(savedDeal);
 	}
 
