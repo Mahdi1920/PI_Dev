@@ -17,7 +17,6 @@ public class NotificationController {
 	private final INotificationInterface notificationService;
 	private final NotificationRepository notificationRepository;
 
-
 	// 🔹 Get User Notifications (secured)
 	@GetMapping("{userId}")
 	public List<Notification> getUserNotifications(@PathVariable String userId) {
@@ -25,9 +24,14 @@ public class NotificationController {
 	}
 
 	// 🔹 Mark as Read
-	@PutMapping("/{id}/read")
+	@PutMapping("{id}/read-one")
 	public void markAsRead(@PathVariable String id) {
 		notificationService.markAsRead(id);
+	}
+
+	@PutMapping("{userId}/read-all")
+	public void markAllAsRead(@PathVariable String userId) {
+		notificationService.markAllAsRead(userId);
 	}
 
 	// 🔹 Test Sending Notification (for debugging)
