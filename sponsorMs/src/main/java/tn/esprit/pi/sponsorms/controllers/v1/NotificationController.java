@@ -1,6 +1,7 @@
 package tn.esprit.pi.sponsorms.controllers.v1;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.sponsorms.entities.Notification;
 import tn.esprit.pi.sponsorms.repositories.NotificationRepository;
@@ -8,6 +9,7 @@ import tn.esprit.pi.sponsorms.services.INotificationInterface;
 import java.security.Principal;
 import java.util.List;
 
+@Slf4j
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/v1/notifications/")
@@ -17,9 +19,9 @@ public class NotificationController {
 
 
 	// 🔹 Get User Notifications (secured)
-	@GetMapping("")
-	public List<Notification> getUserNotifications(Principal principal) {
-		return notificationService.getUserNotifications(principal.getName());
+	@GetMapping("{userId}")
+	public List<Notification> getUserNotifications(@PathVariable String userId) {
+		return notificationService.getUserNotifications(userId);
 	}
 
 	// 🔹 Mark as Read
@@ -29,8 +31,8 @@ public class NotificationController {
 	}
 
 	// 🔹 Test Sending Notification (for debugging)
-	@PostMapping("/send")
-	public void sendTestNotification(@RequestParam String userId, @RequestParam String message) {
-		notificationService.sendNotification(userId, message);
+	@PostMapping("/send/{userId}/{notification}")
+	public void sendTestNotification(@PathVariable String userId, @PathVariable Notification notification) {
+		notificationService.sendNotification(userId,notification);
 	}
 }

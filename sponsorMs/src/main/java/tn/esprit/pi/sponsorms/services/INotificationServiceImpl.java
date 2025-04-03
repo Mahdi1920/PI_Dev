@@ -19,19 +19,19 @@ public class INotificationServiceImpl implements INotificationInterface{
 	private final KeycloakUtils keycloakUtils;
 
 	// 🔹 Save and Send Notification in Real-Time
-	public void sendNotification(String userId, String message) {
-		Notification notification = new Notification();
-		notification.setRecipientUserId(userId);
-		notification.setMessage(message);
-		notificationRepository.save(notification);
-
+	public void sendNotification(String userId, Notification notification) {
+		log.info("Sending notification to {} with payload {} ",  userId,notification);
 		// Send notification via WebSocket
-		messagingTemplate.convertAndSend("/topic/notifications/" + userId, notification);
+		messagingTemplate.convertAndSendToUser(userId,"/notification"  , notification);
+		// save notification after send
+		notificationRepository.save(notification);
 	}
 
 	// 🔹 Get All Notifications for a User
 	public List<Notification> getUserNotifications(String userId) {
-		return notificationRepository.findByRecipientUserIdOrderByIdDesc(userId);
+		userId= keycloakUtils.getCurrentUserId();
+		log.info(userId);
+		return notificationRepository.findNotificationByRecipientUserIdAndRead(userId,false);
 	}
 
 	// 🔹 Mark Notification as Read

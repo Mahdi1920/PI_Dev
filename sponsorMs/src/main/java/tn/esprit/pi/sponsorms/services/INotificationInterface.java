@@ -6,6 +6,6 @@ import java.util.List;
 
 public interface INotificationInterface {
 	List<Notification> getUserNotifications(String userId);
-	void sendNotification(String organizerId, String sponsorName);
+	void sendNotification(String userId, Notification notification);
 	void markAsRead(String notificationId);
 }

@@ -16,5 +16,5 @@ import tn.starter.shared.mongo.entities.BaseEntity;
 public class Notification extends BaseEntity {
 	String recipientUserId;
 	String message;
-	boolean isRead;
+	boolean read;
 }

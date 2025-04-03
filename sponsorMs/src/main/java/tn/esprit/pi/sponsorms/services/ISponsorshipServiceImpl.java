@@ -2,6 +2,7 @@ package tn.esprit.pi.sponsorms.services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.pi.sponsorms.entities.Notification;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
 import tn.esprit.pi.sponsorms.mappers.SponsorshipDealMapper;
 import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
@@ -37,23 +38,21 @@ public class ISponsorshipServiceImpl implements ISponsorshipDealInterface /*exte
 		//sponsorshipDeal.setEventId(event.id());
 
 		SponsorshipDeal savedDeal = sponsorshipDealRepository.save(sponsorshipDeal);
-		// 🔹 Send Confirmation Email to Sponsor and Organizer
-		//emailService.sendSponsorshipConfirmation(sponsorEmail, sponsorName, sponsorshipDealDTO.getContractDetails());
-		//emailService.notifyOrganizerOfSponsorship(sponsorshipDeal.getOrganizerEmail(), sponsorName, event.getTitle());
 
-// 🔹 Send Confirmation Email to Sponsor
-		emailService.sendEmail(sponsorEmail, "Sponsorship Deal Confirmed",
+		// 🔹 Send Confirmation Email to Sponsor
+			emailService.sendEmail(sponsorEmail, "Sponsorship Deal Confirmed",
 				"Dear " + sponsorName + ",\n\nYour sponsorship deal has been confirmed!");
-
 		// 🔹 Send Email to Event Organizer
-		emailService.sendEmail(event.organizerEmail(), "New Sponsorship Deal",
+			emailService.sendEmail(event.organizerEmail(), "New Sponsorship Deal",
 				"Dear " + event.organizerName() + ",\n\nA sponsor has joined your event: " + event.title());
-
-//		String message = "A new sponsorship deal has been created for your event!";
-//		notificationService.sendNotification(savedDeal.getOrganizerId(), message);
 		// Notify organizer when deal is added
-		String organizerId = savedDeal.getOrganizerId();
-		notificationService.sendNotification(organizerId, sponsorName);
+			String organizerId = savedDeal.getOrganizerId();
+			Notification notification =Notification.builder()
+					.recipientUserId(organizerId)
+					.message((new StringBuilder("You have a new sponsorship deal for your event ").append(event.title()).append(" check your email for more details ")).toString())
+					.read(false)
+					.build();
+		notificationService.sendNotification(organizerId, notification);
 		return sponsorshipDealMapper.toDto(savedDeal);
 	}
 
