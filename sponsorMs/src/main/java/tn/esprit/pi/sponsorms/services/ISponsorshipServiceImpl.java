@@ -69,6 +69,7 @@ public class ISponsorshipServiceImpl implements ISponsorshipDealInterface /*exte
 			String organizerId = savedDeal.getOrganizerId();
 			Notification notification =Notification.builder()
 					.receiverUserId(organizerId)
+					.senderUserId(sponsorId)
 					.message((new StringBuilder("You have a new sponsorship deal for your event ").append(event.title()).append(" check your email for more details ")).toString())
 					.read(false)
 					.build();

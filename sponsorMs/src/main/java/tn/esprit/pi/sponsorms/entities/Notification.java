@@ -14,7 +14,8 @@ import tn.starter.shared.mongo.entities.BaseEntity;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Notification extends BaseEntity {
-	String recipientUserId;
+	String receiverUserId;
+	String senderUserId;
 	String message;
 	boolean read;
 }
