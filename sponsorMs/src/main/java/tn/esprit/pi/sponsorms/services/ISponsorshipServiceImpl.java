@@ -9,8 +9,6 @@ import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
 import tn.starter.shared.common.dto.EventDTO;
 import tn.starter.shared.common.dto.SponsorshipDealDTO;
 import tn.starter.shared.common.utils.KeycloakUtils;
-import tn.starter.shared.mongo.services.IGenericService;
-import tn.starter.shared.mongo.services.IGenericServiceImpl;
 import java.util.List;
 
 @Service
@@ -31,28 +29,51 @@ public class ISponsorshipServiceImpl implements ISponsorshipDealInterface /*exte
 		// 🔹 Get Current Sponsor ID & Email from Keycloak
 		String sponsorId = keycloakUtils.getCurrentUserId();
 		String sponsorEmail = keycloakUtils.getCurrentUserEmail();
-		String sponsorName = keycloakUtils.getCurrentUserName();
+		String sponsorFirstName =keycloakUtils.getCurrentUserFirstName();
+		String sponsorLastName =keycloakUtils.getCurrentUserLastName();
 
 		sponsorshipDeal.setSponsorId(sponsorId);
 		sponsorshipDeal.setOrganizerId(event.organizerId());
-		//sponsorshipDeal.setEventId(event.id());
 
 		SponsorshipDeal savedDeal = sponsorshipDealRepository.save(sponsorshipDeal);
 
+		//email subject
+		String sponsorSubject = "Sponsorship Deal Confirmed";
+		//email body
+		String sponsorText = "<h2>Thank you ,"  + sponsorFirstName + " " + sponsorLastName + "!</h2>" +
+				"<p>Your sponsorship deal has been confirmed.</p>" +
+				"<p><strong>Details:</strong> " + savedDeal.getContractDetails() + "</p>" +
+				"<p>Best Regards,<br/>The Street League Team</p>";
+
 		// 🔹 Send Confirmation Email to Sponsor
-			emailService.sendEmail(sponsorEmail, "Sponsorship Deal Confirmed",
-				"Dear " + sponsorName + ",\n\nYour sponsorship deal has been confirmed!");
+			emailService.sendEmail(sponsorEmail, sponsorSubject, sponsorText);
+
+		//email send to
+		String organizerEmail = event.organizerEmail();
+		//email subject
+		String organizerSubject = "New Event Sponsorship Deal";
+		//event name
+		String eventTitle = event.title();
+		//organizer name
+		String organizerFirstName = event.organizerName();
+		//email body
+		String organizerText = "<h2>Dear "+ organizerFirstName + " ,</h2>" +
+				"<p><strong>" + sponsorFirstName + " " + sponsorLastName + "</strong> has agreed to sponsor your event: <strong>" + eventTitle + "</strong>.</p>" +
+				"<p>Best regards,</p>" +
+				"<p><strong>Event Sponsorship Team</strong></p>";
+
 		// 🔹 Send Email to Event Organizer
-			emailService.sendEmail(event.organizerEmail(), "New Sponsorship Deal",
-				"Dear " + event.organizerName() + ",\n\nA sponsor has joined your event: " + event.title());
+			emailService.sendEmail(organizerEmail, organizerSubject, organizerText);
+
 		// Notify organizer when deal is added
 			String organizerId = savedDeal.getOrganizerId();
 			Notification notification =Notification.builder()
-					.recipientUserId(organizerId)
+					.receiverUserId(organizerId)
 					.message((new StringBuilder("You have a new sponsorship deal for your event ").append(event.title()).append(" check your email for more details ")).toString())
 					.read(false)
 					.build();
 		notificationService.sendNotification(organizerId, notification);
+
 		return sponsorshipDealMapper.toDto(savedDeal);
 	}
 

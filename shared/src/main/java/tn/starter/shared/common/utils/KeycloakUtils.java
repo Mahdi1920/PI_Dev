@@ -1,9 +1,11 @@
 package tn.starter.shared.common.utils;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class KeycloakUtils {
 
@@ -20,5 +22,14 @@ public class KeycloakUtils {
 	public String getCurrentUserName() {
 		Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 		return jwt.getClaim("preferred_username");
+	}
+
+	public String getCurrentUserFirstName() {
+		Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+		return jwt.getClaim("given_name");
+	}
+	public String getCurrentUserLastName() {
+		Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+		return jwt.getClaim("family_name");
 	}
 }
