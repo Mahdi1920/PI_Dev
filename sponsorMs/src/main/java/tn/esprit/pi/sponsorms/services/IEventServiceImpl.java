@@ -8,11 +8,12 @@ import tn.esprit.pi.sponsorms.mappers.EventMapper;
 import tn.esprit.pi.sponsorms.repositories.EventRepository;
 import tn.starter.shared.common.dto.EventDTO;
 import tn.starter.shared.common.utils.KeycloakUtils;
+import tn.starter.shared.mongo.services.IGenericServiceImpl;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class IEventServiceImpl implements IEventInterface {
+public class IEventServiceImpl extends IGenericServiceImpl<EventDTO, Event,String> implements IEventInterface {
 
 	private final EventRepository eventRepository;
 	private final EventMapper eventMapper;
@@ -23,11 +24,9 @@ public class IEventServiceImpl implements IEventInterface {
 
 		String organizerId = keycloakUtils.getCurrentUserId();
 		String organizerEmail = keycloakUtils.getCurrentUserEmail();
-		String organizerName = keycloakUtils.getCurrentUserName();
+		String organizerName = keycloakUtils.getCurrentUserFirstName() + " " + keycloakUtils.getCurrentUserLastName();
 
 		Event event = eventMapper.toEntity(eventdto);
-		log.info("Adding dto event: " + eventdto.toString());
-		log.info("Adding entity event: " + event.toString());
 		event.setOrganizerId(organizerId);
 		event.setOrganizerEmail(organizerEmail);
 		event.setOrganizerName(organizerName);

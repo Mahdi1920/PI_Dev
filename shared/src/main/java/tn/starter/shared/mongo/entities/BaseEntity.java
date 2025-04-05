@@ -5,6 +5,8 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -21,8 +23,10 @@ public class BaseEntity implements Serializable {
 	String id;
 
 	@CreatedDate
-	LocalDateTime createdAt;
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+	LocalDate createdAt;
 
 	@LastModifiedDate
-	LocalDateTime updatedAt;
+	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+	LocalDate updatedAt;
 }

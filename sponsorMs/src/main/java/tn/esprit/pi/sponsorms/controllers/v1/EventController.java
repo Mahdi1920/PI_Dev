@@ -4,11 +4,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.sponsorms.services.IEventInterface;
 import tn.starter.shared.common.dto.EventDTO;
+import tn.starter.shared.mongo.controllers.GenericController;
 
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/v1/event/")
-public class EventController {
+public class EventController extends GenericController<EventDTO,String> {
 
 	private final IEventInterface eventService;
 

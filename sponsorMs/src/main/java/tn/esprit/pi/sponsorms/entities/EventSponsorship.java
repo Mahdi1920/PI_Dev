@@ -17,7 +17,5 @@ import java.time.LocalDate;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class EventSponsorship extends BaseEntity {
 	String eventId;
-	String sponsorId;
 	String dealId;
-	double amount;
 }
