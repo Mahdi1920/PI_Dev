@@ -1,19 +1,20 @@
 package tn.esprit.pi.forumms.entities;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import tn.starter.shared.jpa.entities.BaseEntity;
 
 @Entity
 @Getter
-@Setter
-@NoArgsConstructor
+@ToString
 @AllArgsConstructor
+@NoArgsConstructor
+@Setter
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class Commentaire extends BaseEntity {
 
-public class Commentaire {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String content;
+    String contenu;
 
     @ManyToOne
-    private Poste poste;
+    Poste poste;
 }

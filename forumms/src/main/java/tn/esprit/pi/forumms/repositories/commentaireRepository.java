@@ -1,7 +1,7 @@
 package tn.esprit.pi.forumms.repositories;
 
-import org.springframework.data.jpa.repository.JpaRepository;
 import tn.esprit.pi.forumms.entities.Commentaire;
+import tn.starter.shared.jpa.repositories.BaseRepository;
 
-public interface commentaireRepository extends JpaRepository<Commentaire,Long>  {
+public interface commentaireRepository extends BaseRepository<Commentaire,Long> {
 }

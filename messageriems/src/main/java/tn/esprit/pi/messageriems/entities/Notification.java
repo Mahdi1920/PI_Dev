@@ -1,11 +1,21 @@
 package tn.esprit.pi.messageriems.entities;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import tn.starter.shared.mongo.entities.BaseEntity;
+
+@Getter
+@ToString
+@AllArgsConstructor
+@NoArgsConstructor
+@Setter
 @Document(collection = "notifications")
-public class Notification {
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class Notification extends BaseEntity {
     @Id
-    private String id;
-    private String userId;
-    private String message;
-    private boolean seen;
+    String id;
+     String userId;
+     String message;
+     boolean seen;
 }

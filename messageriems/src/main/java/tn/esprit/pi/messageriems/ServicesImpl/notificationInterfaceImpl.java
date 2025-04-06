@@ -19,4 +19,12 @@ public class notificationInterfaceImpl {
     public List<Notification> getUserNotifications(String userId) {
         return notificationRepository.findByUserId(userId);
     }
+
+    public String deleteNotification(String notificationId) {
+        if (!notificationRepository.existsById(notificationId)) {
+            return "Notification non trouvée";
+        }
+        notificationRepository.deleteById(notificationId);
+        return "Notification supprimée avec succès";
+    }
 }

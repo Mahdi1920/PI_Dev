@@ -2,23 +2,28 @@ package tn.esprit.pi.forumms.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
+import tn.starter.shared.jpa.entities.BaseEntity;
+
 import java.util.ArrayList;
 import java.util.List;
 
-
 @Entity
 @Getter
-@Setter
-@NoArgsConstructor
+@ToString
 @AllArgsConstructor
-public class Poste {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String title;
-    private String content;
+@NoArgsConstructor
+@Setter
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class Poste extends BaseEntity {
+
+    String title;
+    String content;
 
     @OneToMany(mappedBy = "poste", cascade = CascadeType.ALL)
-    private List<Commentaire> commentaires = new ArrayList<>();
+   List<Commentaire> commentaires = new ArrayList<>();
 
+   /* @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;  // L'utilisateur qui a créé le post */
 }
