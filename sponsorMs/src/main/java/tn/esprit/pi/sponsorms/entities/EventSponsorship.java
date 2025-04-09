@@ -5,8 +5,6 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.mongodb.core.mapping.Document;
 import tn.starter.shared.mongo.entities.BaseEntity;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 @Document(collection = "event_sponsorships")
 @Getter
 @Setter

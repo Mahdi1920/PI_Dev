@@ -51,6 +51,4 @@ public class INotificationServiceImpl implements INotificationInterface{
 		}
 		notificationRepository.saveAll(notifications);
 	}
-
-
 }

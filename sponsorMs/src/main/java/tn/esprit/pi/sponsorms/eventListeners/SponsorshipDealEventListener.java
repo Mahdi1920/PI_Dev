@@ -8,7 +8,6 @@ import org.springframework.data.mongodb.core.mapping.event.BeforeConvertEvent;
 import org.springframework.stereotype.Component;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
-import tn.esprit.pi.sponsorms.entities.Event;
 import tn.esprit.pi.sponsorms.entities.EventSponsorship;
 import tn.esprit.pi.sponsorms.entities.Notification;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
@@ -20,7 +19,6 @@ import tn.esprit.pi.sponsorms.services.IEventInterface;
 import tn.esprit.pi.sponsorms.services.INotificationInterface;
 import tn.starter.shared.common.dto.EventDTO;
 import tn.starter.shared.common.utils.KeycloakUtils;
-
 import java.io.IOException;
 
 @Slf4j

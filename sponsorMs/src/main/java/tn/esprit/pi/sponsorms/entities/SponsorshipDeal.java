@@ -28,4 +28,5 @@ public class SponsorshipDeal extends BaseEntity {
 	LocalDate startDate;
 	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
 	LocalDate endDate;
+	boolean status = false;
 }

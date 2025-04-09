@@ -10,17 +10,15 @@ import tn.starter.shared.mongo.controllers.GenericController;
 @RestController
 @RequestMapping("/api/v1/event/")
 public class EventController extends GenericController<EventDTO,String> {
-
 	private final IEventInterface eventService;
 
 	@PostMapping("")
 	public EventDTO addEvent(@RequestBody EventDTO event) {
 		return eventService.addEvent(event);
 	}
+
 	@GetMapping("{eventId}")
 	public EventDTO getEventById(@PathVariable String eventId) {
 		return eventService.getEventById(eventId);
 	}
-
-
 }

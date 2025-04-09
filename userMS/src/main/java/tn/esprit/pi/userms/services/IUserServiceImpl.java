@@ -5,8 +5,8 @@ import org.springframework.stereotype.Service;
 import tn.esprit.pi.userms.entities.User;
 import tn.esprit.pi.userms.mappers.UserMappers;
 import tn.esprit.pi.userms.repositories.UserRepository;
-import tn.starter.shared.common.dto.UserDTO;
-import tn.starter.shared.jpa.services.IGenericServiceImpl;
+import tn.esprit.pi.shared.common.dto.UserDTO;
+import tn.esprit.pi.shared.jpa.services.IGenericServiceImpl;
 @Service
 @RequiredArgsConstructor
 public class IUserServiceImpl extends IGenericServiceImpl<UserDTO,User,Long> implements IUserService {
