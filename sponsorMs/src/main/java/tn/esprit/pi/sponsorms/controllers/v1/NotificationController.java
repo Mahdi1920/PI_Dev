@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.sponsorms.entities.Notification;
-import tn.esprit.pi.sponsorms.repositories.NotificationRepository;
 import tn.esprit.pi.sponsorms.services.INotificationInterface;
 import java.util.List;
 
