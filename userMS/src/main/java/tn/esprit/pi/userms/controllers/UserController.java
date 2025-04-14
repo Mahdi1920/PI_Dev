@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.pi.userms.entities.User;
 import tn.esprit.pi.userms.services.IUserService;
-import tn.esprit.pi.shared.common.dto.UserDTO;
-import tn.esprit.pi.shared.jpa.controllers.GenericController;
+import tn.starter.shared.common.dto.UserDTO;
+import tn.starter.shared.jpa.controllers.GenericController;
 
 @RequiredArgsConstructor
 @RestController

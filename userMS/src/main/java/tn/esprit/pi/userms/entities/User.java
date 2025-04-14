@@ -3,7 +3,7 @@ package tn.esprit.pi.userms.entities;
 import jakarta.persistence.Entity;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import tn.esprit.pi.shared.jpa.entities.BaseEntity;
+import tn.starter.shared.jpa.entities.BaseEntity;
 
 @Entity
 @Getter
