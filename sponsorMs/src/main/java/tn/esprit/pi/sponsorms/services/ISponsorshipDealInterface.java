@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface ISponsorshipDealInterface extends IGenericService<SponsorshipDealDTO,String> {
 	List<SponsorshipDealDTO> getDealsBySponsor(String sponsorId);
+	SponsorshipDealDTO cancelDeal(String dealId);
+	List<SponsorshipDealDTO> getDealsByEvent(String eventId);
 }

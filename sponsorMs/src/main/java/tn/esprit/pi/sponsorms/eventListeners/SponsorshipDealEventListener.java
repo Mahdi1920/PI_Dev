@@ -14,10 +14,12 @@ import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
 import tn.esprit.pi.sponsorms.mappers.EventMapper;
 import tn.esprit.pi.sponsorms.mappers.SponsorshipDealMapper;
 import tn.esprit.pi.sponsorms.repositories.EventSponsorshipRepository;
+import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
 import tn.esprit.pi.sponsorms.services.EmailService;
 import tn.esprit.pi.sponsorms.services.IEventInterface;
 import tn.esprit.pi.sponsorms.services.INotificationInterface;
 import tn.starter.shared.common.dto.EventDTO;
+import tn.starter.shared.common.enums.SponsorsheapDealStatus;
 import tn.starter.shared.common.utils.KeycloakUtils;
 import java.io.IOException;
 
@@ -33,6 +35,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	private final SponsorshipDealMapper sponsorshipDealMapper;
 	private final EventMapper eventMapper;
 	private final EventSponsorshipRepository eventSponsorshipRepository;
+	private final SponsorshipDealRepository sponsorshipDealRepository;
 
 	public String generateContractHtml(SponsorshipDeal deal, EventDTO event) {
 		Context context = new Context();
@@ -49,6 +52,14 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	@Override
 	public void onBeforeConvert(BeforeConvertEvent<SponsorshipDeal> event) {
 		SponsorshipDeal deal = event.getSource();
+		boolean dealAlreadyExists = sponsorshipDealRepository.existsById(deal.getId());
+
+		// If the deal exists in DB, then it's an update → skip sending mail
+		if (dealAlreadyExists) {
+			log.info("status updated");
+			return;
+		}
+		deal.setStatus(SponsorsheapDealStatus.PENDING);
 		deal.setSponsorId(keycloakUtils.getCurrentUserId());
 	}
 
@@ -59,10 +70,16 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		String sponsorName=keycloakUtils.getCurrentUserFirstName() + " " + keycloakUtils.getCurrentUserLastName();
 
 		SponsorshipDeal deal = eventListener.getSource();
-		log.info("deal : " + deal);
+		// ✅ Check if this deal already existed
+		boolean dealAlreadyExists = sponsorshipDealRepository.existsById(deal.getId());
+
+		// If the deal exists in DB, then it's an update → skip sending mail
+		if (dealAlreadyExists) {
+			log.info("SponsorshipDeal already exists → not sending email/notification.");
+			return;
+		}
+
 		EventDTO event = eventService.retrieveById(deal.getEventId());
-		log.info("event id : " + event.id());
-		log.info("event : " + event);
 
 		String filename ="Contract " + event.title() + ".pdf" ;
 		String pdfContent = generateContractHtml(deal,event);

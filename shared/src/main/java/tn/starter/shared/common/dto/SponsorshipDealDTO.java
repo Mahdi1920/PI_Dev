@@ -1,8 +1,8 @@
 package tn.starter.shared.common.dto;
 
 import tn.starter.shared.common.enums.Level;
-
-import java.time.LocalDate;
+import tn.starter.shared.common.enums.SponsorsheapDealStatus;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public record SponsorshipDealDTO(
@@ -13,6 +13,10 @@ public record SponsorshipDealDTO(
 		List<String> benefits,
 		String contractDetails,
 		double amount,
-		LocalDate startDate,
-		LocalDate endDate
+		boolean paymentStatus,
+		LocalDateTime startDate,
+		LocalDateTime endDate,
+		LocalDateTime createdAt,
+		LocalDateTime updatedAt,
+		SponsorsheapDealStatus status
 ) {}
