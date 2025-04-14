@@ -6,6 +6,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.format.annotation.DateTimeFormat;
 import tn.starter.shared.mongo.entities.BaseEntity;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Document(collection = "events")
 @Getter
@@ -18,12 +19,11 @@ import java.time.LocalDate;
 public class Event extends BaseEntity {
 	String title;
 	String description;
-	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-	LocalDate startDate;
-	@DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-	LocalDate endDate;
+	LocalDateTime startDate;
+	LocalDateTime endDate;
 	String location;
 	String organizerId;
 	String organizerName;
 	String organizerEmail;
+	boolean sponsorship = false;
 }

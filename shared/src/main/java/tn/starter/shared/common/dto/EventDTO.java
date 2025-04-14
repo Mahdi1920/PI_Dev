@@ -11,6 +11,7 @@ public record EventDTO(
 		String location,
 		String organizerId,
 		String organizerName,
-		String organizerEmail
+		String organizerEmail,
+		boolean sponsorship
 ) {
 }
