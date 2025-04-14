@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface SponsorshipDealRepository extends BaseRepository<SponsorshipDeal,String> {
 	List<SponsorshipDeal> findBySponsorId(String sponsorId);
+	List<SponsorshipDeal> findByEventId(String eventId);
 }
