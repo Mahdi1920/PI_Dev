@@ -52,15 +52,17 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	@Override
 	public void onBeforeConvert(BeforeConvertEvent<SponsorshipDeal> event) {
 		SponsorshipDeal deal = event.getSource();
-		boolean dealAlreadyExists = sponsorshipDealRepository.existsById(deal.getId());
-
-		// If the deal exists in DB, then it's an update → skip sending mail
-		if (dealAlreadyExists) {
-			log.info("status updated");
-			return;
+//		deal.setStatus(SponsorsheapDealStatus.PENDING);
+//		deal.setSponsorId(keycloakUtils.getCurrentUserId());
+		// Only set status if it's a new deal
+		if (deal.getStatus() == null) {
+			deal.setStatus(SponsorsheapDealStatus.PENDING);
 		}
-		deal.setStatus(SponsorsheapDealStatus.PENDING);
-		deal.setSponsorId(keycloakUtils.getCurrentUserId());
+
+		// Only set sponsorId if it's null (i.e., not previously persisted)
+		if (deal.getSponsorId() == null) {
+			deal.setSponsorId(keycloakUtils.getCurrentUserId());
+		}
 	}
 
 	@Override
@@ -78,14 +80,15 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 			log.info("SponsorshipDeal already exists → not sending email/notification.");
 			return;
 		}
+		else{
 
 		EventDTO event = eventService.retrieveById(deal.getEventId());
-
+		log.info("event : "+event);
 		String filename ="Contract " + event.title() + ".pdf" ;
 		String pdfContent = generateContractHtml(deal,event);
-		String sponsorSubject = "Sponsorship Deal Confirmed";
+		String sponsorSubject = "Sponsorship pre Confirmation";
 		String sponsorText = "<h2>Thank you ,"  + sponsorName + "!</h2>" +
-				"<p>Your sponsorship deal has been confirmed.</p>" +
+				"<p>Your sponsorship deal has been pre confirmed,<br> the event organizer will be confirm the deal.</p>" +
 				"<p><strong>Details:</strong> " + deal.getContractDetails() + "</p>" +
 				"<p>Best Regards,<br/>Street League Team</p>";
 		String organizerId = event.organizerId();
@@ -94,7 +97,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		String eventTitle = event.title();
 		String organizerName = event.organizerName();
 		String organizerText = "<h2>Dear "+ organizerName + " ,</h2>" +
-				"<p><strong>" + sponsorName + "</strong> has agreed to sponsor your event: <strong>" + eventTitle + "</strong>.</p>" +
+				"<p><strong>" + sponsorName + "</strong> has agreed to sponsor your event: <strong>" + eventTitle + "</strong>,<br>Please confirm or reject the deal</p>" +
 				"<p>Best regards,</p>" +
 				"<p><strong>Street League Team</strong></p>";
 
@@ -108,7 +111,13 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 
 		// 🔹 Send Confirmation Email to Sponsor
 		try {
-			emailService.sendEmail(sponsorEmail, sponsorSubject, sponsorText,filename,pdfContent);
+			emailService.sendEmail(sponsorEmail,
+					sponsorSubject,
+					sponsorText,
+					"Confirm Deal",
+					"http://127.0.0.1:8083/sponsorms/api/v1/event/" + deal.getId() + "confirm",
+					filename,
+					pdfContent);
 		} catch (
 				IOException e) {
 			throw new RuntimeException(e);
@@ -116,7 +125,13 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 
 		// 🔹 Send Email to Event Organizer
 		try {
-			emailService.sendEmail(organizerEmail, organizerSubject, organizerText,filename,pdfContent);
+			emailService.sendEmail(organizerEmail,
+					organizerSubject,
+					organizerText,
+					null,
+					null,
+					filename,
+					pdfContent);
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}
@@ -131,4 +146,5 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 				.build();
 		notificationService.sendNotification(organizerId, notification);
 	}
+		}
 }
