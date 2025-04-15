@@ -8,17 +8,27 @@ import tn.starter.shared.mongo.controllers.GenericController;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/v1/event/")
+@RequestMapping("/api/v1/event")
 public class EventController extends GenericController<EventDTO,String> {
 	private final IEventInterface eventService;
 
-	@PostMapping("")
+	@PostMapping
 	public EventDTO addEvent(@RequestBody EventDTO event) {
 		return eventService.addEvent(event);
 	}
 
-	@GetMapping("{eventId}")
+	@GetMapping("/{eventId}")
 	public EventDTO getEventById(@PathVariable String eventId) {
 		return eventService.getEventById(eventId);
+	}
+
+	@PutMapping("/{dealId}/confirm")
+	public boolean confirmDeal(@PathVariable String dealId) {
+		return eventService.confirmDeal(dealId);
+	}
+
+	@PutMapping("/{dealId}/reject")
+	public boolean rejectDeal(@PathVariable String dealId) {
+		return eventService.rejectDeal(dealId);
 	}
 }
