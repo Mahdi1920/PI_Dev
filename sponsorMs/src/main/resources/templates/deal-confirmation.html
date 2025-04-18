@@ -86,8 +86,8 @@
 </head>
 <body>
 <div class="card" id="confirmationCard">
-    <h2>Do you confirm the deal?</h2>
     <p th:text="'Deal For : ' + ${title} + ' Event'"></p>
+    <h2 th:if="${!dealActionDone}">Do you confirm the deal?</h2>
 
     <!-- Dynamic message with class based on type -->
     <p th:if="${message}"
