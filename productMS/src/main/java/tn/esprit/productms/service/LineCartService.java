@@ -1,0 +1,7 @@
+package tn.esprit.productms.service;
+
+import tn.starter.shared.common.dto.LineCartDTO;
+import tn.starter.shared.jpa.services.IGenericService;
+
+public interface LineCartService extends IGenericService<LineCartDTO,Long> {
+}
