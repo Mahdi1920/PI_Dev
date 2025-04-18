@@ -44,7 +44,7 @@ public class IEventServiceImpl extends IGenericServiceImpl<EventDTO, Event,Strin
 	}
 
 	@Override
-	public boolean confirmDeal(String dealId) {
+	public String confirmDeal(String dealId) {
 		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new IllegalArgumentException("Deal not found"));
 		Event event =eventRepository.findById(deal.getEventId()).orElseThrow(() -> new IllegalArgumentException("Event not found"));
 
@@ -52,18 +52,19 @@ public class IEventServiceImpl extends IGenericServiceImpl<EventDTO, Event,Strin
 		sponsorshipDealRepository.save(deal);
 
 		event.setSponsorship(true);
+		log.info("event updated : "+event);
 		eventRepository.save(event);
 
-		return deal.getStatus().equals(SponsorsheapDealStatus.CONFIRMED);
+		return "✅ Deal " + dealId + " confirmed!";
 	}
 
 	@Override
-	public boolean rejectDeal(String dealId) {
+	public String rejectDeal(String dealId) {
 		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new IllegalArgumentException("Deal not found"));
 
 		deal.setStatus(SponsorsheapDealStatus.REJECTED);
 		sponsorshipDealRepository.save(deal);
 
-		return deal.getStatus().equals(SponsorsheapDealStatus.REJECTED);
+		return "❌ Deal " + dealId + " rejected!";
 	}
 }

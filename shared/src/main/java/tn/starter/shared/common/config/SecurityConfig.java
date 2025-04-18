@@ -46,9 +46,8 @@ public class SecurityConfig {
 			"/v3/api-docs/**",
 			"/v2/api-docs", "/swagger-resources", "/swagger-resources/**",
 			"/swagger-ui/**",
-			// welcome test rest endpoints
-			"/access/**","/login","/api/auth/register",
-			"/ws/**"
+			"/ws/**",
+			"/api/deal/**"
 
 	};
 

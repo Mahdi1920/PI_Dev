@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Deal Confirmation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 100px;
+            background-color: #f4f4f7;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: inline-block;
+        }
+
+        .button {
+            background-color: #004aad;
+            color: white;
+            padding: 12px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .button.reject {
+            background-color: #e74c3c;
+        }
+
+        .message-success {
+            color: green;
+            font-weight: bold;
+        }
+
+        .message-error {
+            color: red;
+            font-weight: bold;
+        }
+
+        .button:disabled {
+            background-color: grey;
+            cursor: not-allowed;
+        }
+
+        /* Animation Styles */
+        .fade-out {
+            animation: fadeOut 1.5s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+
+        /* Success and Error Animations */
+        .fade-in {
+            animation: fadeIn 1s ease-in forwards;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+    </style>
+</head>
+<body>
+<div class="card" id="confirmationCard">
+    <h2>Do you confirm the deal?</h2>
+    <p th:text="'Deal For : ' + ${title} + ' Event'"></p>
+
+    <!-- Dynamic message with class based on type -->
+    <p th:if="${message}"
+       th:text="${message}"
+       th:classappend="${messageType == 'success'} ? 'message-success' : 'message-error'">
+    </p>
+
+    <!-- ✅ Confirm Button -->
+    <form th:action="@{/sponsorms/api/deal/confirm}" method="post" style="display:inline;" id="confirmForm">
+        <input type="hidden" name="dealId" th:value="${dealId}" />
+        <button class="button" type="submit" th:disabled="${dealActionDone}" id="confirmButton">Confirm</button>
+    </form>
+
+    <!-- ✅ Reject Button -->
+    <form th:action="@{/sponsorms/api/deal/reject}" method="post" style="display:inline;" id="rejectForm">
+        <input type="hidden" name="dealId" th:value="${dealId}" />
+        <button class="button reject" type="submit" th:disabled="${dealActionDone}" id="rejectButton">Reject</button>
+    </form>
+</div>
+
+<script>
+    // Add animation class when form is submitted
+    document.getElementById("confirmForm").addEventListener("submit", function(event) {
+        event.preventDefault(); // Prevent immediate form submission
+        document.getElementById("confirmationCard").classList.add("fade-out");
+
+        // Simulate a short delay before form submission to show the animation
+        setTimeout(function() {
+            document.getElementById("confirmForm").submit(); // Submit form after animation
+        }, 1500); // 1.5s delay for animation to complete
+    });
+
+    document.getElementById("rejectForm").addEventListener("submit", function(event) {
+        event.preventDefault(); // Prevent immediate form submission
+        document.getElementById("confirmationCard").classList.add("fade-out");
+
+        // Simulate a short delay before form submission to show the animation
+        setTimeout(function() {
+            document.getElementById("rejectForm").submit(); // Submit form after animation
+        }, 1500); // 1.5s delay for animation to complete
+    });
+
+    // Optional: Add a success or error message animation after form submission
+    // Example: Display a success message after form submission
+    function displayResultMessage(type) {
+        var messageElement = document.createElement("p");
+        if (type === "success") {
+            messageElement.className = "message-success fade-in";
+            messageElement.innerText = "Deal successfully confirmed!";
+        } else {
+            messageElement.className = "message-error fade-in";
+            messageElement.innerText = "Deal rejected.";
+        }
+        document.getElementById("confirmationCard").appendChild(messageElement);
+    }
+</script>
+</body>
+</html>
