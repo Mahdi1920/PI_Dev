@@ -13,17 +13,6 @@ import tn.starter.shared.mongo.controllers.GenericController;
 public class EventController extends GenericController<EventDTO,String> {
 	private final IEventInterface eventService;
 
-	@PostMapping
-	public EventDTO addEvent(@RequestBody EventDTO event) {
-		return eventService.addEvent(event);
-	}
-
-	@GetMapping("/{eventId}")
-	public EventDTO getEventById(@PathVariable String eventId) {
-		return eventService.getEventById(eventId);
-	}
-
-
 	@PutMapping("/{dealId}/confirm")
 	public String confirmDeal(@PathVariable String dealId) {
 		return eventService.confirmDeal(dealId);

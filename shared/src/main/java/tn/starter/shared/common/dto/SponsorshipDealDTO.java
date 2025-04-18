@@ -7,8 +7,10 @@ import java.util.List;
 
 public record SponsorshipDealDTO(
 		String id,
-		String sponsorId,
 		String eventId,
+		String sponsorId,
+		String sponsorName,
+		String sponsorEmail,
 		Level sponsorshipLevel,
 		List<String> benefits,
 		String contractDetails,

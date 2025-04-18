@@ -18,7 +18,6 @@ import tn.esprit.pi.sponsorms.services.IEventInterface;
 import tn.esprit.pi.sponsorms.services.INotificationInterface;
 import tn.starter.shared.common.dto.EventDTO;
 import tn.starter.shared.common.enums.SponsorsheapDealStatus;
-import tn.starter.shared.common.utils.KeycloakAdminService;
 import tn.starter.shared.common.utils.KeycloakUtils;
 import java.io.IOException;
 
@@ -33,7 +32,6 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	private final IEventInterface eventService;
 	private final EventMapper eventMapper;
 	private final EventSponsorshipRepository eventSponsorshipRepository;
-	private final KeycloakAdminService keycloakAdminService;
 
 	String to;
 	String subject;
@@ -74,6 +72,12 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		if (deal.getSponsorId() == null) {
 			deal.setSponsorId(keycloakUtils.getCurrentUserId());
 		}
+		if (deal.getSponsorName() == null) {
+			deal.setSponsorName(keycloakUtils.getCurrentUserFirstName() + " " + keycloakUtils.getCurrentUserLastName());
+		}
+		if(deal.getSponsorEmail() == null) {
+			deal.setSponsorEmail(keycloakUtils.getCurrentUserEmail());
+		}
 	}
 
 	@Override
@@ -81,17 +85,15 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		SponsorshipDeal deal = eventListener.getSource();
 		EventDTO event = eventService.retrieveById(deal.getEventId());
 
-		sponsorId = keycloakUtils.getCurrentUserId();
-		sponsorName = keycloakUtils.getCurrentUserFirstName() + " " + keycloakUtils.getCurrentUserLastName();
+		sponsorId = deal.getSponsorId();
+		sponsorName = deal.getSponsorName();
 		organizerId = event.organizerId();
 		eventTitle = event.title();
 		organizerName = event.organizerName();
 
 		if (deal.isNew()) {
-			sponsorId = keycloakUtils.getCurrentUserId();
-			sponsorName = keycloakUtils.getCurrentUserFirstName() + " " + keycloakUtils.getCurrentUserLastName();
-			filename ="Contract " + event.title() + ".pdf" ;
-			pdfContent = generateContractHtml(deal,event);
+			filename = "Contract " + event.title() + ".pdf";
+			pdfContent = generateContractHtml(deal, event);
 
 			// Automatically associate the event and the deal
 			EventSponsorship eventSponsorship = EventSponsorship.builder()
@@ -103,9 +105,9 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 
 			// 🔹 Send Pre-Confirmation Email to Sponsor
 			try {
-				to= keycloakUtils.getCurrentUserEmail();
-				subject="Sponsorship Pre-Confirmation";
-				body="<h2>Thank you, "  + sponsorName + " !</h2>" +
+				to = deal.getSponsorEmail();
+				subject = "Sponsorship For " + eventTitle + " Pre-Confirmation";
+				body = "<h2>Thank you, " + sponsorName + " !</h2>" +
 						"<p>We're excited to let you know that your sponsorship deal has been <strong>pre-confirmed</strong>. 🙌</p>" +
 						"<p>The event organizer will now review and either confirm or decline the deal shortly.</p>" +
 						"<p><strong>Contract Details:</strong></p>" +
@@ -113,6 +115,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 						"<br/>" +
 						"<p>We appreciate your support and look forward to collaborating with you!</p>" +
 						"<p>Best regards,<br/>🎯 Street League Team</p>";
+
 				emailService.sendEmail(
 						to,
 						subject,
@@ -137,7 +140,9 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 						"<p><strong>Best regards,</strong><br/>Street League Team</p>";
 				buttonUrl = "http://127.0.0.1:8083/sponsorms/api/deal/deal-confirmation?dealId=" + deal.getId();
 				buttonText = "View Deal";
-				emailService.sendEmail(to,
+
+				emailService.sendEmail(
+						to,
 						subject,
 						body,
 						buttonText,
@@ -149,28 +154,24 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 			}
 
 			// Notify organizer when a deal is added
-			Notification notification =Notification.builder()
+			Notification notification = Notification.builder()
 					.receiverUserId(organizerId)
 					.senderUserId(sponsorId)
-					.message((new StringBuilder("You have a new sponsorship deal for your event ").append(event.title()).append(" check your email for more details ")).toString())
+					.message((new StringBuilder("You have a new sponsorship deal for your event ").append(eventTitle).append(" check your email for more details ")).toString())
 					.read(false)
 					.build();
 			notificationService.sendNotification(organizerId, notification);
 		}
 		else {
 			SponsorsheapDealStatus status = deal.getStatus();
-			to = keycloakAdminService.getUserById(deal.getSponsorId()).getEmail();
-			sponsorId= keycloakAdminService.getUserById(deal.getSponsorId()).getId();
-			sponsorName=keycloakAdminService.getUserById(deal.getSponsorId()).getFirstName() + " " + keycloakAdminService.getUserById(deal.getSponsorId()).getLastName();
-			//to="elmahdi.chaabbouh@esprit.tn";
+			to = deal.getSponsorEmail();
 			if (to == null || to.isEmpty()) {
 				throw new IllegalStateException("Current user's email is missing.");
 			}
 
 			if (SponsorsheapDealStatus.CONFIRMED.equals(status)) {
 				try {
-
-					subject = "🎉 Congratulations! Your Sponsorship Deal Has Been Confirmed ✔️";
+					subject = "🎉 Congratulations! Your Sponsorship Deal For " + eventTitle + " Has Been Confirmed ✔️";
 					body = "<h2>Congratulations, " + sponsorName + " 🎊</h2>" +
 							"<p>We're thrilled to let you know that your sponsorship deal has been <strong>successfully confirmed</strong>! 🥳</p>" +
 							"<p>Thank you for partnering with us and supporting the Street League initiative. 🙌</p>" +
@@ -193,7 +194,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 				Notification notification =Notification.builder()
 						.receiverUserId(sponsorId)
 						.senderUserId(organizerId)
-						.message((new StringBuilder("Your Sponsorship Deal For Event ").append(event.title()).append(" Is Confirmed ")).toString())
+						.message((new StringBuilder("Your Sponsorship Deal For Event ").append(eventTitle).append(" Is Confirmed ")).toString())
 						.read(false)
 						.build();
 				notificationService.sendNotification(sponsorId, notification);
@@ -204,7 +205,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 					subject = "⚠️ Update on Your Sponsorship Deal Request";
 					body = "<h2>Hello, " + sponsorName + "</h2>" +
 							"<p>Thank you for your interest in partnering with us.</p>" +
-							"<p>After careful consideration, we regret to inform you that your sponsorship deal has been <strong>declined</strong> by the event organizer. ❌</p>" +
+							"<p>After careful consideration, we regret to inform you that your sponsorship deal for " + eventTitle + " has been <strong>declined</strong> by the event organizer. ❌</p>" +
 							"<p>Please don’t hesitate to reach out if you have any questions or would like to explore other partnership opportunities in the future. 🤝</p>" +
 							"<br/>" +
 							"<p>We truly appreciate your support and hope to collaborate with you soon.</p>" +
@@ -226,7 +227,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 				Notification notification =Notification.builder()
 						.receiverUserId(sponsorId)
 						.senderUserId(organizerId)
-						.message((new StringBuilder("Your Sponsorship Deal For Event ").append(event.title()).append(" Is Rejected ")).toString())
+						.message((new StringBuilder("Your Sponsorship Deal For Event ").append(eventTitle).append(" Is Rejected ")).toString())
 						.read(false)
 						.build();
 				notificationService.sendNotification(sponsorId, notification);

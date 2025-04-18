@@ -20,8 +20,10 @@ import java.util.List;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class SponsorshipDeal extends BaseEntity {
-	String sponsorId;
 	String eventId;
+	String sponsorId;
+	String sponsorName;
+	String sponsorEmail;
 	Level sponsorshipLevel;
 	List<String> benefits;
 	String contractDetails;
