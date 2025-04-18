@@ -25,10 +25,13 @@ public class ConfirmDealController {
 		// Pass the dealId to the Thymeleaf template
 		SponsorshipDeal deal = dealRepository.findById(dealId).orElseThrow(() -> new IllegalArgumentException("Deal not found"));
 		Event event = eventRepository.findById(deal.getEventId()).orElseThrow(() -> new IllegalArgumentException("Event not found"));
-
+		if(!deal.getStatus().equals(SponsorsheapDealStatus.PENDING)){
+			model.addAttribute("dealActionDone", true);
+		}else{
+			model.addAttribute("dealActionDone", false);
+		}
 		model.addAttribute("dealId", dealId);
 		model.addAttribute("title", event.getTitle());
-		model.addAttribute("dealActionDone", false);
 		return "deal-confirmation";  // This should match your template name (deal-confirmation.html)
 	}
 
