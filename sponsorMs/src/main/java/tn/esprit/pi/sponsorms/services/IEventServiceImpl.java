@@ -52,7 +52,6 @@ public class IEventServiceImpl extends IGenericServiceImpl<EventDTO, Event,Strin
 		sponsorshipDealRepository.save(deal);
 
 		event.setSponsorship(true);
-		log.info("event updated : "+event);
 		eventRepository.save(event);
 
 		return "✅ Deal " + dealId + " confirmed!";

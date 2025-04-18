@@ -18,27 +18,14 @@ import java.io.IOException;
 public class EmailService {
 	private final JavaMailSender mailSender;
 	private final TemplateEngine templateEngine;
-//	public void sendEmail(String to, String subject, String text,String filename,String htmlContent) throws IOException {
-//		byte[] pdfBytes = PdfGenerator.generatePdfFromHtml(htmlContent);
-//		try {
-//			MimeMessage message = mailSender.createMimeMessage();
-//			MimeMessageHelper helper = new MimeMessageHelper(message, true,"UTF-8");
-//			helper.setTo(to);
-//			helper.setSubject(subject);
-//			helper.setText(text, true);
-//			helper.addAttachment(filename, new ByteArrayResource(pdfBytes));
-//			mailSender.send(message);
-//		} catch (MessagingException e) {
-//			throw new RuntimeException("Failed to send email", e);
-//		}
-//	}
 
 	public void sendEmail(String to, String subject, String message, String buttonText, String buttonUrl, String filename, String htmlContent) throws IOException {
-		byte[] pdfBytes = PdfGenerator.generatePdfFromHtml(htmlContent);
+
 		try {
 			MimeMessage mimeMessage = mailSender.createMimeMessage();
 			MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
+			helper.setFrom("${MAIL_USERNAME}", "Street League Admin");
 			helper.setTo(to);
 			helper.setSubject(subject);
 
@@ -55,8 +42,11 @@ public class EmailService {
 			// 📩 Set HTML content
 			helper.setText(htmlBody, true);
 
-			// 📎 Attach PDF
-			helper.addAttachment(filename, new ByteArrayResource(pdfBytes));
+			if(htmlContent != null) {
+				byte[] pdfBytes = PdfGenerator.generatePdfFromHtml(htmlContent);// 📎 Attach PDF
+				assert pdfBytes != null;
+				helper.addAttachment(filename, new ByteArrayResource(pdfBytes));
+			}
 
 			// 🖼️ Embed image with CID
 			ClassPathResource logo = new ClassPathResource("static/images/logo.png");

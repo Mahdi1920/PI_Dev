@@ -47,7 +47,8 @@ public class SecurityConfig {
 			"/v2/api-docs", "/swagger-resources", "/swagger-resources/**",
 			"/swagger-ui/**",
 			"/ws/**",
-			"/api/deal/**"
+			"/api/deal/**",
+			"/admin/users/**",
 
 	};
 

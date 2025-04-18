@@ -2,6 +2,7 @@ package tn.esprit.pi.sponsorms.entities;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import tn.starter.shared.common.enums.Level;
@@ -28,4 +29,6 @@ public class SponsorshipDeal extends BaseEntity {
 	LocalDateTime startDate;
 	LocalDateTime endDate;
 	SponsorsheapDealStatus status ;
+	@Transient
+	boolean isNew;
 }
