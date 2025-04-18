@@ -1,7 +1,6 @@
 package tn.esprit.pi.sponsorms.controllers.v1;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.sponsorms.services.IEventInterface;
 import tn.starter.shared.common.dto.EventDTO;
