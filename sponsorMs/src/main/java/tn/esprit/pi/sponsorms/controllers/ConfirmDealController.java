@@ -30,8 +30,17 @@ public class ConfirmDealController {
 		}else{
 			model.addAttribute("dealActionDone", false);
 		}
+		if(deal.getStatus().equals(SponsorsheapDealStatus.CONFIRMED)){
+			model.addAttribute("messageType", "success");
+			model.addAttribute("message", "Deal confirmed successfully!");
+		}
+		if(deal.getStatus().equals(SponsorsheapDealStatus.REJECTED)){
+			model.addAttribute("message", "Deal rejected.");
+			model.addAttribute("messageType", "error");
+		}
 		model.addAttribute("dealId", dealId);
 		model.addAttribute("title", event.getTitle());
+
 		return "deal-confirmation";  // This should match your template name (deal-confirmation.html)
 	}
 

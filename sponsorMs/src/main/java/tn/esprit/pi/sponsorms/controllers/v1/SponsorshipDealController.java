@@ -2,7 +2,7 @@ package tn.esprit.pi.sponsorms.controllers.v1;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.sponsorms.services.ISponsorshipDealInterface;
 import tn.starter.shared.common.dto.SponsorshipDealDTO;
@@ -18,16 +18,41 @@ public class SponsorshipDealController extends GenericController<SponsorshipDeal
 	private final ISponsorshipDealInterface sponsorshipDealService;
 
 	@PutMapping("/{dealId}/cancel")
-	public SponsorshipDealDTO cancelDeal(@PathVariable String dealId) {
-		return sponsorshipDealService.cancelDeal(dealId);
+	public ResponseEntity<SponsorshipDealDTO> cancelDeal(@PathVariable String dealId) {
+		try {
+			SponsorshipDealDTO result = sponsorshipDealService.cancelDeal(dealId);
+			return ResponseEntity.ok(result);
+		} catch (Exception e) {
+			log.error("Error canceling deal: {}", dealId, e);
+			return ResponseEntity.status(500).body(null); // Customize error handling
+		}
 	}
 
 	@GetMapping("/sponsor/{sponsorId}")
-	public List<SponsorshipDealDTO> getDealsBySponsor(@PathVariable String sponsorId) {
-		return sponsorshipDealService.getDealsBySponsor(sponsorId);
+	public ResponseEntity<List<SponsorshipDealDTO>> getDealsBySponsor(@PathVariable String sponsorId) {
+		try {
+			List<SponsorshipDealDTO> deals = sponsorshipDealService.getDealsBySponsor(sponsorId);
+			if (deals.isEmpty()) {
+				return ResponseEntity.noContent().build();
+			}
+			return ResponseEntity.ok(deals);
+		} catch (Exception e) {
+			log.error("Error fetching deals for sponsor: {}", sponsorId, e);
+			return ResponseEntity.status(500).body(null);
+		}
 	}
+
 	@GetMapping("/event/{eventId}")
-	public List<SponsorshipDealDTO> getDealsByOrganiserEvent(@PathVariable String eventId) {
-		return sponsorshipDealService.getDealsByEvent(eventId);
+	public ResponseEntity<List<SponsorshipDealDTO>> getDealsByOrganiserEvent(@PathVariable String eventId) {
+		try {
+			List<SponsorshipDealDTO> deals = sponsorshipDealService.getDealsByEvent(eventId);
+			if (deals.isEmpty()) {
+				return ResponseEntity.noContent().build();
+			}
+			return ResponseEntity.ok(deals);
+		} catch (Exception e) {
+			log.error("Error fetching deals for event: {}", eventId, e);
+			return ResponseEntity.status(500).body(null);
+		}
 	}
 }

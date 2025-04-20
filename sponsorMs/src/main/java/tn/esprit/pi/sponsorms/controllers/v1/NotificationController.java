@@ -2,6 +2,7 @@ package tn.esprit.pi.sponsorms.controllers.v1;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.sponsorms.entities.Notification;
 import tn.esprit.pi.sponsorms.services.INotificationInterface;
@@ -16,18 +17,30 @@ public class NotificationController {
 
 	// 🔹 Get User Notifications (secured)
 	@GetMapping("{userId}")
-	public List<Notification> getUserNotifications(@PathVariable String userId) {
-		return notificationService.getUserNotifications(userId);
+	public ResponseEntity<List<Notification>> getUserNotifications(@PathVariable String userId) {
+		if (userId.trim().isEmpty()) {
+			return ResponseEntity.badRequest().build();  // Return 400 Bad Request if userId is invalid
+		}
+		List<Notification> notifications = notificationService.getUserNotifications(userId);
+		return notifications.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(notifications);
 	}
 
 	// 🔹 Mark as Read
 	@PutMapping("{id}/read-one")
-	public void markAsRead(@PathVariable String id) {
+	public ResponseEntity<Void> markAsRead(@PathVariable String id) {
+		if (id.trim().isEmpty()) {
+			return ResponseEntity.badRequest().build();  // Return 400 Bad Request if id is invalid
+		}
 		notificationService.markAsRead(id);
+		return ResponseEntity.ok().build();
 	}
 
 	@PutMapping("{userId}/read-all")
-	public void markAllAsRead(@PathVariable String userId) {
+	public ResponseEntity<Void> markAllAsRead(@PathVariable String userId) {
+		if (userId.trim().isEmpty()) {
+			return ResponseEntity.badRequest().build();  // Return 400 Bad Request if userId is invalid
+		}
 		notificationService.markAllAsRead(userId);
+		return ResponseEntity.ok().build();
 	}
 }

@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.sponsorms.entities.Event;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
+import tn.esprit.pi.sponsorms.exceptions.SponsorshipNotFoundException;
 import tn.esprit.pi.sponsorms.mappers.EventMapper;
 import tn.esprit.pi.sponsorms.repositories.EventRepository;
 import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
@@ -26,7 +27,7 @@ public class IEventServiceImpl extends IGenericServiceImpl<EventDTO, Event,Strin
 
 	@Override
 	public String confirmDeal(String dealId) {
-		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new IllegalArgumentException("Deal not found"));
+		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new SponsorshipNotFoundException("Sponsorship deal not found with ID: " + dealId));
 		Event event =eventRepository.findById(deal.getEventId()).orElseThrow(() -> new IllegalArgumentException("Event not found"));
 
 		deal.setStatus(SponsorsheapDealStatus.CONFIRMED);
@@ -40,7 +41,7 @@ public class IEventServiceImpl extends IGenericServiceImpl<EventDTO, Event,Strin
 
 	@Override
 	public String rejectDeal(String dealId) {
-		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new IllegalArgumentException("Deal not found"));
+		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new SponsorshipNotFoundException("Sponsorship deal not found with ID: " + dealId));
 
 		deal.setStatus(SponsorsheapDealStatus.REJECTED);
 		sponsorshipDealRepository.save(deal);

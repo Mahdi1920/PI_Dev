@@ -4,4 +4,5 @@ public record EventSponsorshipDTO(
 		String id,
 		String eventId,
 		String dealId
-) {}
+) {
+}

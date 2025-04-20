@@ -1,5 +1,7 @@
 package tn.esprit.pi.sponsorms.eventListeners;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.mongodb.core.mapping.event.AbstractMongoEventListener;
@@ -20,6 +22,7 @@ import tn.starter.shared.common.dto.EventDTO;
 import tn.starter.shared.common.enums.SponsorsheapDealStatus;
 import tn.starter.shared.common.utils.KeycloakUtils;
 import java.io.IOException;
+import java.util.Set;
 
 @Slf4j
 @Component
@@ -32,6 +35,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	private final IEventInterface eventService;
 	private final EventMapper eventMapper;
 	private final EventSponsorshipRepository eventSponsorshipRepository;
+	private final Validator validator;
 
 	String to;
 	String subject;
@@ -57,10 +61,27 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		return templateEngine.process("contract-template", context);
 	}
 
+	// Helper function to validate SponsorshipDeal using Hibernate Validator
+	private void validateSponsorshipDeal(SponsorshipDeal deal) {
+		Set<ConstraintViolation<SponsorshipDeal>> violations = validator.validate(deal);
+
+		if (!violations.isEmpty()) {
+			StringBuilder errorMessage = new StringBuilder("Validation errors: ");
+			for (ConstraintViolation<SponsorshipDeal> violation : violations) {
+				errorMessage.append(violation.getPropertyPath())
+						.append(": ")
+						.append(violation.getMessage())
+						.append("; ");
+			}
+			log.error(errorMessage.toString());
+			throw new IllegalArgumentException(errorMessage.toString());
+		}
+	}
 	@Override
 	public void onBeforeConvert(BeforeConvertEvent<SponsorshipDeal> event) {
 		SponsorshipDeal deal = event.getSource();
-
+		// Validate the SponsorshipDeal entity before processing
+		validateSponsorshipDeal(deal);
 		if (deal.getId() == null) {
 			deal.setNew(true);
 		}
