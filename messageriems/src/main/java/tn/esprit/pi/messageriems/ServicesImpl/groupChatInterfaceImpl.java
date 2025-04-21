@@ -4,13 +4,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.messageriems.entities.GroupChat;
+import tn.esprit.pi.messageriems.entities.Message;
 import tn.esprit.pi.messageriems.repositories.groupChatRepository;
+import tn.esprit.pi.messageriems.servicesInterfaces.groupChatInterface;
+import tn.starter.shared.common.dto.GroupChatDTO;
+import tn.starter.shared.common.dto.MessageDTO;
+import tn.starter.shared.mongo.services.IGenericServiceImpl;
 
 @AllArgsConstructor
 @Service
 @Slf4j
-public class groupChatInterfaceImpl {
-    @Autowired
+public class groupChatInterfaceImpl extends IGenericServiceImpl<GroupChatDTO, GroupChat,String> implements groupChatInterface {
+   /* @Autowired
     public groupChatRepository groupChatRepository;
 
     public GroupChat createGroupChat(GroupChat groupChat) {
@@ -46,5 +51,5 @@ public class groupChatInterfaceImpl {
         }
 
         return "L'utilisateur n'est pas membre du groupe";
-    }
+    } */
 }

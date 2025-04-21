@@ -16,14 +16,12 @@ import java.util.List;
 @Document(collection = "groupChats")
 public class GroupChat extends BaseEntity {
     @Id
-     String id;
-     String groupName;
-    //private List<String> Participants; // Stocke les IDs des Users
+    String id;
+    String groupName;
     List<String> messages; // Stocker les messages en texte brut
     boolean active = true;
     
     List<String> participants = new ArrayList<>();  // Liste des IDs des participants
-    public List<String> getParticipants() {
-        return participants; }
+
 
 }

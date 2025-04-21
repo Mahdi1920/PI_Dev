@@ -6,11 +6,15 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.messageriems.entities.GroupChat;
 import tn.esprit.pi.messageriems.servicesInterfaces.groupChatInterface;
+import tn.starter.shared.common.dto.GroupChatDTO;
+import tn.starter.shared.common.dto.MessageDTO;
+import tn.starter.shared.mongo.controllers.GenericController;
+
 @RestController
 @RequestMapping("/groupChats")
-public class groupChatController {
+public class groupChatController extends GenericController<GroupChatDTO, String> {
 
-        public groupChatInterface groupChatService;
+       /* public groupChatInterface groupChatService;
 
     @PostMapping
     public GroupChat createGroupChat(@RequestBody GroupChat groupChat) {
@@ -23,5 +27,5 @@ public class groupChatController {
     @DeleteMapping("/{groupId}/removeMember/{userId}")
     public ResponseEntity<String> removeMember(@PathVariable String groupId, @PathVariable String userId) {
         return ResponseEntity.ok(groupChatService.removeMember(groupId, userId));
-    }
+    } */
 }
