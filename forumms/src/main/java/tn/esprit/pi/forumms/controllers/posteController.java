@@ -10,11 +10,16 @@ import tn.starter.shared.jpa.controllers.GenericController;
 
 import java.util.List;
 import java.util.Optional;
+
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/postes")
-public class posteController extends GenericController<PosteDTO, Long> {
-   /* posteInterface posteService;
+public class posteController extends GenericController<PosteDTO, Long>
+{
+    //  private final posteInterface posteService;
+    /* public posteController(posteInterface posteService) {
+        this.posteService = posteService;
+    }
     @PostMapping
     public Poste publierPoste(@RequestBody Poste poste) {
         return posteService.publierPoste(poste);

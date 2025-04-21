@@ -1,16 +1,11 @@
 package tn.esprit.pi.forumms.controllers;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.pi.forumms.entities.Commentaire;
-import tn.esprit.pi.forumms.servicesInterfaces.commentaireInterface;
-import org.springframework.http.ResponseEntity;
 import tn.starter.shared.common.dto.CommentaireDTO;
 import tn.starter.shared.jpa.controllers.GenericController;
-
-import java.util.List;
-import java.util.Optional;
-
-@AllArgsConstructor
+@RequiredArgsConstructor
+//@AllArgsConstructor
 @RestController
 @RequestMapping("/commentaires")
 public class commentaireController extends  GenericController <CommentaireDTO, Long> {

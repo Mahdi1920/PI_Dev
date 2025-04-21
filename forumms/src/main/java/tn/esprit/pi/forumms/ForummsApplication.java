@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 @EnableJpaAuditing
 @SpringBootApplication
-@ComponentScan(basePackages = {"tn.esprit.pi.forumms", "tn.starter.shared.common"}) // Ensure that KeycloakUtils is in the scanned package
+//@ComponentScan(basePackages = {"tn.esprit.pi.forumms", "tn.starter.shared.common"}) // Ensure that KeycloakUtils is in the scanned package
 
 public class ForummsApplication {
 

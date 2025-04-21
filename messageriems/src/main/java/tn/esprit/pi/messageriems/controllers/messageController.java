@@ -7,14 +7,14 @@ import java.util.Optional;
 import tn.esprit.pi.messageriems.entities.Message;
 import tn.esprit.pi.messageriems.servicesInterfaces.messageInterface;
 import tn.starter.shared.common.dto.MessageDTO;
-import tn.starter.shared.jpa.controllers.GenericController;
+import tn.starter.shared.mongo.controllers.GenericController;
 
 import java.util.List;
 
 @AllArgsConstructor
 @RestController
 @RequestMapping("/messages")
-public class messageController extends GenericController<MessageDTO, Long> {
+public class messageController extends GenericController<MessageDTO, String> {
     /* messageInterface messageService;
     @PostMapping
     public Message sendMessage(@RequestBody Message message) {

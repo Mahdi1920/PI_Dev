@@ -1,4 +1,6 @@
 package tn.starter.shared.common.dto;
 
-public record PosteDTO (long id, String title, String content) {
+import java.util.List;
+
+public record PosteDTO (long id, String title, String content, List<CommentaireDTO> commentaires, String user) {
 }

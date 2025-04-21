@@ -2,17 +2,21 @@ package tn.starter.shared.jpa.services;
 
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import tn.starter.shared.common.mappers.GenericMapper;
-
+import tn.starter.shared.jpa.entities.BaseEntity;
+import tn.starter.shared.jpa.repositories.BaseRepository;
 import java.util.List;
 
 @Slf4j
-public class IGenericServiceImpl<DTO,T,ID> implements IGenericService<DTO,ID> {
+public class IGenericServiceImpl<DTO,T extends BaseEntity,ID> implements IGenericService<DTO,ID> {
 
-	JpaRepository<T, ID> repository;
+	@Autowired
+	BaseRepository<T , ID> repository;
+	@Autowired
 	GenericMapper<DTO, T> mapper;
 
+	@Transactional
 	@Override
 	public DTO add(DTO dto) {
 		return mapper.toDto(repository.save(mapper.toEntity(dto)));

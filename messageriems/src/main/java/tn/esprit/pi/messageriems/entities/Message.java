@@ -1,4 +1,32 @@
 package tn.esprit.pi.messageriems.entities;
+
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import tn.starter.shared.mongo.entities.BaseEntity;
+
+@Getter
+@ToString
+@AllArgsConstructor
+@NoArgsConstructor
+@Setter
+@Document(collection = "messages")
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class Message extends BaseEntity {
+
+    @Id
+    String id;
+
+    String texte;
+    String senderId;
+    String receiverId;
+    boolean seen;
+}
+
+
+
+/*package tn.esprit.pi.messageriems.entities;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -22,5 +50,5 @@ public class Message extends BaseEntity {
     private User sender;
 
     @ManyToOne
-    private User receiver; */
-}
+    private User receiver; /
+} */

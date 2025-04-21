@@ -1,23 +1,23 @@
 package tn.esprit.pi.messageriems.ServicesImpl;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.messageriems.entities.Message;
 import tn.esprit.pi.messageriems.servicesInterfaces.messageInterface;
 import tn.esprit.pi.messageriems.repositories.messageRepository;
 import tn.starter.shared.common.dto.MessageDTO;
-import tn.starter.shared.jpa.services.IGenericServiceImpl;
+import tn.starter.shared.mongo.services.IGenericServiceImpl;
 import java.util.List;
 import java.util.Optional;
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Service
 @Slf4j
 
 
-public class messageInterfaceImpl extends IGenericServiceImpl<MessageDTO,Message,Long> implements messageInterface{
+public class messageInterfaceImpl extends IGenericServiceImpl<MessageDTO,Message,String> implements messageInterface  {
     /* @Autowired
     public messageRepository messageRepository;
     @Override
