@@ -1,20 +1,23 @@
 package tn.starter.shared.mongo.controllers;
 
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import tn.starter.shared.mongo.services.IGenericService;
 import java.util.List;
-
+@Slf4j
 public class GenericController<DTO,ID> {
 	@Autowired
 	IGenericService<DTO,ID> genericService;
 
 	@PostMapping("/add")
-	public DTO add(@RequestBody DTO dto) {
+	public DTO add(@Valid @RequestBody DTO dto) {
+		log.info("dto: " +dto);
 		return genericService.add(dto);
 	}
 	@PutMapping("/put")
-	public DTO update(@RequestBody DTO dto) {
+	public DTO update(@Valid @RequestBody DTO dto) {
 		return genericService.update(dto);
 	}
 	@GetMapping("/getById/{id}")

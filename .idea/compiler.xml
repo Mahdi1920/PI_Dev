@@ -2,25 +2,42 @@
 <project version="4">
   <component name="CompilerConfiguration">
     <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
       <profile name="Maven default annotation processors profile" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="gatwayApi" />
+        <module name="ReservationMs" />
+        <module name="gatewayApi" />
         <module name="shared" />
-        <module name="userMS" />
-        <module name="discoveryServer" />
+        <module name="sponsorMs" />
         <module name="configServer" />
-        <module name="sponsoringMs" />
+        <module name="discoveryServer" />
+      </profile>
+      <profile name="Annotation profile for userMS" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/unknown/lombok-unknown.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.6.3/mapstruct-processor-1.6.3.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.6.3/mapstruct-1.6.3.jar" />
+        </processorPath>
+        <module name="userMS" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="gatwayApi" target="17" />
+      <module name="sponsoringMs" target="17" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="ReservationMs" options="-parameters" />
       <module name="configServer" options="-parameters" />
       <module name="discoveryServer" options="-parameters" />
-      <module name="gatwayApi" options="-parameters" />
-      <module name="sponsoringMs" options="-parameters" />
+      <module name="gatewayApi" options="-parameters" />
+      <module name="sponsorMs" options="" />
       <module name="userMS" options="-parameters" />
     </option>
   </component>
