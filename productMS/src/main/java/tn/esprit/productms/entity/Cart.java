@@ -16,7 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Cart extends BaseEntity {
-
+    Long user_id;
     Boolean commande;
     Boolean facture;
 

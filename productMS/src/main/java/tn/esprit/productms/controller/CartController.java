@@ -1,12 +1,28 @@
 package tn.esprit.productms.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import tn.esprit.productms.service.ICartService;
 import tn.starter.shared.common.dto.CartDTO;
 import tn.starter.shared.jpa.controllers.GenericController;
+
 @RestController
 @RequestMapping("/api/cart")
 @RequiredArgsConstructor
 public class CartController extends GenericController<CartDTO,Long> {
+
+    private final ICartService cartService;
+
+    @PutMapping("/{id}/confirm-commande")
+    public ResponseEntity<Void> confirmCommande(@PathVariable Long id) {
+        cartService.confirmCommande(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{id}/confirm-facture")
+    public ResponseEntity<Void> confirmFacture(@PathVariable Long id) {
+        cartService.confirmFacture(id);
+        return ResponseEntity.ok().build();
+    }
 }
