@@ -19,7 +19,6 @@ import java.time.Instant;
 public class BaseEntity implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Setter(AccessLevel.NONE)
 	long id;
 	@CreatedDate
 	@Column(updatable = false)
