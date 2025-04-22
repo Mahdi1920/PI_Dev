@@ -21,6 +21,7 @@ public class Produit extends BaseEntity {
     String nom;
     Double prix;
     String description;
+    int stock;
 
     @Enumerated(EnumType.STRING)
     Category category;
