@@ -33,7 +33,7 @@ public class SecurityConfig {
                 sessionManagement(sm-> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers(AUTH_WHITELIST).permitAll())
-                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/produit/getAll").hasRole("ADMIN"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/product/getAll").hasAnyRole("ADMIN"))
 
                 //.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/event/**").hasAnyRole("ADMIN","ORGANISATEUR"))
                 //.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))

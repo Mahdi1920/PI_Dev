@@ -13,9 +13,9 @@ import tn.starter.shared.jpa.controllers.GenericController;
 public class CartController extends GenericController<CartDTO,Long> {
 
     private final ICartService cartService;
-
     @PutMapping("/{id}/confirm-commande")
     public ResponseEntity<Void> confirmCommande(@PathVariable Long id) {
+
         cartService.confirmCommande(id);
         return ResponseEntity.ok().build();
     }

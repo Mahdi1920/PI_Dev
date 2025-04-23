@@ -2,25 +2,62 @@ package tn.esprit.productms.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 import tn.esprit.productms.entity.Cart;
 import tn.esprit.productms.mapper.CartMapper;
 import tn.esprit.productms.repository.CartRepository;
 import tn.starter.shared.common.dto.CartDTO;
+import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.jpa.services.IGenericServiceImpl;
+
+import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor
 public class CartServiceImpl extends IGenericServiceImpl<CartDTO, Cart, Long> implements ICartService {
 
     private final CartRepository cartRepository;
+    private final EmailService emailService;
+    private final KeycloakUtils keycloakUtils;
 
     @Override
-    public void confirmCommande(Long cartId) {
-        cartRepository.confirmCommande(cartId);
+    public Cart confirmCommande(Long cartId) {
+        Cart cart= cartRepository.findById(cartId)
+                .orElseThrow(() -> new IllegalArgumentException("cart not found"));
+        assert cart != null;
+        Assert.notNull(cart, "Cart not found");
+        cart.setCommande(true);
+
+        //cartRepository.confirmCommande(cartId);
+
+
+
+            try {
+                emailService.sendEmail(keycloakUtils.getCurrentUserEmail(),"Confirm commande","Votre commande est bien confirmée",null,null,null,null);
+
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        return cartRepository.save(cart);
     }
 
     @Override
-    public void confirmFacture(Long cartId) {
-        cartRepository.confirmFacture(cartId);
+    public Cart confirmFacture(Long cartId) {
+        Cart cart= cartRepository.findById(cartId).orElse(null);
+        assert cart != null;
+        cart.setFacture(true);
+
+        //cartRepository.confirmCommande(cartId);
+
+
+
+        try {
+            emailService.sendEmail(keycloakUtils.getCurrentUserEmail(),"Confirm facture","Votre facture est bien confirmée",null,null,null,null);
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return cartRepository.save(cart);
+
     }
 }
