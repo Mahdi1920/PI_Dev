@@ -2,6 +2,8 @@ package tn.esprit.productms.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.Assert;
 import tn.esprit.productms.entity.Cart;
 import tn.esprit.productms.entity.LineCart;
 import tn.esprit.productms.entity.Produit;
@@ -38,4 +40,62 @@ public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCa
         LineCart saved = lineCartRepository.save(lineCart);
         return lineCartMapper.toDto(saved); // Ensure that toDto() correctly maps cartId and produitId
     }
+    //Transactional for managed entity (existed entity) instead of using repository.save(Entity);
+    @Transactional
+    public void ajoutProdutToCart(LineCartDTO dto,String userId) {
+        //check product existance
+        Produit produit = produitRepository.findById(dto.produitId())
+                .orElseThrow(() -> new RuntimeException("Produit not found"));
+        // check input quantity with stock of the product
+//        if (produit.getStock() < dto.quantity()) {
+//            throw new RuntimeException("Not enough stock available");
+//        }
+        Assert.isTrue(produit.getStock() > dto.quantity(),
+                "Not enough stock available");
+
+
+        Cart cart = cartRepository.findByCommandeIsFalseAndFactureIsFalseAndUserid(userId)
+                .orElseGet(() -> {
+                    Cart newCart = Cart.builder()
+                            .userid(userId)
+                            .commande(false)
+                            .facture(false)
+                            .build();
+                    return cartRepository.save(newCart);
+                });
+
+        cart.getLineCarts().stream()
+                .filter(lc -> lc.getProduit().getId()==dto.produitId())
+                .findFirst()
+                .ifPresentOrElse(
+                        lineCart -> {lineCart.setQuantity(lineCart.getQuantity() +1);}
+                        ,() -> {
+                            LineCart lineCart = LineCart.builder()
+                                    .produit(produit)
+                                    .quantity(1)
+                                    .cart(cart)
+                                    .build();
+                            lineCartRepository.save(lineCart);
+
+                });
+
+//        if (existingLineCart != null) {
+//            int newQuantity = existingLineCart.getQuantity() + dto.quantity();
+//
+//            if (produit.getStock() < newQuantity) {
+//                throw new RuntimeException("Not enough stock for the updated quantity");
+//            }
+//
+//            existingLineCart.setQuantity(newQuantity);
+//            return lineCartMapper.toDto(lineCartRepository.save(existingLineCart));
+//        }
+
+//        LineCart lineCart = LineCart.builder()
+//                .produit(produit)
+//                .quantity(dto.quantity())
+//                .cart(cart)
+//                .build();
+
+    }
+
 }

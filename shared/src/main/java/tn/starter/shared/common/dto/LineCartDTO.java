@@ -1,7 +1,18 @@
 package tn.starter.shared.common.dto;
 
-public record LineCartDTO(    Long id,
-                              int quantity,
-                              Long produitId,
-                              Long cartId     ) {
-}
+import jakarta.validation.constraints.*;
+
+public record LineCartDTO(
+
+        Long id,
+
+        @Positive(message = "Quantity must be positive and greater than zero")
+        int quantity,
+
+        @NotNull(message = "Produit ID must not be null")
+        Long produitId,
+
+        @NotNull(message = "Cart ID must not be null")
+        Long cartId
+
+) {}

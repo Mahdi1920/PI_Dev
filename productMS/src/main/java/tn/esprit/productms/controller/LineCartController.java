@@ -14,9 +14,9 @@ public class LineCartController extends GenericController<LineCartDTO, Long> {
 
     private final LineCartService lineCartService;
 
-    @PostMapping("/createlinecart")
-    public ResponseEntity<LineCartDTO> create(@RequestBody LineCartDTO dto) {
-        LineCartDTO created = lineCartService.createLineCart(dto);
-        return ResponseEntity.ok(created);
+    @PostMapping("/createlinecart/{userId}")
+    public void create(@RequestBody LineCartDTO dto, @PathVariable String userId) {
+        lineCartService.ajoutProdutToCart(dto, userId);
     }
+
 }

@@ -4,9 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 import tn.esprit.productms.entity.Cart;
+import tn.esprit.productms.entity.LineCart;
+import tn.esprit.productms.entity.Produit;
 import tn.esprit.productms.mapper.CartMapper;
+import tn.esprit.productms.mapper.LineCartMapper;
 import tn.esprit.productms.repository.CartRepository;
+import tn.esprit.productms.repository.LineCartRepository;
+import tn.esprit.productms.repository.ProduitRepository;
 import tn.starter.shared.common.dto.CartDTO;
+import tn.starter.shared.common.dto.LineCartDTO;
 import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.jpa.services.IGenericServiceImpl;
 
@@ -19,7 +25,9 @@ public class CartServiceImpl extends IGenericServiceImpl<CartDTO, Cart, Long> im
     private final CartRepository cartRepository;
     private final EmailService emailService;
     private final KeycloakUtils keycloakUtils;
-
+    private final ProduitRepository produitRepository;
+    private final LineCartRepository lineCartRepository;
+    private final LineCartMapper lineCartMapper; // assuming you map DTOs
     @Override
     public Cart confirmCommande(Long cartId) {
         Cart cart= cartRepository.findById(cartId)
