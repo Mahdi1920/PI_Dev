@@ -15,7 +15,7 @@ import java.util.List;
 public class NotificationController {
 	private final INotificationInterface notificationService;
 
-	// 🔹 Get User Notifications (secured)
+	// 🔹 Get user Notifications (secured)
 	@GetMapping("{userId}")
 	public ResponseEntity<List<Notification>> getUserNotifications(@PathVariable String userId) {
 		if (userId.trim().isEmpty()) {

@@ -13,16 +13,20 @@ import org.thymeleaf.context.Context;
 import tn.esprit.pi.sponsorms.entities.EventSponsorship;
 import tn.esprit.pi.sponsorms.entities.Notification;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
-import tn.esprit.pi.sponsorms.mappers.EventMapper;
 import tn.esprit.pi.sponsorms.repositories.EventSponsorshipRepository;
-import tn.esprit.pi.sponsorms.services.EmailService;
+import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
+import tn.starter.shared.common.utils.EmailService;
 import tn.esprit.pi.sponsorms.services.IEventInterface;
 import tn.esprit.pi.sponsorms.services.INotificationInterface;
 import tn.starter.shared.common.dto.EventDTO;
+import tn.starter.shared.common.enums.Level;
 import tn.starter.shared.common.enums.SponsorsheapDealStatus;
 import tn.starter.shared.common.utils.KeycloakUtils;
 import java.io.IOException;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -33,7 +37,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	private final INotificationInterface notificationService;
 	private final TemplateEngine templateEngine;
 	private final IEventInterface eventService;
-	private final EventMapper eventMapper;
+	private final SponsorshipDealRepository sponsorshipDealRepository;
 	private final EventSponsorshipRepository eventSponsorshipRepository;
 	private final Validator validator;
 
@@ -62,9 +66,16 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	}
 
 	// Helper function to validate SponsorshipDeal using Hibernate Validator
-	private void validateSponsorshipDeal(SponsorshipDeal deal) {
+	private void validateSponsorshipDeal(SponsorshipDeal deal, boolean skipDateValidation) {
 		Set<ConstraintViolation<SponsorshipDeal>> violations = validator.validate(deal);
-
+		if (skipDateValidation) {
+			violations = violations.stream()
+					.filter(v -> {
+						String path = v.getPropertyPath().toString();
+						return !path.equals("startDate") && !path.equals("endDate");
+					})
+					.collect(Collectors.toSet());
+		}
 		if (!violations.isEmpty()) {
 			StringBuilder errorMessage = new StringBuilder("Validation errors: ");
 			for (ConstraintViolation<SponsorshipDeal> violation : violations) {
@@ -80,14 +91,94 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	@Override
 	public void onBeforeConvert(BeforeConvertEvent<SponsorshipDeal> event) {
 		SponsorshipDeal deal = event.getSource();
-		// Validate the SponsorshipDeal entity before processing
-		validateSponsorshipDeal(deal);
+		boolean skipDateValidation = false;
+		if (deal.getId() != null) {
+			// Check if status changed
+			SponsorshipDeal existing = sponsorshipDealRepository.findById(deal.getId()).orElseThrow(() -> new IllegalArgumentException("Deal not found"));
+			if (!Objects.equals(existing.getStatus(), deal.getStatus())) {
+				skipDateValidation = true;
+			}
+		}
+
+		validateSponsorshipDeal(deal, skipDateValidation);
+
 		if (deal.getId() == null) {
 			deal.setNew(true);
 		}
 
 		if (deal.getStatus() == null) {
 			deal.setStatus(SponsorsheapDealStatus.PENDING);
+		}
+
+		if (deal.getBenefits() == null) {
+			if (deal.getSponsorshipLevel().equals(Level.BRONZE)) {
+				List<String> bronzeBenefits = List.of(
+						"Logo on event brochures and posters",
+						"Social media mentions",
+						"Public recognition during the event",
+						"Small banner placement at the event"
+				);
+				deal.setBenefits(bronzeBenefits);
+			}
+			if (deal.getSponsorshipLevel().equals(Level.SILVER)) {
+				List<String> silverBenefits = List.of(
+						"Logo on event brochures and posters",
+						"Social media mentions",
+						"Public recognition during the event",
+						"Small banner placement at the event",
+						"Complimentary tickets to the event",
+						"Prominent branding on event materials",
+						"Larger banner placement at key event spots"
+				);
+				deal.setBenefits(silverBenefits);
+			}
+			if (deal.getSponsorshipLevel().equals(Level.GOLD)) {
+				List<String> goldBenefits = List.of(
+						"Media coverage and mentions in press releases",
+						"Logo on event brochures and posters",
+						"Social media mentions",
+						"Public recognition during the event",
+						"Small banner placement at the event",
+						"Complimentary tickets to the event",
+						"Prominent branding on event materials",
+						"Larger banner placement at key event spots",
+						"Exclusive naming rights to the event or segments",
+						"Prime logo placement on event materials and uniforms",
+						"VIP access to exclusive event areas and athlete meet-and-greets",
+						"Press coverage, interviews, and event mentions",
+						"Prominent recognition in event broadcasts",
+						"Recognition during the event's closing ceremony",
+						"Special branded event merchandise for guests"
+				);
+				deal.setBenefits(goldBenefits);
+			}
+			if (deal.getSponsorshipLevel().equals(Level.PLATINUM)) {
+				List<String> platinumBenefits = List.of(
+						"Media coverage and mentions in press releases",
+						"Logo on event brochures and posters",
+						"Social media mentions",
+						"Public recognition during the event",
+						"Small banner placement at the event",
+						"Complimentary tickets to the event",
+						"Prominent branding on event materials",
+						"Larger banner placement at key event spots",
+						"Exclusive naming rights to the event or segments",
+						"Prime logo placement on event materials and uniforms",
+						"VIP access to exclusive event areas and athlete meet-and-greets",
+						"Press coverage, interviews, and event mentions",
+						"Prominent recognition in event broadcasts",
+						"Recognition during the event's closing ceremony",
+						"Special branded event merchandise for guests",
+						"Title sponsorship of the event",
+						"Strategic branding during broadcasts",
+						"Exclusive brand integration in key event moments",
+						"Press conference participation and interviews",
+						"Customized activation and branding at the event",
+						"Exclusive event hosting opportunities",
+						"Pre-event promotional exposure"
+				);
+				deal.setBenefits(platinumBenefits);
+			}
 		}
 
 		if (deal.getSponsorId() == null) {

@@ -1,16 +1,15 @@
-package tn.esprit.pi.sponsorms.services;
+package tn.starter.shared.common.utils;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
-import tn.starter.shared.common.utils.PdfGenerator;
+
 import java.io.IOException;
 
 @Service
@@ -49,8 +48,8 @@ public class EmailService {
 			}
 
 			// 🖼️ Embed image with CID
-			ClassPathResource logo = new ClassPathResource("static/images/logo.png");
-			helper.addInline("logoImage", logo);
+			//ClassPathResource logo = new ClassPathResource("static/images/logo.png");
+			//helper.addInline("logoImage", logo);
 
 			mailSender.send(mimeMessage);
 		} catch (MessagingException e) {

@@ -27,7 +27,7 @@ public class INotificationServiceImpl implements INotificationInterface{
 		notificationRepository.save(notification);
 	}
 
-	// 🔹 Get All Unread Notifications for a User
+	// 🔹 Get All Unread Notifications for a user
 	public List<Notification> getUserNotifications(String userId) {
 		userId= keycloakUtils.getCurrentUserId();
 		log.info(userId);

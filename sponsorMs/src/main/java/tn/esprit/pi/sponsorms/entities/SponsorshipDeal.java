@@ -38,7 +38,7 @@ public class SponsorshipDeal extends BaseEntity {
 	@NotNull(message = "Sponsorship level cannot be null")
 	Level sponsorshipLevel;
 
-	@NotEmpty(message = "Benefits cannot be empty")
+	//@NotEmpty(message = "Benefits cannot be empty")
 	List<String> benefits;
 
 	@NotBlank(message = "Contract details cannot be blank")
@@ -52,7 +52,7 @@ public class SponsorshipDeal extends BaseEntity {
 	LocalDateTime startDate;
 
 	@NotNull(message = "End date cannot be null")
-	@Future(message = "End date must be in the future")
+	@FutureOrPresent(message = "End date must be in the future")
 	LocalDateTime endDate;
 
 	//@NotNull(message = "Status cannot be null")

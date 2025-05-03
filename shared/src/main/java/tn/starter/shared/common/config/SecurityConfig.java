@@ -48,10 +48,8 @@ public class SecurityConfig {
 			"/swagger-ui/**",
 			"/ws/**",
 			"/api/deal/**",
-			"/admin/users/**",
 
 	};
-
 
 	public class JwtAuthConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 		private final JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
@@ -76,5 +74,4 @@ public class SecurityConfig {
 			return roles.stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role)).collect(Collectors.toSet());
 		}
 	}
-
 }

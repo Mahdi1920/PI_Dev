@@ -9,6 +9,6 @@ import tn.starter.shared.common.mappers.GenericMapper;
 
 @Mapper(componentModel = "spring")
 public interface EventSponsorshipMapper extends GenericMapper<EventSponsorshipDTO, EventSponsorship> {
-	@Mapping(target = "id", ignore = true)
+	//@Mapping(target = "id", ignore = true)
 	void updateEntityFromDto(EventSponsorshipDTO dto, @MappingTarget EventSponsorship entity);
 }

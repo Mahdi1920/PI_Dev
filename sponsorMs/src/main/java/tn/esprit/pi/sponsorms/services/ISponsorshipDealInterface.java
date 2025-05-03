@@ -8,4 +8,8 @@ public interface ISponsorshipDealInterface extends IGenericService<SponsorshipDe
 	List<SponsorshipDealDTO> getDealsBySponsor(String sponsorId);
 	SponsorshipDealDTO cancelDeal(String dealId);
 	List<SponsorshipDealDTO> getDealsByEvent(String eventId);
+	List<SponsorshipDealDTO> getPassedDealsBySponsor(String sponsorId);
+	void pendingToExpiredDeals();
+	void confirmedToStartedDeals();
+	void startedToEndedDeals();
 }

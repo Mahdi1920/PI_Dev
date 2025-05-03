@@ -55,4 +55,9 @@ public class SponsorshipDealController extends GenericController<SponsorshipDeal
 			return ResponseEntity.status(500).body(null);
 		}
 	}
+
+	@GetMapping("/confirmed/{sponsorId}")
+	public List<SponsorshipDealDTO> getConfirmedDealsBySponsor(@PathVariable String sponsorId) {
+		return sponsorshipDealService.getPassedDealsBySponsor(sponsorId);
+	}
 }
