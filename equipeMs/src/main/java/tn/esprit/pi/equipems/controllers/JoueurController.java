@@ -13,5 +13,4 @@ import tn.starter.shared.mongo.controllers.GenericController;
 @RequestMapping("/api/joueur")
 public class JoueurController  extends GenericController<JoueurDTO, String> {
 
-
 }

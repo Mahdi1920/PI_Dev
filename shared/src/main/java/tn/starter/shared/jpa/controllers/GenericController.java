@@ -8,6 +8,7 @@ import java.util.List;
 
 public class GenericController<DTO,ID> {
 
+	@Autowired
 	IGenericService<DTO,ID> genericService;
 
 	@PostMapping("/add")

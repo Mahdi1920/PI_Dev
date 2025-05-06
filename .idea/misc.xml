@@ -12,6 +12,8 @@
         <option value="$PROJECT_DIR$/sponsoringMs/pom.xml" />
         <option value="$PROJECT_DIR$/reservationMs/pom.xml" />
         <option value="$PROJECT_DIR$/equipeMs/pom.xml" />
+        <option value="$PROJECT_DIR$/evenementMs/pom.xml" />
+        <option value="$PROJECT_DIR$/eventMs/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">

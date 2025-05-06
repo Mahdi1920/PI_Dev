@@ -1,4 +1,7 @@
 package tn.starter.shared.common.dto;
 
-public record JoueurDTO(String id, String nom, int age, String position) {
+
+import tn.starter.shared.common.enums.Position;
+
+public record JoueurDTO(String id, String nom, int age, Position position) {
 }

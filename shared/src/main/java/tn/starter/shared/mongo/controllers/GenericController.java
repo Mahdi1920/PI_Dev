@@ -26,6 +26,7 @@ public class GenericController<DTO,ID> {
 		return genericService.retrieveAll();
 	}
 	@DeleteMapping("/delete/{id}")
+
 	public void delete(@PathVariable("id") ID id) {
 		genericService.delete(id);
 	}

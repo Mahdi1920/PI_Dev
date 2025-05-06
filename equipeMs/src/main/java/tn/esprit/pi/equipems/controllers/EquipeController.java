@@ -17,6 +17,4 @@ import tn.starter.shared.mongo.controllers.GenericController;
 public class EquipeController extends GenericController<EquipeDTO, String> {
 
 
-
-
 }

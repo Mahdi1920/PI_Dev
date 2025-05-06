@@ -15,8 +15,8 @@ import java.util.List;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class EquipeEntity extends BaseEntity {
-    private String nom;
-    private String description;
-    private List<JoueurEntity> joueurs;
+     String nom;
+     String description;
+     List<JoueurEntity> joueurs;
 }
 
