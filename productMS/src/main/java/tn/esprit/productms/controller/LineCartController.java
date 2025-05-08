@@ -18,5 +18,10 @@ public class LineCartController extends GenericController<LineCartDTO, Long> {
     public void create(@RequestBody LineCartDTO dto, @PathVariable String userId) {
         lineCartService.ajoutProdutToCart(dto, userId);
     }
+    @GetMapping("/getcartavailble/{userId}")
+    public long getCartAvailble(@PathVariable String userId) {
+
+        return lineCartService.getLineCartAvailable(userId);
+    }
 
 }

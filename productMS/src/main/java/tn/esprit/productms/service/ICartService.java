@@ -7,4 +7,6 @@ import tn.starter.shared.jpa.services.IGenericService;
 public interface ICartService extends IGenericService<CartDTO,Long> {
     Cart confirmCommande(Long cartId);
     Cart confirmFacture(Long cartId);
+    long isCartAvailable(String userId);
+
 }

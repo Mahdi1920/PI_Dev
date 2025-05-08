@@ -98,4 +98,18 @@ public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCa
 
     }
 
+    @Override
+    public long getLineCartAvailable(String userId) {
+        Cart cart = cartRepository.findByCommandeIsFalseAndFactureIsFalseAndUserid(userId)
+                .orElseGet(() -> {
+                    Cart newCart = Cart.builder()
+                            .userid(userId)
+                            .commande(false)
+                            .facture(false)
+                            .build();
+                    return cartRepository.save(newCart);
+                });
+        return cart.getId();
+    }
+
 }

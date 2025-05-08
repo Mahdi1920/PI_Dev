@@ -68,4 +68,19 @@ public class CartServiceImpl extends IGenericServiceImpl<CartDTO, Cart, Long> im
         return cartRepository.save(cart);
 
     }
+    @Override
+    public long isCartAvailable(String userId) {
+        // Chercher le panier par le userId, avec commande et facture à false
+        Cart cart = cartRepository.findByCommandeIsFalseAndFactureIsFalseAndUserid(userId)
+                .orElse(null); // Si le panier n'existe pas, on retourne 0
+
+        if (cart == null) {
+            return 0; // Aucun panier disponible, donc on retourne 0
+        }
+
+        // Compter le nombre de LineCart associés à ce panier
+        return lineCartRepository.countByCart(cart); // Retourner le nombre de LineCart
+    }
+
+
 }

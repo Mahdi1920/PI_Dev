@@ -10,12 +10,12 @@ import tn.starter.shared.jpa.controllers.GenericController;
 @RestController
 @RequestMapping("/api/cart")
 @RequiredArgsConstructor
-public class CartController extends GenericController<CartDTO,Long> {
+public class CartController extends GenericController<CartDTO, Long> {
 
     private final ICartService cartService;
+
     @PutMapping("/{id}/confirm-commande")
     public ResponseEntity<Void> confirmCommande(@PathVariable Long id) {
-
         cartService.confirmCommande(id);
         return ResponseEntity.ok().build();
     }
@@ -24,5 +24,12 @@ public class CartController extends GenericController<CartDTO,Long> {
     public ResponseEntity<Void> confirmFacture(@PathVariable Long id) {
         cartService.confirmFacture(id);
         return ResponseEntity.ok().build();
+    }
+
+    // Nouvelle méthode modifiée pour retourner le nombre de lignes du panier
+    @GetMapping("/cart-line-count/{userId}")
+    public ResponseEntity<Long> getCartLineCount(@PathVariable String userId) {
+        long lineCount = cartService.isCartAvailable(userId); // Appel du service pour obtenir le nombre de lignes du panier
+        return ResponseEntity.ok(lineCount); // Retourne le nombre de lignes
     }
 }
