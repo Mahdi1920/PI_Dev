@@ -8,6 +8,8 @@ import tn.starter.shared.common.dto.JoueurDTO;
 
 public record EquipeDTO(
 
+
+        String id,
         @NotNull(message = "Le nom de l'équipe ne peut pas être nul")
         @Size(min = 3, max = 50, message = "Le nom de l'équipe doit contenir entre 3 et 50 caractères")
         String nom,

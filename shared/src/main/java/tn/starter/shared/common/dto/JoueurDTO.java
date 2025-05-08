@@ -8,6 +8,8 @@ import tn.starter.shared.common.enums.Position;
 
 public record JoueurDTO(
 
+
+        String id,
         @NotNull(message = "Le nom ne peut pas être nul")
         @Size(min = 3, max = 50, message = "Le nom doit contenir entre 3 et 50 caractères")
         String nom,
@@ -17,6 +19,7 @@ public record JoueurDTO(
         int age,
 
         @NotNull(message = "La position ne peut pas être nulle")
-        Position position
+        Position position,
+        String equipeId
 ) {
 }

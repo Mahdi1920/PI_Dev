@@ -29,4 +29,6 @@ public class JoueurEntity extends BaseEntity {
 
      @NotNull(message = "La position ne peut pas être nulle")
      Position position;
+     String equipeId;
+
 }
