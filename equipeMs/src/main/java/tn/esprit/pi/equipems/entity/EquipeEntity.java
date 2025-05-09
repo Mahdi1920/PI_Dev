@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.mongodb.core.mapping.Document;
+import tn.starter.shared.common.enums.StatutEquipe;
 import tn.starter.shared.mongo.entities.BaseEntity;
 import java.util.List;
 
@@ -27,4 +28,9 @@ public class EquipeEntity extends BaseEntity {
 
      @NotEmpty(message = "La liste des joueurs ne peut pas être vide")
      List<JoueurEntity> joueurs;
+
+     @NotNull(message = "L'ID ne peut pas être nul")
+     String adminEquipe;
+     StatutEquipe statutEquipe = StatutEquipe.EN_ATTENTE;
+
 }

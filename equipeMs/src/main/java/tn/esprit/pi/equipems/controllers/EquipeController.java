@@ -1,13 +1,9 @@
 package tn.esprit.pi.equipems.controllers;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.pi.equipems.entity.EquipeEntity;
+import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.equipems.services.EquipeService;
 import tn.starter.shared.common.dto.EquipeDTO;
+import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.mongo.controllers.GenericController;
 
 
@@ -17,4 +13,13 @@ import tn.starter.shared.mongo.controllers.GenericController;
 public class EquipeController extends GenericController<EquipeDTO, String> {
 
 
+    private final EquipeService equipeService;
+    private final KeycloakUtils keycloakUtils;
+
+    @PostMapping("/addEquipe")
+    public EquipeDTO addEquipe(@RequestBody EquipeDTO equipeDTO) {
+        String currentUserId = keycloakUtils.getCurrentUserId();
+        EquipeDTO dtoWithAdmin = equipeDTO.toBuilder().adminEquipe(currentUserId).build();
+        return super.add(dtoWithAdmin);
+    }
 }

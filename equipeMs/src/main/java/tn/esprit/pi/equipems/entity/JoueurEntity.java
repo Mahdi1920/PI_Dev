@@ -17,6 +17,7 @@ import tn.starter.shared.mongo.entities.BaseEntity;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
+
 public class JoueurEntity extends BaseEntity {
 
      @NotNull(message = "Le nom ne peut pas être nul")

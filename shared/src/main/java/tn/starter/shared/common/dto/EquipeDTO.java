@@ -4,8 +4,12 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
-import tn.starter.shared.common.dto.JoueurDTO;
 
+import tn.starter.shared.common.dto.JoueurDTO;
+import lombok.Builder;
+import tn.starter.shared.common.enums.StatutEquipe;
+
+@Builder(toBuilder = true)
 public record EquipeDTO(
 
 
@@ -19,6 +23,18 @@ public record EquipeDTO(
         String description,
 
         @NotEmpty(message = "La liste des joueurs ne peut pas être vide")
-        List<JoueurDTO> joueurs
+        List<JoueurDTO> joueurs,
+        @NotNull(message = "L'ID ne peut pas être nul")
+        String adminEquipe,
+        StatutEquipe statutEquipe // Pas besoin de valeur par défaut ici
+
 ) {
+
+        public EquipeDTO {
+                // Si le statutEquipe est null, initialiser avec la valeur par défaut
+                if (statutEquipe == null) {
+                        statutEquipe = StatutEquipe.EN_ATTENTE;
+                }
+        }
+
 }

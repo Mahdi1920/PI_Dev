@@ -5,4 +5,8 @@ import tn.starter.shared.common.dto.EquipeDTO;
 import tn.starter.shared.mongo.services.IGenericService;
 
 public interface EquipeService extends IGenericService<EquipeDTO, String> {
+
+
+
+
 }
