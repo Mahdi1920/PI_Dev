@@ -29,8 +29,7 @@ public class EquipeEntity extends BaseEntity {
      @NotEmpty(message = "La liste des joueurs ne peut pas être vide")
      List<JoueurEntity> joueurs;
 
-     @NotNull(message = "L'ID ne peut pas être nul")
-     String adminEquipe;
+
      StatutEquipe statutEquipe = StatutEquipe.EN_ATTENTE;
 
 }

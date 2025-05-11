@@ -3,6 +3,7 @@ package tn.starter.shared.common.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -36,8 +37,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
-                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/joueur/**").hasRole("PARTICIPANT"))
-                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/equipe/**").hasRole("PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize    .requestMatchers(HttpMethod.GET, "/api/equipe/**").hasAnyRole("JOUEURS", "JOUEURS_ADMINS"))
+                        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/equipe/**").hasRole("JOUEURS_ADMINS"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/joueur/**").hasAnyRole("JOUEURS", "JOUEURS_ADMINS"))
                 .authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
                 .oauth2ResourceServer(oAuth2ResourceServerConfigurer -> oAuth2ResourceServerConfigurer.jwt(jwt-> jwt.jwtAuthenticationConverter(new JwtAuthConverter())) );
 

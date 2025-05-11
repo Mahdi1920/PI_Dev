@@ -13,13 +13,5 @@ import tn.starter.shared.mongo.controllers.GenericController;
 public class EquipeController extends GenericController<EquipeDTO, String> {
 
 
-    private final EquipeService equipeService;
-    private final KeycloakUtils keycloakUtils;
 
-    @PostMapping("/addEquipe")
-    public EquipeDTO addEquipe(@RequestBody EquipeDTO equipeDTO) {
-        String currentUserId = keycloakUtils.getCurrentUserId();
-        EquipeDTO dtoWithAdmin = equipeDTO.toBuilder().adminEquipe(currentUserId).build();
-        return super.add(dtoWithAdmin);
-    }
 }
