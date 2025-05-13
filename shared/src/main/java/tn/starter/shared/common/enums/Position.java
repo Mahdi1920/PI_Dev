@@ -6,7 +6,8 @@ public enum Position {
     GARDIEN,
     DEFENSEUR,
     MILIEU,
-    ATTAQUANT;
+    ATTAQUANT,
+    CAPITAINE;
 
     @JsonCreator
     public static Position fromString(String value) {

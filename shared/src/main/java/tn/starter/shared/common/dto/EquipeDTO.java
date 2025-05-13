@@ -3,14 +3,17 @@ package tn.starter.shared.common.dto;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import tn.starter.shared.common.enums.StatutEquipe;
+import tn.starter.shared.common.enums.TypeEquipe;
+import tn.starter.shared.common.utils.KeycloakUtils;
+
 import java.util.List;
 
-import tn.starter.shared.common.enums.StatutEquipe;
+import static tn.starter.shared.common.enums.Position.CAPITAINE;
 
 public record EquipeDTO(
 
 
-        String id,
         @NotNull(message = "Le nom de l'équipe ne peut pas être nul")
         @Size(min = 3, max = 50, message = "Le nom de l'équipe doit contenir entre 3 et 50 caractères")
         String nom,
@@ -20,17 +23,42 @@ public record EquipeDTO(
         String description,
 
         @NotEmpty(message = "La liste des joueurs ne peut pas être vide")
-        List<JoueurDTO> joueurs,
+        List<MembreEquipeDTO> joueurs,
 
-        StatutEquipe statutEquipe // Pas besoin de valeur par défaut ici
+        @NotNull(message = "L'ID de l'administrateur ne peut pas être nul")
+        String adminId,
+        String imageEquipe,
+
+        StatutEquipe statutEquipe,
+
+        @NotNull(message = "Le type de l'équipe doit être spécifié")
+        TypeEquipe typeEquipe
 
 ) {
 
         public EquipeDTO {
-                // Si le statutEquipe est null, initialiser avec la valeur par défaut
+
+                KeycloakUtils keycloakUtils = new KeycloakUtils();
+
+                if (adminId == null) {
+                        adminId = keycloakUtils.getCurrentUserId();
+                }
+
                 if (statutEquipe == null) {
                         statutEquipe = StatutEquipe.EN_ATTENTE;
                 }
+
+                if (joueurs == null || joueurs.isEmpty()) {
+                        MembreEquipeDTO adminMembre = new MembreEquipeDTO(
+                                adminId,
+                                keycloakUtils.getCurrentUserName(),
+                                CAPITAINE,
+                                null ,
+                                true
+                        );
+                        joueurs = List.of(adminMembre); // création de la liste contenant le joueur admin
+                }
         }
 
-}
+
+        }

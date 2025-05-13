@@ -1,17 +1,28 @@
 package tn.esprit.pi.equipems.services;
 
 import tn.starter.shared.common.dto.InvitationDTO;
+import tn.starter.shared.common.enums.Status;
 import tn.starter.shared.mongo.services.IGenericService;
 
 import java.util.List;
 
 public interface InvitationService extends IGenericService<InvitationDTO, String> {
 
-    InvitationDTO sendInvitation(InvitationDTO invitationDTO);
+    InvitationDTO sendInvitation(InvitationDTO dto);
 
-    List<InvitationDTO> getInvitationsForReceiver(String receiverId);
+    // Accepter une invitation
+    InvitationDTO acceptInvitation(String id);
 
-    InvitationDTO acceptInvitation(String invitationId);
+    // Refuser une invitation
+    InvitationDTO declineInvitation(String id);
 
-    InvitationDTO declineInvitation(String invitationId);
+    // Récupérer les invitations envoyées par un joueur
+    List<InvitationDTO> getDemandesEnvoyees(String joueurId);
+
+    // Récupérer les invitations reçues par un administrateur
+    List<InvitationDTO> getDemandesRecues(String adminId);
+
+    // Récupérer les invitations d'une équipe
+    List<InvitationDTO> getInvitationsForTeam(String adminUserId, String teamId);
+
 }
