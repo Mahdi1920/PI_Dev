@@ -11,6 +11,8 @@
         <option value="$PROJECT_DIR$/sponsoringMs/pom.xml" />
         <option value="$PROJECT_DIR$/userMS/pom.xml" />
         <option value="$PROJECT_DIR$/sponsorMs/pom.xml" />
+        <option value="$PROJECT_DIR$/payementMs/pom.xml" />
+        <option value="$PROJECT_DIR$/paymentMs/pom.xml" />
       </list>
     </option>
   </component>

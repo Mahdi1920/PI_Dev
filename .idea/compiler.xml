@@ -23,6 +23,7 @@
         </processorPath>
         <module name="userMS" />
         <module name="sponsorMs" />
+        <module name="paymentMs" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -34,6 +35,7 @@
       <module name="configServer" options="-parameters" />
       <module name="discoveryServer" options="-parameters" />
       <module name="gatewayApi" options="-parameters" />
+      <module name="paymentMs" options="-parameters" />
       <module name="sponsorMs" options="-parameters" />
       <module name="userMS" options="-parameters" />
     </option>
