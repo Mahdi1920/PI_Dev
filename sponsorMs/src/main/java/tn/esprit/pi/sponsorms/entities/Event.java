@@ -20,7 +20,6 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Event extends BaseEntity {
 	String title;
-	//TypeEvenemnt type;(conference, running, ...)
 	String description;
 	LocalDateTime startDate;
 	LocalDateTime endDate;
