@@ -32,9 +32,11 @@ public class SecurityConfig {
 				sessionManagement(sm-> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.csrf(csrf -> csrf.disable())
 				.authorizeHttpRequests((authorize) -> authorize.requestMatchers(AUTH_WHITELIST).permitAll())
-				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/event/**").hasAnyRole("ADMIN","ORGANISATEUR"))
+				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/event/**").hasAnyRole("ADMIN","ORGANISATEUR","SPONSEUR"))
+				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/deal/**").hasAnyRole("ADMIN","ORGANISATEUR"))
+				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/getById/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR"))
 				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))
-				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
+				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
 				.authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
 				.oauth2ResourceServer(oAuth2ResourceServerConfigurer -> oAuth2ResourceServerConfigurer.jwt(jwt-> jwt.jwtAuthenticationConverter(new JwtAuthConverter())) );
 

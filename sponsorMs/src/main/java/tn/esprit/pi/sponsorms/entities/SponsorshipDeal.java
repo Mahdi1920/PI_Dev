@@ -58,6 +58,7 @@ public class SponsorshipDeal extends BaseEntity {
 	//@NotNull(message = "Status cannot be null")
 	SponsorsheapDealStatus status;
 
+	boolean discount;
 	@Transient
 	boolean isNew;
 }

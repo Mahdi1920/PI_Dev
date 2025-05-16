@@ -88,6 +88,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 			throw new IllegalArgumentException(errorMessage.toString());
 		}
 	}
+
 	@Override
 	public void onBeforeConvert(BeforeConvertEvent<SponsorshipDeal> event) {
 		SponsorshipDeal deal = event.getSource();
@@ -101,11 +102,22 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		}
 
 		validateSponsorshipDeal(deal, skipDateValidation);
+		if (deal.getId() != null) {
+			try {
+				SponsorshipDeal existingDeal = sponsorshipDealRepository.findById(deal.getId())
+						.orElseThrow(() -> new IllegalArgumentException("Deal not found with ID: " + deal.getId()));
+				if (existingDeal.getStatus() != SponsorsheapDealStatus.PENDING) {
+					throw new IllegalStateException("Update not allowed. Deal must be in PENDING status. Current status: " + existingDeal.getStatus());
+				}
+				// Proceed with the update (after this check passes)
+			} catch (Exception e) {
+				throw new RuntimeException("Error while checking deal status before update: " + e.getMessage(), e);
+			}
+		}
 
 		if (deal.getId() == null) {
 			deal.setNew(true);
 		}
-
 		if (deal.getStatus() == null) {
 			deal.setStatus(SponsorsheapDealStatus.PENDING);
 		}
@@ -117,78 +129,86 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 						"Social media mentions",
 						"Public recognition during the event",
 						"Small banner placement at the event"
-				);
+					);
 				deal.setBenefits(bronzeBenefits);
 			}
 			if (deal.getSponsorshipLevel().equals(Level.SILVER)) {
 				List<String> silverBenefits = List.of(
-						"Logo on event brochures and posters",
-						"Social media mentions",
-						"Public recognition during the event",
-						"Small banner placement at the event",
-						"Complimentary tickets to the event",
-						"Prominent branding on event materials",
-						"Larger banner placement at key event spots"
+					"Logo on event brochures and posters",
+					"Social media mentions",
+					"Public recognition during the event",
+					"Small banner placement at the event",
+					"Complimentary tickets to the event",
+					"Prominent branding on event materials",
+					"Larger banner placement at key event spots"
 				);
 				deal.setBenefits(silverBenefits);
 			}
 			if (deal.getSponsorshipLevel().equals(Level.GOLD)) {
 				List<String> goldBenefits = List.of(
-						"Media coverage and mentions in press releases",
-						"Logo on event brochures and posters",
-						"Social media mentions",
-						"Public recognition during the event",
-						"Small banner placement at the event",
-						"Complimentary tickets to the event",
-						"Prominent branding on event materials",
-						"Larger banner placement at key event spots",
-						"Exclusive naming rights to the event or segments",
-						"Prime logo placement on event materials and uniforms",
-						"VIP access to exclusive event areas and athlete meet-and-greets",
-						"Press coverage, interviews, and event mentions",
-						"Prominent recognition in event broadcasts",
-						"Recognition during the event's closing ceremony",
-						"Special branded event merchandise for guests"
+				"Media coverage and mentions in press releases",
+					"Logo on event brochures and posters",
+					"Social media mentions",
+					"Public recognition during the event",
+					"Small banner placement at the event",
+					"Complimentary tickets to the event",
+					"Prominent branding on event materials",
+					"Larger banner placement at key event spots",
+					"Exclusive naming rights to the event or segments",
+					"Prime logo placement on event materials and uniforms",
+					"VIP access to exclusive event areas and athlete meet-and-greets",
+					"Press coverage, interviews, and event mentions",
+					"Prominent recognition in event broadcasts",
+					"Recognition during the event's closing ceremony",
+					"Special branded event merchandise for guests"
 				);
 				deal.setBenefits(goldBenefits);
 			}
 			if (deal.getSponsorshipLevel().equals(Level.PLATINUM)) {
 				List<String> platinumBenefits = List.of(
-						"Media coverage and mentions in press releases",
-						"Logo on event brochures and posters",
-						"Social media mentions",
-						"Public recognition during the event",
-						"Small banner placement at the event",
-						"Complimentary tickets to the event",
-						"Prominent branding on event materials",
-						"Larger banner placement at key event spots",
-						"Exclusive naming rights to the event or segments",
-						"Prime logo placement on event materials and uniforms",
-						"VIP access to exclusive event areas and athlete meet-and-greets",
-						"Press coverage, interviews, and event mentions",
-						"Prominent recognition in event broadcasts",
-						"Recognition during the event's closing ceremony",
-						"Special branded event merchandise for guests",
-						"Title sponsorship of the event",
-						"Strategic branding during broadcasts",
-						"Exclusive brand integration in key event moments",
-						"Press conference participation and interviews",
-						"Customized activation and branding at the event",
-						"Exclusive event hosting opportunities",
-						"Pre-event promotional exposure"
+					"Media coverage and mentions in press releases",
+					"Logo on event brochures and posters",
+					"Social media mentions",
+					"Public recognition during the event",
+					"Small banner placement at the event",
+					"Complimentary tickets to the event",
+					"Prominent branding on event materials",
+					"Larger banner placement at key event spots",
+					"Exclusive naming rights to the event or segments",
+					"Prime logo placement on event materials and uniforms",
+					"VIP access to exclusive event areas and athlete meet-and-greets",
+					"Press coverage, interviews, and event mentions",
+					"Prominent recognition in event broadcasts",
+					"Recognition during the event's closing ceremony",
+					"Special branded event merchandise for guests",
+					"Title sponsorship of the event",
+					"Strategic branding during broadcasts",
+					"Exclusive brand integration in key event moments",
+					"Press conference participation and interviews",
+					"Customized activation and branding at the event",
+					"Exclusive event hosting opportunities",
+					"Pre-event promotional exposure"
 				);
 				deal.setBenefits(platinumBenefits);
 			}
 		}
 
-		if (deal.getSponsorId() == null) {
-			deal.setSponsorId(keycloakUtils.getCurrentUserId());
+		if (keycloakUtils.getCurrentUserRoles().contains("ADMIN")) {
+			deal.setDiscount(true);
 		}
-		if (deal.getSponsorName() == null) {
-			deal.setSponsorName(keycloakUtils.getCurrentUserFirstName() + " " + keycloakUtils.getCurrentUserLastName());
-		}
-		if(deal.getSponsorEmail() == null) {
-			deal.setSponsorEmail(keycloakUtils.getCurrentUserEmail());
+		if (!keycloakUtils.getCurrentUserRoles().contains("ADMIN")) {
+			if (deal.getSponsorId() == null) {
+				deal.setSponsorId(keycloakUtils.getCurrentUserId());
+			}
+			if (deal.getSponsorName() == null) {
+				deal.setSponsorName(keycloakUtils.getCurrentUserFirstName() + " " + keycloakUtils.getCurrentUserLastName());
+			}
+			if (deal.getSponsorEmail() == null) {
+				deal.setSponsorEmail(keycloakUtils.getCurrentUserEmail());
+			}
+			if (!deal.isDiscount()) {
+				deal.setDiscount(false);
+			}
 		}
 	}
 
@@ -204,83 +224,160 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		organizerName = event.organizerName();
 
 		if (deal.isNew()) {
-			filename = "Contract " + event.title() + ".pdf";
-			pdfContent = generateContractHtml(deal, event);
+			if (!keycloakUtils.getCurrentUserRoles().contains("ADMIN")) {
+				filename = "Contract " + event.title() + ".pdf";
+				pdfContent = generateContractHtml(deal, event);
 
-			// Automatically associate the event and the deal
-			EventSponsorship eventSponsorship = EventSponsorship.builder()
-					.eventId(event.id())
-					.dealId(deal.getId())
-					.build();
+				// Automatically associate the event and the deal
+				EventSponsorship eventSponsorship = EventSponsorship.builder()
+						.eventId(event.id())
+						.dealId(deal.getId())
+						.build();
 
-			eventSponsorshipRepository.save(eventSponsorship);
+				eventSponsorshipRepository.save(eventSponsorship);
 
-			// 🔹 Send Pre-Confirmation Email to Sponsor
-			try {
-				to = deal.getSponsorEmail();
-				subject = "Sponsorship For " + eventTitle + " Pre-Confirmation";
-				body = "<h2>Thank you, " + sponsorName + " !</h2>" +
-						"<p>We're excited to let you know that your sponsorship deal has been <strong>pre-confirmed</strong>. 🙌</p>" +
-						"<p>The event organizer will now review and either confirm or decline the deal shortly.</p>" +
-						"<p><strong>Contract Details:</strong></p>" +
-						"<p>" + deal.getContractDetails() + "</p>" +
-						"<br/>" +
-						"<p>We appreciate your support and look forward to collaborating with you!</p>" +
-						"<p>Best regards,<br/>🎯 Street League Team</p>";
+				// 🔹 Send Pre-Confirmation Email to Sponsor
+				try {
 
-				emailService.sendEmail(
-						to,
-						subject,
-						body,
-						null,
-						null,
-						filename,
-						pdfContent);
-			} catch (
-					IOException e) {
-				throw new RuntimeException(e);
+					to = deal.getSponsorEmail();
+					if (to == null || to.isEmpty()) {
+						throw new IllegalStateException("Current user's email is missing.");
+					}
+					subject = "Sponsorship For " + eventTitle + " Pre-Confirmation";
+					body = "<h2>Thank you, " + sponsorName + " !</h2>" +
+							"<p>We're excited to let you know that your sponsorship deal has been <strong>pre-confirmed</strong>. 🙌</p>" +
+							"<p>The event organizer will now review and either confirm or decline the deal shortly.</p>" +
+							"<p><strong>Contract Details:</strong></p>" +
+							"<p>" + deal.getContractDetails() + "</p>" +
+							"<br/>" +
+							"<p>We appreciate your support and look forward to collaborating with you!</p>" +
+							"<p>Best regards,<br/>🎯 Street League Team</p>";
+
+					emailService.sendEmail(
+							to,
+							subject,
+							body,
+							null,
+							null,
+							filename,
+							pdfContent);
+				} catch (
+						IOException e) {
+					throw new RuntimeException(e);
+				}
+
+				// 🔹 Send Email to Event Organizer
+				try {
+					to = event.organizerEmail();
+					if (to == null || to.isEmpty()) {
+						throw new IllegalStateException("Current user's email is missing.");
+					}
+					subject = "📢 New Sponsorship Request for Your Event";
+					body = "<h2>Dear " + organizerName + ",</h2>" +
+							"<p><strong>" + sponsorName + "</strong> has requested to sponsor your event: <strong>" + eventTitle + "</strong>.</p>" +
+							"<p>Please review the request and confirm or reject the sponsorship deal by clicking the button below:</p>" +
+							"<br/>" +
+							"<p><strong>Best regards,</strong><br/>Street League Team</p>";
+					buttonUrl = "http://localhost:4200/#/sponsorship/confirm-deal/" + deal.getId();
+					buttonText = "View Deal";
+
+					emailService.sendEmail(
+							to,
+							subject,
+							body,
+							buttonText,
+							buttonUrl,
+							filename,
+							pdfContent);
+				} catch (IOException e) {
+					throw new RuntimeException(e);
+				}
+
+				// Notify organizer when a deal is added
+				Notification notification = Notification.builder()
+						.receiverUserId(organizerId)
+						.senderUserId(sponsorId)
+						.message((new StringBuilder("You have a new sponsorship request deal for your event ").append(eventTitle).append(" check your email for more details ")).toString())
+						.read(false)
+						.build();
+				notificationService.sendNotification(organizerId, notification);
 			}
-
-			// 🔹 Send Email to Event Organizer
-			try {
-				to = event.organizerEmail();
-				subject = "📢 New Sponsorship Request for Your Event";
-				body = "<h2>Dear " + organizerName + ",</h2>" +
-						"<p><strong>" + sponsorName + "</strong> has requested to sponsor your event: <strong>" + eventTitle + "</strong>.</p>" +
-						"<p>Please review the request and confirm or reject the sponsorship deal by clicking the button below:</p>" +
-						"<br/>" +
-						"<p><strong>Best regards,</strong><br/>Street League Team</p>";
-				buttonUrl = "http://127.0.0.1:8083/sponsorms/api/deal/deal-confirmation?dealId=" + deal.getId();
-				buttonText = "View Deal";
-
-				emailService.sendEmail(
-						to,
-						subject,
-						body,
-						buttonText,
-						buttonUrl,
-						filename,
-						pdfContent);
-			} catch (IOException e) {
-				throw new RuntimeException(e);
-			}
-
-			// Notify organizer when a deal is added
-			Notification notification = Notification.builder()
-					.receiverUserId(organizerId)
-					.senderUserId(sponsorId)
-					.message((new StringBuilder("You have a new sponsorship deal for your event ").append(eventTitle).append(" check your email for more details ")).toString())
-					.read(false)
-					.build();
-			notificationService.sendNotification(organizerId, notification);
 		}
 		else {
 			SponsorsheapDealStatus status = deal.getStatus();
+
 			to = deal.getSponsorEmail();
 			if (to == null || to.isEmpty()) {
 				throw new IllegalStateException("Current user's email is missing.");
 			}
 
+			if(SponsorsheapDealStatus.PENDING.equals(status)){
+				// 🔹 Send Pre-Confirmation Email to Sponsor
+				try {
+
+					to = deal.getSponsorEmail();
+					if (to == null || to.isEmpty()) {
+						throw new IllegalStateException("Current user's email is missing.");
+					}
+					subject = "Sponsorship For " + eventTitle + " Pre-Confirmation";
+					body = "<h2>Thank you, " + sponsorName + " !</h2>" +
+							"<p>We're excited to let you know that your sponsorship deal has been <strong>pre-confirmed</strong>. 🙌</p>" +
+							"<p>The event organizer will now review and either confirm or decline the deal shortly.</p>" +
+							"<p><strong>Contract Details:</strong></p>" +
+							"<p>" + deal.getContractDetails() + "</p>" +
+							"<br/>" +
+							"<p>We appreciate your support and look forward to collaborating with you!</p>" +
+							"<p>Best regards,<br/>🎯 Street League Team</p>";
+
+					emailService.sendEmail(
+							to,
+							subject,
+							body,
+							null,
+							null,
+							filename,
+							pdfContent);
+				} catch (
+						IOException e) {
+					throw new RuntimeException(e);
+				}
+
+				// 🔹 Send Email to Event Organizer
+				try {
+					to = event.organizerEmail();
+					if (to == null || to.isEmpty()) {
+						throw new IllegalStateException("Current user's email is missing.");
+					}
+					subject = "📢 New Sponsorship Request for Your Event";
+					body = "<h2>Dear " + organizerName + ",</h2>" +
+							"<p><strong>" + sponsorName + "</strong> has requested to sponsor your event: <strong>" + eventTitle + "</strong>.</p>" +
+							"<p>Please review the request and confirm or reject the sponsorship deal by clicking the button below:</p>" +
+							"<br/>" +
+							"<p><strong>Best regards,</strong><br/>Street League Team</p>";
+					buttonUrl = "http://localhost:4200/#/sponsorship/confirm-deal/" + deal.getId();
+					buttonText = "View Deal";
+
+					emailService.sendEmail(
+							to,
+							subject,
+							body,
+							buttonText,
+							buttonUrl,
+							filename,
+							pdfContent);
+				} catch (IOException e) {
+					throw new RuntimeException(e);
+				}
+
+				// Notify organizer when a deal is added
+				Notification notification = Notification.builder()
+						.receiverUserId(organizerId)
+						.senderUserId(sponsorId)
+						.message((new StringBuilder("You have a new sponsorship request deal for your event ").append(eventTitle).append(" check your email for more details ")).toString())
+						.read(false)
+						.build();
+				notificationService.sendNotification(organizerId, notification);
+			}
 			if (SponsorsheapDealStatus.CONFIRMED.equals(status)) {
 				try {
 					subject = "🎉 Congratulations! Your Sponsorship Deal For " + eventTitle + " Has Been Confirmed ✔️";
@@ -311,7 +408,6 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 						.build();
 				notificationService.sendNotification(sponsorId, notification);
 			}
-
 			if (SponsorsheapDealStatus.REJECTED.equals(status)) {
 				try {
 					subject = "⚠️ Update on Your Sponsorship Deal Request";

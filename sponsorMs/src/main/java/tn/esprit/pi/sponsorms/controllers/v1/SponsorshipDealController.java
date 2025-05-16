@@ -2,6 +2,10 @@ package tn.esprit.pi.sponsorms.controllers.v1;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.sponsorms.services.ISponsorshipDealInterface;
@@ -28,18 +32,22 @@ public class SponsorshipDealController extends GenericController<SponsorshipDeal
 		}
 	}
 
+	@PutMapping("/deal/{dealId}/confirm")
+	public SponsorshipDealDTO confirmDeal(@PathVariable String dealId) {
+		return sponsorshipDealService.confirmDeal(dealId);
+	}
+
+	@PutMapping("/deal/{dealId}/reject")
+	public SponsorshipDealDTO rejectDeal(@PathVariable String dealId) {
+		return sponsorshipDealService.rejectDeal(dealId);
+	}
+
+
 	@GetMapping("/sponsor/{sponsorId}")
-	public ResponseEntity<List<SponsorshipDealDTO>> getDealsBySponsor(@PathVariable String sponsorId) {
-		try {
-			List<SponsorshipDealDTO> deals = sponsorshipDealService.getDealsBySponsor(sponsorId);
-			if (deals.isEmpty()) {
-				return ResponseEntity.noContent().build();
-			}
-			return ResponseEntity.ok(deals);
-		} catch (Exception e) {
-			log.error("Error fetching deals for sponsor: {}", sponsorId, e);
-			return ResponseEntity.status(500).body(null);
-		}
+	public ResponseEntity<Page<SponsorshipDealDTO>> getDealsBySponsor(@PathVariable String sponsorId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+		Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "startDate"));
+		Page<SponsorshipDealDTO> deals = sponsorshipDealService.getDealsBySponsor(sponsorId, pageable);
+		return ResponseEntity.ok(deals);
 	}
 
 	@GetMapping("/event/{eventId}")
@@ -56,8 +64,32 @@ public class SponsorshipDealController extends GenericController<SponsorshipDeal
 		}
 	}
 
-	@GetMapping("/confirmed/{sponsorId}")
-	public List<SponsorshipDealDTO> getConfirmedDealsBySponsor(@PathVariable String sponsorId) {
-		return sponsorshipDealService.getPassedDealsBySponsor(sponsorId);
+	@GetMapping("/ended/{sponsorId}")
+	public ResponseEntity<Page<SponsorshipDealDTO>> getPassedDealsBySponsor(@PathVariable String sponsorId,@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+		Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "startDate"));
+		Page<SponsorshipDealDTO> deals = sponsorshipDealService.getPassedDealsBySponsor(sponsorId, pageable);
+		return ResponseEntity.ok(deals);
+	}
+
+	@GetMapping("/coming")
+	public List<SponsorshipDealDTO> getConfirmedDealsBySponsor() {
+		return sponsorshipDealService.getConfirmedStartedDeals();
+	}
+
+	@PutMapping("/event/{sponsorshipId}/sponsorship")
+	public SponsorshipDealDTO sponsorshipEvent(@PathVariable String sponsorshipId) {
+		return sponsorshipDealService.sponsorshipEventWithDiscount(sponsorshipId);
+	}
+
+	@GetMapping("/{eventId}")
+	public ResponseEntity<Page<SponsorshipDealDTO>> getDealsWithoutSponsor(@PathVariable String eventId,@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+		Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "startDate"));
+		Page<SponsorshipDealDTO> deals = sponsorshipDealService.getDealsWithoutSponsor(eventId, pageable);
+		return ResponseEntity.ok(deals);
+	}
+
+	@PostMapping("/discount")
+	public SponsorshipDealDTO discountDealByPackage(@RequestBody SponsorshipDealDTO deal) {
+		return sponsorshipDealService.discountDealByPackage(deal);
 	}
 }

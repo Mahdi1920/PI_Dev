@@ -2,16 +2,24 @@ package tn.esprit.pi.sponsorms.services;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.pi.sponsorms.entities.Event;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
+import tn.esprit.pi.sponsorms.exceptions.SponsorshipNotFoundException;
 import tn.esprit.pi.sponsorms.mappers.SponsorshipDealMapper;
+import tn.esprit.pi.sponsorms.repositories.EventRepository;
 import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
 import tn.starter.shared.common.dto.SponsorshipDealDTO;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+
+import tn.starter.shared.common.enums.Level;
 import tn.starter.shared.common.enums.SponsorsheapDealStatus;
+import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
 
 @Slf4j
@@ -20,11 +28,8 @@ import tn.starter.shared.mongo.services.IGenericServiceImpl;
 public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDealDTO, SponsorshipDeal,String> implements ISponsorshipDealInterface/* implements IGenericService<SponsorshipDealDTO, String> */ {
 	private final SponsorshipDealRepository sponsorshipDealRepository;
 	private final SponsorshipDealMapper sponsorshipDealMapper;
-
-	public List<SponsorshipDealDTO> getDealsBySponsor(String sponsorId) {
-		List<SponsorshipDeal> deals = sponsorshipDealRepository.findBySponsorId(sponsorId);
-		return sponsorshipDealMapper.toListDto(deals);
-	}
+	private final EventRepository eventRepository;
+	private final KeycloakUtils keycloakUtils;
 
 	public SponsorshipDealDTO cancelDeal(String dealId) {
 		SponsorshipDeal deal = sponsorshipDealRepository.findById(dealId)
@@ -35,6 +40,28 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 		log.info("status "+deal.getStatus());
 		return sponsorshipDealMapper.toDto(deal);
 	}
+	@Override
+	public SponsorshipDealDTO confirmDeal(String dealId) {
+		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new SponsorshipNotFoundException("Sponsorship deal not found with ID: " + dealId));
+		Event event =eventRepository.findById(deal.getEventId()).orElseThrow(() -> new IllegalArgumentException("Event not found"));
+		deal.setStatus(SponsorsheapDealStatus.CONFIRMED);
+		//event.setSponsorship(true);
+		List<String> sponsors = new ArrayList<>();
+		sponsors.add(deal.getSponsorId());
+		event.setSponsors(sponsors);
+		eventRepository.save(event);
+		return sponsorshipDealMapper.toDto(sponsorshipDealRepository.save(deal));
+	}
+
+	@Override
+	public SponsorshipDealDTO rejectDeal(String dealId) {
+		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new SponsorshipNotFoundException("Sponsorship deal not found with ID: " + dealId));
+
+		deal.setStatus(SponsorsheapDealStatus.REJECTED);
+		sponsorshipDealRepository.save(deal);
+
+		return sponsorshipDealMapper.toDto(sponsorshipDealRepository.save(deal));
+	}
 
 	@Override
 	public List<SponsorshipDealDTO> getDealsByEvent(String eventId) {
@@ -43,12 +70,18 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	}
 
 	@Override
-	public List<SponsorshipDealDTO> getPassedDealsBySponsor(String sponsorId) {
-		return sponsorshipDealMapper.toListDto(sponsorshipDealRepository.findBySponsorIdAndStatusLikeOrStatusLike(sponsorId,SponsorsheapDealStatus.CONFIRMED,SponsorsheapDealStatus.ENDED));
+	public Page<SponsorshipDealDTO> getPassedDealsBySponsor(String sponsorId, Pageable pageable) {
+		return sponsorshipDealRepository.findBySponsorIdAndStatusLike(sponsorId,SponsorsheapDealStatus.ENDED,pageable)
+				.map(sponsorshipDealMapper::toDto);
 	}
 
 	@Override
-	@Transactional
+	public Page<SponsorshipDealDTO> getDealsBySponsor(String sponsorId, Pageable pageable) {
+		return sponsorshipDealRepository.findBySponsorId(sponsorId, pageable)
+				.map(sponsorshipDealMapper::toDto);
+	}
+
+	@Override
 	@Scheduled(cron = "0 0 0 * * *" )
 	public void pendingToExpiredDeals() {
 		LocalDate today = LocalDate.now();
@@ -62,7 +95,6 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	}
 
 	@Override
-	//@Transactional
 	@Scheduled(cron = "0 0 0 * * *" )
 	public void confirmedToStartedDeals() {
 		LocalDate today = LocalDate.now();
@@ -76,7 +108,6 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	}
 
 	@Override
-	//@Transactional
 	@Scheduled(cron = "0 0 0 * * *" )
 	public void startedToEndedDeals() {
 		LocalDate today = LocalDate.now();
@@ -87,5 +118,38 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 				sponsorshipDealRepository.save(deal);
 			}
 		}
+	}
+
+	@Override
+	public List<SponsorshipDealDTO> getConfirmedStartedDeals() {
+		List<SponsorshipDeal> deals = sponsorshipDealRepository.findByStatusLikeOrStatusLike(SponsorsheapDealStatus.CONFIRMED,SponsorsheapDealStatus.STARTED);
+		return sponsorshipDealMapper.toListDto(deals);
+	}
+
+	@Override
+	public SponsorshipDealDTO sponsorshipEventWithDiscount(String sponsorshipId) {
+		SponsorshipDeal deal = sponsorshipDealRepository.findById(sponsorshipId).orElseThrow(() -> new IllegalArgumentException("Deal not found"));
+		return sponsorshipDealMapper.toDto(sponsorshipDealRepository.save(deal));
+	}
+
+	@Override
+	public Page<SponsorshipDealDTO> getDealsWithoutSponsor(String eventId, Pageable pageable) {
+		return sponsorshipDealRepository.findByEventIdAndSponsorIdNull(eventId,pageable)
+				.map(sponsorshipDealMapper::toDto);
+	}
+
+	@Override
+	public SponsorshipDealDTO discountDealByPackage(SponsorshipDealDTO deal) {
+		SponsorshipDeal discountDeal = sponsorshipDealMapper.toEntity(deal);
+		if(discountDeal.getSponsorshipLevel().equals(Level.BRONZE)){
+			discountDeal.setAmount(discountDeal.getAmount()*0.95);
+		} else if (discountDeal.getSponsorshipLevel().equals(Level.SILVER)) {
+			discountDeal.setAmount(discountDeal.getAmount()*0.9);
+		} else if (discountDeal.getSponsorshipLevel().equals(Level.GOLD)) {
+			discountDeal.setAmount(discountDeal.getAmount()*0.8);
+		} else {
+			discountDeal.setAmount(discountDeal.getAmount()*0.7);
+		}
+		return sponsorshipDealMapper.toDto(sponsorshipDealRepository.save(discountDeal));
 	}
 }

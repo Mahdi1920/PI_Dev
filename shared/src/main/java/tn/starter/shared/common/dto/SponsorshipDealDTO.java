@@ -48,6 +48,7 @@ public record SponsorshipDealDTO(
 		LocalDateTime updatedAt,
 
 		//@NotNull(message = "Deal status is required")
-		SponsorsheapDealStatus status
+		SponsorsheapDealStatus status,
+		boolean discount
 ) {
 }
