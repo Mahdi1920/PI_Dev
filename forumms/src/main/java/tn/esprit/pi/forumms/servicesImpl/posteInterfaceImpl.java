@@ -1,55 +1,140 @@
 package tn.esprit.pi.forumms.servicesImpl;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import tn.esprit.pi.forumms.entities.Poste;
-import tn.esprit.pi.forumms.mappers.PosteMapper;
+import org.springframework.web.multipart.MultipartFile;
+import tn.esprit.pi.forumms.entities.Post;
+import tn.esprit.pi.forumms.entities.ReportType;
+import tn.esprit.pi.forumms.repositories.commentaireRepository;
 import tn.esprit.pi.forumms.repositories.posteRepository;
 import tn.esprit.pi.forumms.servicesInterfaces.posteInterface;
 import tn.starter.shared.common.dto.PosteDTO;
 import tn.starter.shared.jpa.services.IGenericServiceImpl;
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
+//@RequiredArgsConstructor
 //@Slf4j
-public class posteInterfaceImpl extends IGenericServiceImpl<PosteDTO, Poste, Long> implements posteInterface {
+public class posteInterfaceImpl implements posteInterface {
+    private final posteRepository posteRepository;
+    private final commentaireRepository commentaireRepository;
+    private final Cloudinary cloudinary;
 
-   //private final posteRepository posteRepository;
-
-   /*  public posteInterfaceImpl(posteRepository posteRepository) {
-        // Nous n'avons pas besoin de "super(mapper)" car l'injection des dépendances est automatique via Spring
-        this.posteRepository = posteRepository;
+    public posteInterfaceImpl(posteRepository postRepository, commentaireRepository commentaireRepository, Cloudinary cloudinary) {
+        this.posteRepository = postRepository;
+        this.commentaireRepository = commentaireRepository;
+        this.cloudinary = cloudinary;
+    }
+    @Override
+    public Post createPost(Post post) {
+        return posteRepository.save(post);
     }
 
     @Override
-    public List<Poste> getAllPostes() {
+    public Post getPostById(Long id) {
+        return posteRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
+    }
+    @Override
+    public List<Post> getAllPosts() {
         return posteRepository.findAll();
     }
 
     @Override
-    public Poste publierPoste(Poste poste) {
-        return posteRepository.save(poste);
+    public Post likePost(Long postId) {
+        Post post = getPostById(postId);
+        post.setLikes(post.getLikes() + 1);
+        return posteRepository.save(post);
     }
 
     @Override
-    public Optional<Poste> updatePoste(Long posteId, Poste updatedPoste) {
-        return posteRepository.findById(posteId).map(poste -> {
-            poste.setTitle(updatedPoste.getTitle());
-            poste.setContent(updatedPoste.getContent());
-            return posteRepository.save(poste);
-        });
+    public Post dislikePost(Long postId) {
+        Post post = getPostById(postId);
+        post.setDislikes(post.getDislikes() + 1);
+        return posteRepository.save(post);
     }
 
+
+
+
     @Override
-    public boolean deletePoste(Long posteId) {
-        if (posteRepository.existsById(posteId)) {
-            posteRepository.deleteById(posteId);
-            return true;
+    @Transactional
+    public void deletePost(Long id) {
+        Post post = posteRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        post.getCommentaires().forEach(comment -> comment.setPost(null));
+        post.getCommentaires().clear();
+
+        posteRepository.delete(post);
+    }
+
+
+
+    @Override
+    public String UplodePostImage(Long postId, MultipartFile file) {
+        Optional<Post> optionalPost = posteRepository.findById(postId);
+        if (optionalPost.isPresent()) {
+            Post post = optionalPost.get();
+            try {
+                Map uploadResult = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.emptyMap());
+                post.setImageUrl(uploadResult.get("url").toString());
+                posteRepository.save(post);
+                return post.getImageUrl();
+            } catch (IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+        } else {
+            return "Post not found";
         }
-        return false;
-    } */
+    }
+
+    @Override
+    public String deleteImageUploades(Long postId) {
+        posteRepository.findById(postId).ifPresent(post -> {
+            try {
+                if (post.getImageUrl() != null) {
+                    String publicId = post.getImageUrl().substring(post.getImageUrl().lastIndexOf("/") + 1).split("\\.")[0];
+                    cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+                    post.setImageUrl(null);
+                    posteRepository.save(post);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+        return null;
+    }
+
+
+    @Override
+    public String updateImageUploades(Long postId, MultipartFile newFile) {
+        deleteImageUploades(postId);
+        return UplodePostImage(postId, newFile);
+    }
+    @Override
+    public Post reportPost(Long postId, ReportType reportType) {
+        Post post = getPostById(postId);
+        post.getReports().add(reportType);
+        return posteRepository.save(post);
+    }
+
+    @Override
+    public Post updatePost(Long postId, Post updatedPost) {
+        Post post = getPostById(postId);
+
+        post.setTitle(updatedPost.getTitle());
+        post.setContent(updatedPost.getContent());
+        post.setImageUrl(updatedPost.getImageUrl());
+        return posteRepository.save(post);
+    }
 }
+

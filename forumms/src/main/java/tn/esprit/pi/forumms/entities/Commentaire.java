@@ -14,12 +14,97 @@ import tn.starter.shared.jpa.entities.BaseEntity;
 @NoArgsConstructor
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Commentaire extends BaseEntity {
+public class Commentaire {
 
-    String contenu;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+
+@Column(name = "user_id", nullable = false)
+private String userId;
+
+public String getUserId() {
+    return userId;
+}
+
+public void setUserId(String userId) {
+    this.userId = userId;
+}
+
+@Column(nullable = false)
+private String contenu;
+
+@Column
+private String imageUrl;
+private String username;
+
+public String getUsername() {
+    return username;
+}
+
+public void setUsername(String username) {
+    this.username = username;
+}
+
+@Column(nullable = false)
+private Integer likes = 0;
+
+@Column(nullable = false)
+private Integer dislikes = 0;
+
+@ManyToOne(fetch = FetchType.LAZY)
+@JsonIgnore
+@JoinColumn(name = "post_id", nullable = false)
+private Post post;
+
+// Getters and Setters
+public Long getId() {
+    return id;
+}
+
+public void setId(Long id) {
+    this.id = id;
+}
 
 
-    @ManyToOne
-    @JoinColumn(name = "poste_id")
-    Poste poste;
+
+public String getContenu() {
+    return contenu;
+}
+
+public void setContenu(String contenu) {
+    this.contenu = contenu;
+}
+
+public String getImageUrl() {
+    return imageUrl;
+}
+
+public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
+}
+
+public Integer getLikes() {
+    return likes;
+}
+
+public void setLikes(Integer likes) {
+    this.likes = likes;
+}
+
+public Integer getDislikes() {
+    return dislikes;
+}
+
+public void setDislikes(Integer dislikes) {
+    this.dislikes = dislikes;
+}
+
+public Post getPost() {
+    return post;
+}
+
+public void setPost(Post poste) {
+    this.post = poste;
+}
 }
