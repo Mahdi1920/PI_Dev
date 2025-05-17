@@ -4,6 +4,6 @@ public enum ReportType {
     SPAM,
     HARCÈLEMENT,
     INAPPROPRIÉ,
-    AUTRE
+    AUTRES
 }
 

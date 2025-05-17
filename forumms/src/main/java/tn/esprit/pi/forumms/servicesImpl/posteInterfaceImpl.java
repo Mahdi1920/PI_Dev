@@ -40,7 +40,7 @@ public class posteInterfaceImpl implements posteInterface {
 
     @Override
     public Post getPostById(Long id) {
-        return posteRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
+        return posteRepository.findById(id).orElseThrow(() -> new RuntimeException("Poste n'existe pas"));
     }
     @Override
     public List<Post> getAllPosts() {
@@ -68,7 +68,7 @@ public class posteInterfaceImpl implements posteInterface {
     @Transactional
     public void deletePost(Long id) {
         Post post = posteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+                .orElseThrow(() -> new RuntimeException("Poste n'existe pas"));
 
         post.getCommentaires().forEach(comment -> comment.setPost(null));
         post.getCommentaires().clear();
@@ -93,7 +93,7 @@ public class posteInterfaceImpl implements posteInterface {
                 return null;
             }
         } else {
-            return "Post not found";
+            return "Poste n'existe pas";
         }
     }
 

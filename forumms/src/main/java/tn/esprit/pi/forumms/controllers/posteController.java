@@ -8,7 +8,6 @@ import tn.esprit.pi.forumms.entities.Post;
 import tn.esprit.pi.forumms.entities.ReportType;
 import tn.esprit.pi.forumms.servicesImpl.posteInterfaceImpl;
 import tn.esprit.pi.forumms.servicesInterfaces.posteInterface;
-import tn.starter.shared.common.dto.PosteDTO;
 import tn.starter.shared.jpa.controllers.GenericController;
 
 import java.util.List;
@@ -82,7 +81,7 @@ public class posteController
     @DeleteMapping("/{id}/deleteImage")
     public ResponseEntity<String> deletePostImage(@PathVariable Long id) {
         postServiceImpl.deleteImageUploades(id);
-        return ResponseEntity.ok("Image deleted successfully.");
+        return ResponseEntity.ok("Image deleted successfully!");
     }
 
     // Update Image of Post

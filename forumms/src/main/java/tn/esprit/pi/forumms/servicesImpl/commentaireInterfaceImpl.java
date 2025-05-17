@@ -37,7 +37,7 @@ public class commentaireInterfaceImpl implements commentaireInterface {
     @Override
     public Commentaire addCommentaireToPost(Long postId, Commentaire commentaire) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
+                .orElseThrow(() -> new RuntimeException("Poste n'existe pas"));
         commentaire.setPost(post);
         return commentaireRepository.save(commentaire);
     }
@@ -65,7 +65,7 @@ public class commentaireInterfaceImpl implements commentaireInterface {
     @Override
     public Commentaire updateCommentaire(Long id, Commentaire updatedCommentaire) {
         Commentaire commentaire = commentaireRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Commentaire not found"));
+                .orElseThrow(() -> new RuntimeException("Commentaire n'existe pas"));
         commentaire.setContenu(updatedCommentaire.getContenu());
         commentaireRepository.save(commentaire);
         return commentaire;
@@ -85,7 +85,7 @@ public class commentaireInterfaceImpl implements commentaireInterface {
                 return null;
             }
         } else {
-            return "Commentaire not found";
+            return "Commentaire n'existe pas";
         }
     }
 

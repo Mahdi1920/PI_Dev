@@ -66,7 +66,7 @@ private final commentaireInterface commentaireInterface;
     @DeleteMapping("/{id}/deleteImage")
     public ResponseEntity<String> deleteCommentaireImage(@PathVariable Long id) {
         commentaireInterface.deleteCommentaireImage(id);
-        return ResponseEntity.ok("Image deleted successfully.");
+        return ResponseEntity.ok("Image deleted successfully!");
     }
 
     // Update image of a commentaire
