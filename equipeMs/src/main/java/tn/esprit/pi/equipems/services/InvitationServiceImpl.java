@@ -2,6 +2,7 @@ package tn.esprit.pi.equipems.services;
 
 import tn.esprit.pi.equipems.mapper.InvitationMapper;
 import tn.starter.shared.common.dto.InvitationDTO;
+import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.common.enums.Status;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
 import tn.starter.shared.common.utils.KeycloakUtils;
@@ -22,126 +23,127 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
     private final EquipeService equipeService;
     private final InvitationMapper mapper;
 
-    // Méthode utilitaire pour récupérer l'ID de l'utilisateur actuel
     private String getCurrentUserId() {
         return keycloakUtils.getCurrentUserId();
     }
 
-    // Envoi d'une invitation
     @Override
     public InvitationDTO sendInvitation(InvitationDTO dto) {
-        // Récupérer l'ID de l'expéditeur
         String senderId = getCurrentUserId();
 
-        // Validation des informations d'entrée
         if (senderId == null || dto.joueurId() == null || dto.equipeId() == null) {
             throw new IllegalArgumentException("Les informations de l'invitation sont incomplètes.");
         }
 
-        // Mapper le DTO à l'entité
-        InvitationEntity entity = mapDtoToEntity(dto);
-        entity.setStatus(Status.PENDING);  // Définir le statut sur en attente
+        InvitationEntity entity = mapper.toEntity(dto);
+        entity.setStatus(Status.PENDING);
         entity.setJoueurId(dto.joueurId());
 
-        // Sauvegarder l'invitation dans la base de données
         InvitationEntity savedEntity = invitationRepository.save(entity);
-        return mapEntityToDto(savedEntity);  // Retourner le DTO de l'invitation
+        return mapper.toDto(savedEntity);
     }
 
-    // Accepter une invitation
     @Override
     public InvitationDTO acceptInvitation(String id) {
         InvitationEntity entity = getInvitationById(id);
-
-        // Vérifier si l'utilisateur actuel est un administrateur de l'équipe
         String currentUserId = getCurrentUserId();
+
         if (!isAdminOfTeam(currentUserId, entity.getEquipeId())) {
             throw new IllegalArgumentException("Seul un administrateur peut accepter cette invitation.");
         }
 
-        // Changer le statut en ACCEPTED
         entity.setStatus(Status.ACCEPTED);
-        return mapEntityToDto(invitationRepository.save(entity));  // Retourner l'invitation mise à jour
+        return mapper.toDto(invitationRepository.save(entity));
     }
 
-    // Refuser une invitation
     @Override
-    public InvitationDTO declineInvitation(String id) {
+    public InvitationDTO refuseInvitation(String id) {
         InvitationEntity entity = getInvitationById(id);
-
-        // Vérifier si l'utilisateur actuel est un administrateur de l'équipe
         String currentUserId = getCurrentUserId();
+
         if (!isAdminOfTeam(currentUserId, entity.getEquipeId())) {
             throw new IllegalArgumentException("Seul un administrateur peut refuser cette invitation.");
         }
 
-        // Changer le statut en REJECTED
         entity.setStatus(Status.REJECTED);
-        return mapEntityToDto(invitationRepository.save(entity));  // Retourner l'invitation mise à jour
+        return mapper.toDto(invitationRepository.save(entity));
     }
 
-    // Récupérer les invitations envoyées par un joueur
     @Override
     public List<InvitationDTO> getDemandesEnvoyees(String joueurId) {
         List<InvitationEntity> invitations = invitationRepository.findByJoueurId(joueurId);
         return invitations.stream()
-                .map(this::mapEntityToDto)
+                .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<InvitationDTO> getDemandesRecues(String adminId) {
-        List<InvitationEntity> allInvitations = invitationRepository.findAll(); // plus de findByAdminId
-        return allInvitations.stream()
-                .filter(invitation -> {
-                    String equipeId = invitation.getEquipeId();
-                    return equipeService.isAdminOfTeam(adminId, equipeId); // méthode que tu as déjà
-                })
+        List<String> equipesAdminIds = equipeService.getTeamIdsByAdminId(adminId);
+        List<InvitationEntity> invitations = invitationRepository.findByEquipeIdIn(equipesAdminIds);
+        return invitations.stream()
                 .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
 
-    // Récupérer les invitations d'une équipe
     @Override
     public List<InvitationDTO> getInvitationsForTeam(String adminUserId, String teamId) {
-        // Vérifier si l'utilisateur est administrateur de l'équipe
         if (!equipeService.isAdminOfTeam(adminUserId, teamId)) {
             throw new IllegalArgumentException("L'utilisateur n'est pas un administrateur de l'équipe.");
         }
 
-        // Récupérer toutes les invitations de l'équipe
         List<InvitationEntity> invitations = invitationRepository.findByEquipeId(teamId);
         return invitations.stream()
-                .map(this::mapEntityToDto)
+                .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
 
-    // Vérifier si l'utilisateur est un administrateur de l'équipe
+    @Override
+    public List<InvitationDTO> getPendingInvitationsForEquipe(String equipeId) {
+        List<InvitationEntity> invitations = invitationRepository.findByEquipeIdAndStatus(equipeId, Status.PENDING);
+        return invitations.stream()
+                .map(mapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<InvitationDTO> getInvitationsForJoueur(String joueurId) {
+        List<InvitationEntity> invitations = invitationRepository.findByJoueurId(joueurId);
+        return invitations.stream()
+                .map(mapper::toDto)
+                .collect(Collectors.toList());
+    }
+
     private boolean isAdminOfTeam(String userId, String teamId) {
         return equipeService.isAdminOfTeam(userId, teamId);
     }
 
-    // Mapper une entité vers un DTO
-    protected InvitationDTO mapEntityToDto(InvitationEntity entity) {
-        return new InvitationDTO(
-                entity.getEquipeId(),
-                entity.getJoueurId(),
-                entity.getStatus()
-        );
+
+    @Override
+    public InvitationEntity createInvitation(String joueurId, String equipeId, Position position) {
+        if (joueurId == null || equipeId == null || position == null) {
+            throw new IllegalArgumentException("Informations incomplètes pour créer une invitation");
+        }
+
+        InvitationEntity invitation = new InvitationEntity();
+        invitation.setJoueurId(joueurId);
+        invitation.setEquipeId(equipeId);
+        invitation.setStatus(Status.PENDING);
+        invitation.setPosition(position);
+
+        return invitationRepository.save(invitation);
     }
 
-    // Mapper un DTO vers une entité
-    protected InvitationEntity mapDtoToEntity(InvitationDTO dto) {
-        InvitationEntity entity = new InvitationEntity();
-        entity.setEquipeId(dto.equipeId());
-        entity.setJoueurId(dto.joueurId());
-        entity.setStatus(dto.status());
-        return entity;
-    }
 
-    // Récupérer une invitation par ID
-    private InvitationEntity getInvitationById(String id) {
+    @Override
+    public InvitationEntity getInvitationById(String id) {
         return invitationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invitation non trouvée"));
+    }
+
+    @Override
+    public void deleteInvitation(String id) {
+        InvitationEntity invitation = getInvitationById(id);
+        invitationRepository.delete(invitation);
     }
 }

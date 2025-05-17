@@ -1,15 +1,19 @@
 package tn.esprit.pi.equipems.services;
 
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.equipems.entity.EquipeEntity;
+import tn.esprit.pi.equipems.entity.InvitationEntity;
+import tn.esprit.pi.equipems.entity.MembreEquipeEntity;
 import tn.esprit.pi.equipems.mapper.EquipeMapper;
 import tn.esprit.pi.equipems.repository.EquipeRepository;
+import tn.esprit.pi.equipems.repository.InvitationRepository;
 import tn.esprit.pi.equipems.repository.MembreEquipeRepository;
 import tn.starter.shared.common.dto.EquipeDTO;
-import tn.starter.shared.common.utils.KeycloakUtils;
+import tn.starter.shared.common.enums.Status;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
 import lombok.RequiredArgsConstructor;
+import tn.starter.shared.common.enums.Position;
+import tn.starter.shared.common.enums.StatutEquipe;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,38 +22,45 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEntity, String> implements EquipeService {
 
-
     private final EquipeRepository equipeRepository;
     private final MembreEquipeRepository membreEquipeRepository;
-    private final EquipeMapper mapper;
-
+    private final InvitationRepository invitationRepository;
+    private final EquipeMapper equipeMapper;
 
     @Override
     public EquipeDTO add(EquipeDTO dto) {
-        EquipeEntity equipeEntity = mapper.toEntity(dto);
+        EquipeEntity entity = equipeMapper.toEntity(dto);
 
-        var joueurs = equipeEntity.getJoueurs();
-        equipeEntity.setJoueurs(null);
-        equipeEntity = equipeRepository.save(equipeEntity);
+        int maxJoueurs = switch (entity.getTypeEquipe()) {
+            case FOOTBALL -> 11;
+            case HANDBALL -> 7;
+            case BASKET -> 5;
+            default -> 0;
+        };
 
-        if (joueurs != null && !joueurs.isEmpty()) {
-            for (var joueur : joueurs) {
-                joueur.setEquipeId(equipeEntity.getId());
-                membreEquipeRepository.save(joueur);
-            }
-            equipeEntity.setJoueurs(joueurs);
+        if (entity.getJoueurs() != null && entity.getJoueurs().size() >= maxJoueurs) {
+            entity.setStatutEquipe(StatutEquipe.COMPLÈTE);
+        } else {
+            entity.setStatutEquipe(StatutEquipe.EN_ATTENTE);
         }
 
-        return mapper.toDto(equipeEntity);
+        EquipeEntity savedEntity = equipeRepository.save(entity);
+        return equipeMapper.toDto(savedEntity);
     }
-
 
     @Override
     public String getAdminIdByEquipeId(String equipeId) {
         return equipeRepository.findById(equipeId)
-                .map(EquipeEntity::getAdminId) // Récupère l'adminId à partir de l'entité
+                .map(EquipeEntity::getAdminId)
                 .orElseThrow(() -> new IllegalArgumentException("Équipe non trouvée avec l'ID : " + equipeId));
     }
+
+    @Override
+    public boolean isAdminOfTeam(String adminUserId, String teamId) {
+        String actualAdminId = getAdminIdByEquipeId(teamId);
+        return actualAdminId != null && actualAdminId.equals(adminUserId);
+    }
+
     @Override
     public List<String> getTeamIdsByAdminId(String adminId) {
         return equipeRepository.findByAdminId(adminId)
@@ -59,10 +70,68 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
     }
 
     @Override
-    public boolean isAdminOfTeam(String adminUserId, String teamId) {
-        String actualAdminId = getAdminIdByEquipeId(teamId);
-        return actualAdminId != null && actualAdminId.equals(adminUserId);
+    public List<Position> getAvailablePositions(String equipeId) {
+        EquipeEntity equipe = equipeRepository.findById(equipeId)
+                .orElseThrow(() -> new RuntimeException("Equipe introuvable"));
+
+        List<Position> allPositions = getPositionsByEquipeType(equipe.getTypeEquipe());
+
+        List<MembreEquipeEntity> membresEquipe = membreEquipeRepository.findByEquipeId(equipeId);
+
+        List<Position> occupiedPositions = membresEquipe.stream()
+                .filter(MembreEquipeEntity::isConfirmed)
+                .map(MembreEquipeEntity::getPosition)
+                .collect(Collectors.toList());
+
+        List<Position> reservedPositions = invitationRepository.findByEquipeIdAndStatus(equipeId, Status.ACCEPTED)
+                .stream()
+                .map(InvitationEntity::getPosition)
+                .collect(Collectors.toList());
+
+        return allPositions.stream()
+                .filter(pos -> !occupiedPositions.contains(pos) && !reservedPositions.contains(pos))
+                .collect(Collectors.toList());
     }
 
+    private List<Position> getPositionsByEquipeType(Enum<?> typeEquipe) {
+        String type = typeEquipe.toString();
+        return switch (type) {
+            case "FOOTBALL" -> List.of(Position.GARDIEN, Position.DEFENSEUR, Position.MILIEU, Position.ATTAQUANT);
+            case "BASKET" -> List.of(Position.MILIEU, Position.ATTAQUANT, Position.DEFENSEUR);
+            case "HANDBALL" -> List.of(Position.GARDIEN, Position.DEFENSEUR, Position.ATTAQUANT);
+            default -> List.of();
+        };
+    }
 
+    @Override
+    public List<MembreEquipeEntity> getMembresConfirmes(String equipeId) {
+        List<MembreEquipeEntity> membresEquipe = membreEquipeRepository.findByEquipeId(equipeId);
+        return membresEquipe.stream()
+                .filter(MembreEquipeEntity::isConfirmed)
+                .collect(Collectors.toList());
+    }
+
+    public boolean positionTaken(String equipeId, Position position) {
+        return membreEquipeRepository.existsByEquipeIdAndPosition(equipeId, position);
+    }
+
+    @Override
+    public void removeMembre(String equipeId, String joueurId) {
+        List<MembreEquipeEntity> membresEquipe = membreEquipeRepository.findByEquipeId(equipeId);
+        MembreEquipeEntity membre = membresEquipe.stream()
+                .filter(m -> m.getUserId().equals(joueurId))
+                .findFirst()
+                .orElse(null);
+
+        if (membre != null) {
+            membreEquipeRepository.delete(membre);
+        } else {
+            throw new RuntimeException("Membre non trouvé dans l'équipe");
+        }
+    }
+
+    @Override
+    public List<InvitationEntity> getInvitationsEnAttente(String equipeId) {
+        return invitationRepository.findByEquipeIdAndStatus(equipeId, Status.ACCEPTED);
+    }
 }

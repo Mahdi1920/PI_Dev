@@ -1,7 +1,10 @@
 package tn.esprit.pi.equipems.services;
 
 import tn.esprit.pi.equipems.entity.EquipeEntity;
+import tn.esprit.pi.equipems.entity.InvitationEntity;
+import tn.esprit.pi.equipems.entity.MembreEquipeEntity;
 import tn.starter.shared.common.dto.EquipeDTO;
+import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.mongo.services.IGenericService;
 
 import java.util.List;
@@ -13,5 +16,14 @@ public interface EquipeService extends IGenericService<EquipeDTO, String> {
     boolean isAdminOfTeam(String adminUserId, String teamId); // Nouvelle méthode
     List<String> getTeamIdsByAdminId(String adminId);
 
+    List<Position> getAvailablePositions(String equipeId);
+
+
+    List<MembreEquipeEntity> getMembresConfirmes(String equipeId);
+
+    void removeMembre(String equipeId, String joueurId);
+
+
+    List<InvitationEntity> getInvitationsEnAttente(String equipeId);
 
 }

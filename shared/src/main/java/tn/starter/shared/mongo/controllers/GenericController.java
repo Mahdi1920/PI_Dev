@@ -26,7 +26,8 @@ public class GenericController<DTO,ID> {
 	}
 	@GetMapping("/getAll")
 	public List<DTO> retrieveAll() {
-		return genericService.retrieveAll();
+		List<DTO> list = genericService.retrieveAll();
+		return list;
 	}
 	@DeleteMapping("/delete/{id}")
 	public void delete(@PathVariable("id") ID id) {

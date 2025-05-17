@@ -1,10 +1,15 @@
 package tn.esprit.pi.equipems.controllers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.pi.equipems.entity.InvitationEntity;
+import tn.esprit.pi.equipems.entity.MembreEquipeEntity;
 import tn.esprit.pi.equipems.services.EquipeService;
 import tn.starter.shared.common.dto.EquipeDTO;
-import tn.starter.shared.common.utils.KeycloakUtils;
+import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.mongo.controllers.GenericController;
+import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 
 @RequiredArgsConstructor
@@ -12,5 +17,54 @@ import tn.starter.shared.mongo.controllers.GenericController;
 @RequestMapping("/api/equipe")
 public class EquipeController extends GenericController<EquipeDTO, String> {
 
+    private final EquipeService equipeService;
 
+    // Récupérer adminId par equipeId
+    @GetMapping("/{equipeId}/admin")
+    public ResponseEntity<String> getAdminId(@PathVariable String equipeId) {
+        String adminId = equipeService.getAdminIdByEquipeId(equipeId);
+        return ResponseEntity.ok(adminId);
+    }
+
+    // Vérifier si un utilisateur est admin de l'équipe
+    @GetMapping("/{equipeId}/isAdmin/{userId}")
+    public ResponseEntity<Boolean> isAdmin(@PathVariable String equipeId, @PathVariable String userId) {
+        boolean isAdmin = equipeService.isAdminOfTeam(userId, equipeId);
+        return ResponseEntity.ok(isAdmin);
+    }
+
+    // Récupérer la liste des IDs des équipes d’un admin
+    @GetMapping("/admin/{adminId}/teams")
+    public ResponseEntity<List<String>> getTeamsByAdmin(@PathVariable String adminId) {
+        List<String> teamIds = equipeService.getTeamIdsByAdminId(adminId);
+        return ResponseEntity.ok(teamIds);
+    }
+
+    // Positions disponibles dans une équipe
+    @GetMapping("/{equipeId}/positions-disponibles")
+    public ResponseEntity<List<Position>> getAvailablePositions(@PathVariable String equipeId) {
+        List<Position> positions = equipeService.getAvailablePositions(equipeId);
+        return ResponseEntity.ok(positions);
+    }
+
+    // Membres confirmés d’une équipe
+    @GetMapping("/{equipeId}/membres-confirmes")
+    public ResponseEntity<List<MembreEquipeEntity>> getMembresConfirmes(@PathVariable String equipeId) {
+        List<MembreEquipeEntity> membres = equipeService.getMembresConfirmes(equipeId);
+        return ResponseEntity.ok(membres);
+    }
+
+    // Supprimer un membre d’une équipe
+    @DeleteMapping("/{equipeId}/membres/{joueurId}")
+    public ResponseEntity<Void> removeMembre(@PathVariable String equipeId, @PathVariable String joueurId) {
+        equipeService.removeMembre(equipeId, joueurId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Invitations en attente
+    @GetMapping("/{equipeId}/invitations-attente")
+    public ResponseEntity<List<InvitationEntity>> getInvitationsEnAttente(@PathVariable String equipeId) {
+        List<InvitationEntity> invitations = equipeService.getInvitationsEnAttente(equipeId);
+        return ResponseEntity.ok(invitations);
+    }
 }

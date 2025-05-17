@@ -31,7 +31,7 @@ public class InvitationController extends GenericController<InvitationDTO, Strin
 
     @PutMapping("/{id}/reject")
     public ResponseEntity<InvitationDTO> declineInvitation(@PathVariable String id) {
-        InvitationDTO invitation = invitationService.declineInvitation(id);
+        InvitationDTO invitation = invitationService.refuseInvitation(id); // corrigé ici
         return new ResponseEntity<>(invitation, HttpStatus.OK);
     }
 
@@ -41,17 +41,20 @@ public class InvitationController extends GenericController<InvitationDTO, Strin
         return new ResponseEntity<>(demandesEnvoyees, HttpStatus.OK);
     }
 
-    @GetMapping("/demandes-reçues/{adminId}")
+    @GetMapping("/demandes-recues/{adminId}")
     public ResponseEntity<List<InvitationDTO>> getDemandesRecues(@PathVariable String adminId) {
         List<InvitationDTO> demandesRecues = invitationService.getDemandesRecues(adminId);
         return new ResponseEntity<>(demandesRecues, HttpStatus.OK);
     }
 
     @GetMapping("/admin/{adminUserId}/team/{teamId}")
-    public ResponseEntity<List<InvitationDTO>> getInvitationsForTeam(@PathVariable String adminUserId, @PathVariable String teamId) {
+    public ResponseEntity<List<InvitationDTO>> getInvitationsForTeam(
+            @PathVariable String adminUserId,
+            @PathVariable String teamId) {
         List<InvitationDTO> invitations = invitationService.getInvitationsForTeam(adminUserId, teamId);
+
         if (invitations.isEmpty()) {
-            return new ResponseEntity<>(HttpStatus.FORBIDDEN); // Forbidden if no invitations or user is not an admin
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }
 
         return new ResponseEntity<>(invitations, HttpStatus.OK);

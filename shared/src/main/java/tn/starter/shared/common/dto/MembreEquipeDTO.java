@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import tn.starter.shared.common.enums.Position;
 
 public record MembreEquipeDTO(
+        String id,
         @NotNull(message = "l'id membre ne doit pas être null")
         String userId,
         @NotNull(message = "nom membre ne doit pas être null")

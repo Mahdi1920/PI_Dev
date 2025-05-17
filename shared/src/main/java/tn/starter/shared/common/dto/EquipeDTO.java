@@ -13,7 +13,7 @@ import static tn.starter.shared.common.enums.Position.CAPITAINE;
 
 public record EquipeDTO(
 
-
+        String id,
         @NotNull(message = "Le nom de l'équipe ne peut pas être nul")
         @Size(min = 3, max = 50, message = "Le nom de l'équipe doit contenir entre 3 et 50 caractères")
         String nom,
@@ -35,7 +35,6 @@ public record EquipeDTO(
         TypeEquipe typeEquipe
 
 ) {
-
         public EquipeDTO {
 
                 KeycloakUtils keycloakUtils = new KeycloakUtils();
@@ -50,6 +49,7 @@ public record EquipeDTO(
 
                 if (joueurs == null || joueurs.isEmpty()) {
                         MembreEquipeDTO adminMembre = new MembreEquipeDTO(
+                                id,
                                 adminId,
                                 keycloakUtils.getCurrentUserName(),
                                 CAPITAINE,
@@ -59,6 +59,4 @@ public record EquipeDTO(
                         joueurs = List.of(adminMembre); // création de la liste contenant le joueur admin
                 }
         }
-
-
         }
