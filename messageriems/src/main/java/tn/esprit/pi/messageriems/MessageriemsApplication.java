@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
 
 @SpringBootApplication
-@ComponentScan(basePackages = {"tn.esprit.pi.messageriems", "tn.starter.shared.common"}) // Ensure that KeycloakUtils is in the scanned package
+//@ComponentScan(basePackages = {"tn.esprit.pi.messageriems", "tn.starter.shared.common"}) // Ensure that KeycloakUtils is in the scanned package
 @EnableJpaAuditing
 public class MessageriemsApplication {
 

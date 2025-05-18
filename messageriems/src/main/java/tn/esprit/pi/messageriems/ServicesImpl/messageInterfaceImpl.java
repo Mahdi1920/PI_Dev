@@ -8,46 +8,47 @@ import org.springframework.stereotype.Service;
 import tn.esprit.pi.messageriems.entities.Message;
 import tn.esprit.pi.messageriems.servicesInterfaces.messageInterface;
 import tn.esprit.pi.messageriems.repositories.messageRepository;
-import tn.starter.shared.common.dto.MessageDTO;
-import tn.starter.shared.mongo.services.IGenericServiceImpl;
+import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
-@RequiredArgsConstructor
 @Service
 @Slf4j
 
 
-public class messageInterfaceImpl extends IGenericServiceImpl<MessageDTO,Message,String> implements messageInterface  {
-    /* @Autowired
-    public messageRepository messageRepository;
-    @Override
-    public Message sendMessage(Message message){
-        // message.setSentAt(LocalDateTime.now());
-        return messageRepository.save(message);
+public class messageInterfaceImpl implements messageInterface  {
+
+
+    @Autowired
+    private final messageRepository messageRepsoitory;
+
+    public messageInterfaceImpl(messageRepository messageRepsoitory) {
+        this.messageRepsoitory = messageRepsoitory;
     }
 
     @Override
-    public Optional<Message> updateMessage(Long messageId, String newContent) {
-        return messageRepository.findById(messageId).map(message -> {
-            message.setContent(newContent);
-            return messageRepository.save(message);
-        });
+    public List<Message> getMessagesBetweenUsers(Long userId1, Long userId2) {
+        return messageRepsoitory.findConversationBetweenUsers(userId1, userId2);
     }
-
-    @Override
-    public boolean deleteMessage(Long messageId) {
-        if (messageRepository.existsById(messageId)) {
-            messageRepository.deleteById(messageId);
-            return true;
+    public Message saveMessage(Message message) {
+        if (message.getTimestamp() == null) {
+            message.setTimestamp(Instant.now().toString());
         }
-        return false;
+        message.setIsRead(false);;
+        return messageRepsoitory.save(message);
     }
 
-
-    @Override
-    public List<Message> getAllMessages() {
-        return messageRepository.findAll();
-    } */
+    public void markMessagesAsRead(Long receiverId, Long senderId) {
+        List<Message> unreadMessages = messageRepsoitory.findByReceiverIdAndSenderIdAndIsReadFalse(receiverId, senderId);
+        for (Message message : unreadMessages) {
+            message.setIsRead(true);
+            messageRepsoitory.save(message);
+        }
+    }
+    public List<Message> getUnreadMessagesForUser(Long receiverId) {
+        return messageRepsoitory.findByReceiverIdAndIsReadFalse(receiverId);
+    }
+    public void markAllMessagesAsRead(Long receiverId) {
+        messageRepsoitory.markAllMessagesAsRead(receiverId);
+    }
 
 }
 
