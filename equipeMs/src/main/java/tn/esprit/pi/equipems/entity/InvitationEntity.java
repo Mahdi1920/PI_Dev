@@ -18,11 +18,16 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class InvitationEntity extends BaseEntity {
 
+
+
     String equipeId;
     String joueurId;
     Status status = Status.PENDING;
     Position position;
     private LocalDateTime requestDate;
+    String joueurNom;
+    String equipeNom;
+
 
 
 }

@@ -10,12 +10,15 @@ import tn.esprit.pi.equipems.repository.InvitationRepository;
 import tn.esprit.pi.equipems.repository.MembreEquipeRepository;
 import tn.starter.shared.common.dto.EquipeDTO;
 import tn.starter.shared.common.enums.Status;
+import tn.starter.shared.common.enums.TypeEquipe;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
 import lombok.RequiredArgsConstructor;
 import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.common.enums.StatutEquipe;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -68,7 +71,11 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
                 .map(EquipeEntity::getId)
                 .collect(Collectors.toList());
     }
-
+    public String getNomById(String equipeId) {
+        return equipeRepository.findById(equipeId)
+                .map(EquipeEntity::getNom)
+                .orElse(null);
+    }
     @Override
     public List<Position> getAvailablePositions(String equipeId) {
         EquipeEntity equipe = equipeRepository.findById(equipeId)
@@ -76,31 +83,23 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
 
         List<Position> allPositions = getPositionsByEquipeType(equipe.getTypeEquipe());
 
-        List<MembreEquipeEntity> membresEquipe = membreEquipeRepository.findByEquipeId(equipeId);
-
-        List<Position> occupiedPositions = membresEquipe.stream()
+        Set<Position> occupiedPositions = membreEquipeRepository.findByEquipeId(equipeId).stream()
                 .filter(MembreEquipeEntity::isConfirmed)
                 .map(MembreEquipeEntity::getPosition)
-                .collect(Collectors.toList());
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
 
-        List<Position> reservedPositions = invitationRepository.findByEquipeIdAndStatus(equipeId, Status.ACCEPTED)
-                .stream()
+        Set<Position> reservedPositions = invitationRepository.findByEquipeIdAndStatus(equipeId, Status.ACCEPTED).stream()
                 .map(InvitationEntity::getPosition)
-                .collect(Collectors.toList());
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
 
         return allPositions.stream()
                 .filter(pos -> !occupiedPositions.contains(pos) && !reservedPositions.contains(pos))
                 .collect(Collectors.toList());
     }
-
-    private List<Position> getPositionsByEquipeType(Enum<?> typeEquipe) {
-        String type = typeEquipe.toString();
-        return switch (type) {
-            case "FOOTBALL" -> List.of(Position.GARDIEN, Position.DEFENSEUR, Position.MILIEU, Position.ATTAQUANT);
-            case "BASKET" -> List.of(Position.MILIEU, Position.ATTAQUANT, Position.DEFENSEUR);
-            case "HANDBALL" -> List.of(Position.GARDIEN, Position.DEFENSEUR, Position.ATTAQUANT);
-            default -> List.of();
-        };
+    private List<Position> getPositionsByEquipeType(TypeEquipe typeEquipe) {
+        return Position.forEquipeType(typeEquipe);
     }
 
     @Override
@@ -132,6 +131,7 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
 
     @Override
     public List<InvitationEntity> getInvitationsEnAttente(String equipeId) {
-        return invitationRepository.findByEquipeIdAndStatus(equipeId, Status.ACCEPTED);
+        return invitationRepository.findByEquipeIdAndStatus(equipeId, Status.PENDING);
     }
+
 }

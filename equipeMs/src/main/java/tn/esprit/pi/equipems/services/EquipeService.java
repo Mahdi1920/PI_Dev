@@ -18,7 +18,7 @@ public interface EquipeService extends IGenericService<EquipeDTO, String> {
 
     List<Position> getAvailablePositions(String equipeId);
 
-
+String getNomById(String equipeId);
     List<MembreEquipeEntity> getMembresConfirmes(String equipeId);
 
     void removeMembre(String equipeId, String joueurId);

@@ -10,6 +10,8 @@ public record InvitationDTO(
         @NotNull(message = "L'ID du joueur ne peut pas être nul") String joueurId,
         @NotNull(message = "Le statut ne peut pas être nul") Status status,
      @NotNull(message = "La position ne peut pas être nulle")
-                Position position
+                Position position,
+        String joueurNom,
+        String equipeNom
 ) {
 }

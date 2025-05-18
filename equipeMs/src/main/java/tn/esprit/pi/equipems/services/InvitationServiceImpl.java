@@ -24,25 +24,51 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
     private final InvitationMapper mapper;
 
     private String getCurrentUserId() {
+
         return keycloakUtils.getCurrentUserId();
     }
 
-    @Override
-    public InvitationDTO sendInvitation(InvitationDTO dto) {
-        String senderId = getCurrentUserId();
+    private String getCurrentUserName() {
 
-        if (senderId == null || dto.joueurId() == null || dto.equipeId() == null) {
-            throw new IllegalArgumentException("Les informations de l'invitation sont incomplètes.");
-        }
-
-        InvitationEntity entity = mapper.toEntity(dto);
-        entity.setStatus(Status.PENDING);
-        entity.setJoueurId(dto.joueurId());
-
-        InvitationEntity savedEntity = invitationRepository.save(entity);
-        return mapper.toDto(savedEntity);
+        return keycloakUtils.getCurrentUserName();
     }
 
+
+    @Override
+    public InvitationDTO sendInvitation(InvitationDTO dto) {
+        String joueurId = getCurrentUserId();
+        String joueurNom = getCurrentUserName();
+        String equipeNom = equipeService.getNomById(dto.equipeId());
+
+        if (joueurId == null || dto.equipeId() == null || dto.position() == null) {
+            throw new IllegalArgumentException("Les informations de l'invitation sont incomplètes.");
+        }
+        if (dto.equipeId() == null) {
+            throw new IllegalArgumentException("L'ID de l'équipe est requis.");
+        }
+        InvitationEntity entity = mapper.toEntity(dto);
+        entity.setJoueurId(joueurId);
+        entity.setStatus(Status.PENDING);
+        entity.setJoueurNom(joueurNom);
+        entity.setEquipeNom(equipeNom);
+        InvitationEntity savedEntity = invitationRepository.save(entity);
+
+        // Converti entity en DTO de base
+        InvitationDTO baseDto = mapper.toDto(savedEntity);
+
+        // Reconstruit le DTO complet avec noms
+        InvitationDTO fullDto = new InvitationDTO(
+                baseDto.id(),
+                baseDto.equipeId(),
+                baseDto.joueurId(),
+                baseDto.status(),
+                baseDto.position(),
+                joueurNom,
+                equipeNom
+        );
+
+        return fullDto;
+    }
     @Override
     public InvitationDTO acceptInvitation(String id) {
         InvitationEntity entity = getInvitationById(id);

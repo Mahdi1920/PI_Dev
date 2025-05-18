@@ -6,8 +6,10 @@ import tn.esprit.pi.equipems.entity.MembreEquipeEntity;
 import tn.esprit.pi.equipems.services.EquipeService;
 import tn.starter.shared.common.dto.EquipeDTO;
 import tn.starter.shared.common.enums.Position;
+import tn.starter.shared.common.enums.TypeEquipe;
 import tn.starter.shared.mongo.controllers.GenericController;
 import org.springframework.http.ResponseEntity;
+import tn.starter.shared.common.utils.KeycloakUtils;
 
 import java.util.List;
 
@@ -18,6 +20,7 @@ import java.util.List;
 public class EquipeController extends GenericController<EquipeDTO, String> {
 
     private final EquipeService equipeService;
+    private final KeycloakUtils keycloakUtils;
 
     // Récupérer adminId par equipeId
     @GetMapping("/{equipeId}/admin")
@@ -67,4 +70,9 @@ public class EquipeController extends GenericController<EquipeDTO, String> {
         List<InvitationEntity> invitations = equipeService.getInvitationsEnAttente(equipeId);
         return ResponseEntity.ok(invitations);
     }
+    @GetMapping("/positions")
+    public List<Position> getPositions(@RequestParam TypeEquipe typeEquipe) {
+        return Position.forEquipeType(typeEquipe);
+    }
+
 }

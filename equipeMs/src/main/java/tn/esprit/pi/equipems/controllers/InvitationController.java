@@ -59,4 +59,16 @@ public class InvitationController extends GenericController<InvitationDTO, Strin
 
         return new ResponseEntity<>(invitations, HttpStatus.OK);
     }
+
+    @GetMapping("/pending/{equipeId}")
+    public ResponseEntity<List<InvitationDTO>> getPendingInvitationsForEquipe(@PathVariable String equipeId) {
+        List<InvitationDTO> invitations = invitationService.getPendingInvitationsForEquipe(equipeId);
+        if (invitations.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        }
+        return new ResponseEntity<>(invitations, HttpStatus.OK);
+    }
 }
+
+
+

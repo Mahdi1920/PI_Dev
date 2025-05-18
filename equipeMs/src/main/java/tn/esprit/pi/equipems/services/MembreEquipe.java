@@ -10,7 +10,6 @@ public interface MembreEquipe extends IGenericService<MembreEquipeDTO, String> {
     InvitationEntity sendRequest(String joueurId, String equipeId, Position position);
 
     void cancelRequest(String invitationId);
-
     void leaveEquipe(String joueurId);
 
 

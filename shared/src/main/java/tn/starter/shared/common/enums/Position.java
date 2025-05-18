@@ -9,28 +9,42 @@ import java.util.stream.Collectors;
 
 public enum Position {
 
-    GARDIEN("Gardien", TypeEquipe.FOOTBALL, 1),
-    DEFENSEUR("Défenseur", TypeEquipe.FOOTBALL, 4),
-    MILIEU("Milieu", TypeEquipe.FOOTBALL, 3),
-    ATTAQUANT("Attaquant", TypeEquipe.FOOTBALL, 3),
-    CAPITAINE("Capitaine", TypeEquipe.FOOTBALL, 1),
+    // Football
+    GARDIEN("Gardien", TypeEquipe.FOOTBALL),
+    DEFENSEUR_CENTRAL("Défenseur central", TypeEquipe.FOOTBALL),
+    DEFENSEUR_DROIT("Défenseur droit", TypeEquipe.FOOTBALL),
+    DEFENSEUR_GAUCHE("Défenseur gauche", TypeEquipe.FOOTBALL),
+    MILIEU_DEFENSIF("Milieu défensif", TypeEquipe.FOOTBALL),
+    MILIEU_CENTRAL("Milieu central", TypeEquipe.FOOTBALL),
+    MILIEU_OFFENSIF("Milieu offensif", TypeEquipe.FOOTBALL),
+    FOOT_AILIER_DROIT("Ailier droit", TypeEquipe.FOOTBALL),
+    FOOT_AILIER_GAUCHE("Ailier gauche", TypeEquipe.FOOTBALL),
+    ATTAQUANT("Attaquant", TypeEquipe.FOOTBALL),
+    CAPITAINE("Capitaine", TypeEquipe.FOOTBALL),
 
-    // Exemples handball
-    ARRIERE_GAUCHE("Arrière gauche", TypeEquipe.HANDBALL, 1),
-    PIVOT("Pivot", TypeEquipe.HANDBALL, 1),
+    // Handball
+    ARRIERE_GAUCHE("Arrière gauche", TypeEquipe.HANDBALL),
+    ARRIERE_DROIT("Arrière droit", TypeEquipe.HANDBALL),
+    AILIER_GAUCHE("Ailier gauche", TypeEquipe.HANDBALL),
+    AILIER_DROIT("Ailier droit", TypeEquipe.HANDBALL),
+    PIVOT("Pivot", TypeEquipe.HANDBALL),
+    GARDIEN_HANDBALL("Gardien", TypeEquipe.HANDBALL),
+    CAPITAINE_HANDBALL("Capitaine", TypeEquipe.HANDBALL),
 
-    // Exemples basketball
-    POINT_GUARD("Point guard", TypeEquipe.BASKETBALL, 1),
-    SHOOTING_GUARD("Shooting guard", TypeEquipe.BASKETBALL, 1);
+    // Basketball
+    POINT_GUARD("Point guard", TypeEquipe.BASKETBALL),
+    SHOOTING_GUARD("Shooting guard", TypeEquipe.BASKETBALL),
+    SMALL_FORWARD("Small forward", TypeEquipe.BASKETBALL),
+    POWER_FORWARD("Power forward", TypeEquipe.BASKETBALL),
+    CENTER("Center", TypeEquipe.BASKETBALL),
+    CAPITAINE_BASKET("Capitaine", TypeEquipe.BASKETBALL);
 
     private final String label;
     private final TypeEquipe equipeType;
-    private final int maxPerTeam;
 
-    Position(String label, TypeEquipe equipeType, int maxPerTeam) {
+    Position(String label, TypeEquipe equipeType) {
         this.label = label;
         this.equipeType = equipeType;
-        this.maxPerTeam = maxPerTeam;
     }
 
     @JsonValue
@@ -40,10 +54,6 @@ public enum Position {
 
     public TypeEquipe getEquipeType() {
         return equipeType;
-    }
-
-    public int getMaxPerTeam() {
-        return maxPerTeam;
     }
 
     @JsonCreator

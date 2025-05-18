@@ -5,6 +5,7 @@ import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.mongo.repositories.BaseRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface MembreEquipeRepository extends BaseRepository<MembreEquipeEntity, String> {
 
@@ -13,4 +14,6 @@ public interface MembreEquipeRepository extends BaseRepository<MembreEquipeEntit
     List<MembreEquipeEntity> findByUserId(String userId);
 
     List<MembreEquipeEntity> findByEquipeId(String equipeId);
+
+
 }

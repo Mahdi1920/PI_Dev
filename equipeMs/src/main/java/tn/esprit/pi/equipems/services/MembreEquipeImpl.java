@@ -42,5 +42,4 @@ public class MembreEquipeImpl extends IGenericServiceImpl<MembreEquipeDTO, Membr
         membreEquipeRepository.deleteAll(membres);
     }
 
-
 }
