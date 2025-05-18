@@ -78,26 +78,43 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
     }
     @Override
     public List<Position> getAvailablePositions(String equipeId) {
+        // Récupérer l'équipe
         EquipeEntity equipe = equipeRepository.findById(equipeId)
                 .orElseThrow(() -> new RuntimeException("Equipe introuvable"));
 
-        List<Position> allPositions = getPositionsByEquipeType(equipe.getTypeEquipe());
+        // Toutes les positions du type d'équipe
+        List<Position> allPositions = Position.forEquipeType(equipe.getTypeEquipe());
 
-        Set<Position> occupiedPositions = membreEquipeRepository.findByEquipeId(equipeId).stream()
+        // Positions déjà occupées (par name)
+        Set<String> occupiedNames = membreEquipeRepository.findByEquipeId(equipeId).stream()
                 .filter(MembreEquipeEntity::isConfirmed)
-                .map(MembreEquipeEntity::getPosition)
-                .filter(Objects::nonNull)
+                .map(m -> m.getPosition().name())
                 .collect(Collectors.toSet());
 
-        Set<Position> reservedPositions = invitationRepository.findByEquipeIdAndStatus(equipeId, Status.ACCEPTED).stream()
-                .map(InvitationEntity::getPosition)
-                .filter(Objects::nonNull)
+        // Forcer exclusion des capitaines (tous types)
+        occupiedNames.add("CAPITAINE");
+        occupiedNames.add("CAPITAINE_HANDBALL");
+        occupiedNames.add("CAPITAINE_BASKET");
+
+        // Positions réservées (par name)
+        Set<String> reservedNames = invitationRepository.findByEquipeIdAndStatus(equipeId, Status.ACCEPTED).stream()
+                .map(i -> i.getPosition().name())
                 .collect(Collectors.toSet());
 
-        return allPositions.stream()
-                .filter(pos -> !occupiedPositions.contains(pos) && !reservedPositions.contains(pos))
+        System.out.println("Positions occupées (names) : " + occupiedNames);
+        System.out.println("Positions réservées (names) : " + reservedNames);
+
+        // Filtrage
+        List<Position> availablePositions = allPositions.stream()
+                .filter(pos -> !occupiedNames.contains(pos.name()) && !reservedNames.contains(pos.name()))
                 .collect(Collectors.toList());
+
+        System.out.println("Positions disponibles après filtrage : " + availablePositions);
+
+        return availablePositions;
     }
+
+
     private List<Position> getPositionsByEquipeType(TypeEquipe typeEquipe) {
         return Position.forEquipeType(typeEquipe);
     }

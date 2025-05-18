@@ -3,6 +3,7 @@ package tn.starter.shared.common.dto;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.common.enums.StatutEquipe;
 import tn.starter.shared.common.enums.TypeEquipe;
 import tn.starter.shared.common.utils.KeycloakUtils;
@@ -48,15 +49,32 @@ public record EquipeDTO(
                 }
 
                 if (joueurs == null || joueurs.isEmpty()) {
+                        Position positionCapitaine = getCapitainePositionByEquipeType(typeEquipe);
+
                         MembreEquipeDTO adminMembre = new MembreEquipeDTO(
                                 id,
                                 adminId,
                                 keycloakUtils.getCurrentUserName(),
-                                CAPITAINE,
+                                positionCapitaine,
                                 null ,
                                 true
                         );
                         joueurs = List.of(adminMembre); // création de la liste contenant le joueur admin
                 }
         }
+
+
+        private Position getCapitainePositionByEquipeType(TypeEquipe typeEquipe) {
+                switch (typeEquipe) {
+                        case FOOTBALL:
+                                return Position.CAPITAINE;
+                        case HANDBALL:
+                                return Position.CAPITAINE_HANDBALL;
+                        case BASKETBALL:
+                                return Position.CAPITAINE_BASKET;
+                        default:
+                                throw new IllegalArgumentException("Type d'équipe non pris en charge pour le capitaine : " + typeEquipe);
+                }
+        }
+
         }

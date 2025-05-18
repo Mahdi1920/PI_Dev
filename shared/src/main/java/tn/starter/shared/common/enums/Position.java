@@ -28,7 +28,7 @@ public enum Position {
     AILIER_GAUCHE("Ailier gauche", TypeEquipe.HANDBALL),
     AILIER_DROIT("Ailier droit", TypeEquipe.HANDBALL),
     PIVOT("Pivot", TypeEquipe.HANDBALL),
-    GARDIEN_HANDBALL("Gardien", TypeEquipe.HANDBALL),
+    GARDIEN_HANDBALL("Gardien handball", TypeEquipe.HANDBALL),
     CAPITAINE_HANDBALL("Capitaine", TypeEquipe.HANDBALL),
 
     // Basketball
