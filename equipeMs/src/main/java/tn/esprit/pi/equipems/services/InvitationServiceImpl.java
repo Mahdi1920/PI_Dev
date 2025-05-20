@@ -1,5 +1,6 @@
 package tn.esprit.pi.equipems.services;
 
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.pi.equipems.mapper.InvitationMapper;
 import tn.starter.shared.common.dto.InvitationDTO;
 import tn.starter.shared.common.enums.Position;
@@ -43,9 +44,29 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
         if (joueurId == null || dto.equipeId() == null || dto.position() == null) {
             throw new IllegalArgumentException("Les informations de l'invitation sont incomplètes.");
         }
-        if (dto.equipeId() == null) {
-            throw new IllegalArgumentException("L'ID de l'équipe est requis.");
+
+        // 1. Vérifier si invitation ACCEPTED existe pour ce joueur et cette équipe
+        boolean invitationAcceptedExists = invitationRepository.findByJoueurId(joueurId).stream()
+                .anyMatch(inv -> inv.getEquipeId().equals(dto.equipeId()) && inv.getStatus() == Status.ACCEPTED);
+
+        if (invitationAcceptedExists) {
+            throw new IllegalArgumentException("Vous avez déjà accepté une invitation pour cette équipe, vous ne pouvez pas en recevoir une autre.");
         }
+
+        // 2. Chercher invitation PENDING existante
+        InvitationEntity invitationPending = invitationRepository.findByJoueurId(joueurId).stream()
+                .filter(inv -> inv.getEquipeId().equals(dto.equipeId()) && inv.getStatus() == Status.PENDING)
+                .findFirst()
+                .orElse(null);
+
+        if (invitationPending != null) {
+            // Mise à jour de la position sur invitation existante
+            invitationPending.setPosition(dto.position());
+            InvitationEntity updatedEntity = invitationRepository.save(invitationPending);
+            return mapper.toDto(updatedEntity);
+        }
+
+        // 3. Sinon, créer une nouvelle invitation PENDING
         InvitationEntity entity = mapper.toEntity(dto);
         entity.setJoueurId(joueurId);
         entity.setStatus(Status.PENDING);
@@ -53,10 +74,7 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
         entity.setEquipeNom(equipeNom);
         InvitationEntity savedEntity = invitationRepository.save(entity);
 
-        // Converti entity en DTO de base
         InvitationDTO baseDto = mapper.toDto(savedEntity);
-
-        // Reconstruit le DTO complet avec noms
         InvitationDTO fullDto = new InvitationDTO(
                 baseDto.id(),
                 baseDto.equipeId(),
@@ -69,7 +87,9 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
 
         return fullDto;
     }
+
     @Override
+    @Transactional
     public InvitationDTO acceptInvitation(String id) {
         InvitationEntity entity = getInvitationById(id);
         String currentUserId = getCurrentUserId();
@@ -78,9 +98,37 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
             throw new IllegalArgumentException("Seul un administrateur peut accepter cette invitation.");
         }
 
+        // 1. Accepter l'invitation actuelle
         entity.setStatus(Status.ACCEPTED);
-        return mapper.toDto(invitationRepository.save(entity));
+        invitationRepository.save(entity);
+
+        // 2. Rejeter toutes les autres invitations du joueur (dans d'autres équipes ou mêmes)
+        List<InvitationEntity> autresInvitationsJoueur = invitationRepository.findByJoueurId(entity.getJoueurId());
+        for (InvitationEntity autre : autresInvitationsJoueur) {
+            if (!autre.getId().equals(entity.getId()) && autre.getStatus() == Status.PENDING) {
+                autre.setStatus(Status.REJECTED);
+                invitationRepository.save(autre);
+            }
+        }
+
+        // 3. Rejeter les autres invitations pour la même position dans la même équipe
+        List<InvitationEntity> memesPositionDansEquipe = invitationRepository.findByEquipeIdAndPositionAndIdNot(
+                entity.getEquipeId(),
+                entity.getPosition().name(), // ← Position → String
+                entity.getId()
+        );
+
+        for (InvitationEntity autre : memesPositionDansEquipe) {
+            if (autre.getStatus() == Status.PENDING) {
+                autre.setStatus(Status.REJECTED);
+                invitationRepository.save(autre);
+            }
+        }
+
+        return mapper.toDto(entity);
     }
+
+
 
     @Override
     public InvitationDTO refuseInvitation(String id) {
