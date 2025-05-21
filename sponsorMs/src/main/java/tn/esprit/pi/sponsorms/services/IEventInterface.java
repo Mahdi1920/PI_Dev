@@ -8,5 +8,9 @@ import tn.starter.shared.mongo.services.IGenericService;
 import java.util.List;
 
 public interface IEventInterface extends IGenericService<EventDTO,String> {
-	Page<EventDTO> getEvents(Pageable pageable);
+	Page<EventDTO> getEvents(int page, int size);
+	Page<EventDTO> getEvents(String sponsorId,int page, int size);
+	List<EventDTO> getEvents(String sponsorId);
+	List<EventDTO> getEvents();
+
 }

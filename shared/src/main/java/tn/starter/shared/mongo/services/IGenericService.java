@@ -8,8 +8,8 @@ public interface IGenericService<DTO,ID> {
 	DTO add(DTO dto);
 	DTO update(DTO dto);
 	DTO retrieveById(ID id);
-	//List<DTO> retrieveAll();
-	Page<DTO> retrieveAll(Pageable pageable);
+	List<DTO> retrieveAll();
+	Page<DTO> retrieveAllPagination(Pageable pageable);
 	void delete(ID id);
 
 }

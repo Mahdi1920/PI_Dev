@@ -16,10 +16,8 @@ import tn.starter.shared.common.dto.SponsorshipDealDTO;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
 import tn.starter.shared.common.enums.Level;
 import tn.starter.shared.common.enums.SponsorsheapDealStatus;
-import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
 
 @Slf4j
@@ -29,7 +27,6 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	private final SponsorshipDealRepository sponsorshipDealRepository;
 	private final SponsorshipDealMapper sponsorshipDealMapper;
 	private final EventRepository eventRepository;
-	private final KeycloakUtils keycloakUtils;
 
 	public SponsorshipDealDTO cancelDeal(String dealId) {
 		SponsorshipDeal deal = sponsorshipDealRepository.findById(dealId)

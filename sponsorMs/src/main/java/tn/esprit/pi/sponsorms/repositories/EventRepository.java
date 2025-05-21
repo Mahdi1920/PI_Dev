@@ -12,4 +12,7 @@ import java.util.List;
 
 public interface EventRepository extends BaseRepository<Event,String> {
 	Page<Event> findByStartDateAfter(LocalDateTime startDate,Pageable pageable);
+	List<Event> findByStartDateAfterAndSponsorsNotContains(LocalDateTime startDate,String sponsorId);
+	List<Event> findByStartDateAfter(LocalDateTime startDate);
+	Page<Event> findByStartDateAfterAndSponsorsNotContains(LocalDateTime startDate,String sponsorId,Pageable pageable);
 }

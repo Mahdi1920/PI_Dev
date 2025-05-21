@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.pi.sponsorms.entities.Event;
 import tn.esprit.pi.sponsorms.services.IEventInterface;
 import tn.starter.shared.common.dto.EventDTO;
 import tn.starter.shared.common.dto.SponsorshipDealDTO;
@@ -21,10 +22,19 @@ public class EventController extends GenericController<EventDTO,String> {
 	private final IEventInterface eventInterface;
 
 	@GetMapping("/coming")
-	public ResponseEntity<Page<EventDTO>> getEventsByOrganiser(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
-		Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "startDate"));
-		Page<EventDTO> events = eventInterface.getEvents(pageable);
+	public ResponseEntity<List<EventDTO>> getEventsByOrganiser() {
+		List<EventDTO> events = eventInterface.getEvents();
 		return ResponseEntity.ok(events);
 	}
+	@GetMapping("/{sponsorId}/coming")
+	public ResponseEntity<?> getEventsByOrganiser(@PathVariable String sponsorId, @RequestParam(required = false) Integer page, @RequestParam(required = false) Integer size) {
+		if (page != null && size != null) {
+			Page<EventDTO> events = eventInterface.getEvents(sponsorId,page, size);
+			return ResponseEntity.ok(events);
+		}
+		List<EventDTO> events = eventInterface.getEvents(sponsorId);
+		return ResponseEntity.ok(events);
+	}
+
 
 }

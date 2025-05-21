@@ -3,7 +3,9 @@ package tn.esprit.pi.sponsorms.services;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.sponsorms.entities.Event;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
@@ -27,11 +29,33 @@ import java.util.List;
 public class IEventServiceImpl extends IGenericServiceImpl<EventDTO, Event,String> implements IEventInterface {
 	private final EventRepository eventRepository;
 	private final EventMapper eventMapper;
+
 	@Override
-	public Page<EventDTO> getEvents(Pageable pageable) {
+	public List<EventDTO> getEvents(String sponsorId) {
 		LocalDateTime today = LocalDateTime.now();
-		return eventRepository.findByStartDateAfter(today,pageable)
+		return eventMapper.toListDto(eventRepository.findByStartDateAfterAndSponsorsNotContains(today,sponsorId));
+	}
+
+	@Override
+	public List<EventDTO> getEvents() {
+		LocalDateTime today = LocalDateTime.now();
+		return eventMapper.toListDto(eventRepository.findByStartDateAfter(today));
+	}
+
+	@Override
+	public Page<EventDTO> getEvents(int page, int size) {
+		Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "startDate"));
+		LocalDateTime today = LocalDateTime.now();
+		return eventRepository.findByStartDateAfter(today, pageable)
 				.map(eventMapper::toDto);
 	}
+	@Override
+	public Page<EventDTO> getEvents(String sponsorId,int page, int size) {
+		Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "startDate"));
+		LocalDateTime today = LocalDateTime.now();
+		return eventRepository.findByStartDateAfterAndSponsorsNotContains(today,sponsorId, pageable)
+				.map(eventMapper::toDto);
+	}
+
 
 }
