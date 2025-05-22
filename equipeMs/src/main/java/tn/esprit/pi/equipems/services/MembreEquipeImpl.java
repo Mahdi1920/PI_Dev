@@ -39,6 +39,16 @@ public class MembreEquipeImpl extends IGenericServiceImpl<MembreEquipeDTO, Membr
         if (membres.isEmpty()) {
             throw new IllegalStateException("Le joueur n'est membre d'aucune équipe.");
         }
+
+        // Pour chaque membre (lié à une équipe), supprimer les invitations ACCEPTED
+        for (var membre : membres) {
+            String equipeId = membre.getEquipeId();
+
+            // Suppression des invitations ACCEPTED pour ce joueur et cette équipe
+            invitationService.deleteAcceptedInvitation(joueurId, equipeId);
+        }
+
+        // Supprimer les membres (sortie des équipes)
         membreEquipeRepository.deleteAll(membres);
     }
 

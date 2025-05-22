@@ -37,7 +37,7 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
         int maxJoueurs = switch (entity.getTypeEquipe()) {
             case FOOTBALL -> 11;
             case HANDBALL -> 7;
-            case BASKET -> 5;
+            case BASKETBALL -> 5;
             default -> 0;
         };
 
@@ -82,13 +82,22 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
         EquipeEntity equipe = equipeRepository.findById(equipeId)
                 .orElseThrow(() -> new RuntimeException("Equipe introuvable"));
 
-        // Toutes les positions du type d'équipe
-        List<Position> allPositions = Position.forEquipeType(equipe.getTypeEquipe());
+        TypeEquipe typeEquipe = equipe.getTypeEquipe();
 
-        // Positions déjà occupées (par name)
+        // Toutes les positions valides pour ce type d'équipe
+        List<Position> allPositions = Position.forEquipeType(typeEquipe);
+
+        // Extraire les noms valides pour filtrage
+        Set<String> validPositionNames = allPositions.stream()
+                .map(Position::name)
+                .collect(Collectors.toSet());
+
+        // Positions déjà occupées, filtrées par type d'équipe
         Set<String> occupiedNames = membreEquipeRepository.findByEquipeId(equipeId).stream()
                 .filter(MembreEquipeEntity::isConfirmed)
-                .map(m -> m.getPosition().name())
+                .map(m -> m.getPosition())
+                .map(Position::name)
+                .filter(validPositionNames::contains)  // Filtrer selon type
                 .collect(Collectors.toSet());
 
         // Forcer exclusion des capitaines (tous types)
@@ -96,15 +105,20 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
         occupiedNames.add("CAPITAINE_HANDBALL");
         occupiedNames.add("CAPITAINE_BASKET");
 
-        // Positions réservées (par name)
+        // Positions réservées (via invitations acceptées), filtrées par type d'équipe
         Set<String> reservedNames = invitationRepository.findByEquipeIdAndStatus(equipeId, Status.ACCEPTED).stream()
-                .map(i -> i.getPosition().name())
+                .map(i -> {
+                    System.out.println("Position invitée brute: " + i.getPosition());
+                    return i.getPosition();
+                })
+                .map(Position::name)
+                .filter(validPositionNames::contains)  // Filtrer selon type
                 .collect(Collectors.toSet());
 
         System.out.println("Positions occupées (names) : " + occupiedNames);
         System.out.println("Positions réservées (names) : " + reservedNames);
 
-        // Filtrage
+        // Calcul des positions disponibles
         List<Position> availablePositions = allPositions.stream()
                 .filter(pos -> !occupiedNames.contains(pos.name()) && !reservedNames.contains(pos.name()))
                 .collect(Collectors.toList());
@@ -115,22 +129,17 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
     }
 
 
+
     private List<Position> getPositionsByEquipeType(TypeEquipe typeEquipe) {
         return Position.forEquipeType(typeEquipe);
     }
 
     @Override
     public List<MembreEquipeEntity> getMembresConfirmes(String equipeId) {
-        List<MembreEquipeEntity> membresEquipe = membreEquipeRepository.findByEquipeId(equipeId);
-        return membresEquipe.stream()
+        return membreEquipeRepository.findByEquipeId(equipeId).stream()
                 .filter(MembreEquipeEntity::isConfirmed)
                 .collect(Collectors.toList());
     }
-
-    public boolean positionTaken(String equipeId, Position position) {
-        return membreEquipeRepository.existsByEquipeIdAndPosition(equipeId, position);
-    }
-
     @Override
     public void removeMembre(String equipeId, String joueurId) {
         List<MembreEquipeEntity> membresEquipe = membreEquipeRepository.findByEquipeId(equipeId);

@@ -17,8 +17,8 @@ public enum Position {
     MILIEU_DEFENSIF("Milieu défensif", TypeEquipe.FOOTBALL),
     MILIEU_CENTRAL("Milieu central", TypeEquipe.FOOTBALL),
     MILIEU_OFFENSIF("Milieu offensif", TypeEquipe.FOOTBALL),
-    FOOT_AILIER_DROIT("Ailier droit", TypeEquipe.FOOTBALL),
-    FOOT_AILIER_GAUCHE("Ailier gauche", TypeEquipe.FOOTBALL),
+    FOOT_AILIER_DROIT("Ailier droit football", TypeEquipe.FOOTBALL),
+    FOOT_AILIER_GAUCHE("Ailier gauche football", TypeEquipe.FOOTBALL),
     ATTAQUANT("Attaquant", TypeEquipe.FOOTBALL),
     CAPITAINE("Capitaine", TypeEquipe.FOOTBALL),
 

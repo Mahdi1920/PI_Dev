@@ -13,6 +13,7 @@ public interface InvitationRepository extends BaseRepository<InvitationEntity, S
     List<InvitationEntity> findByEquipeId(String equipeId);
 
     List<InvitationEntity> findByEquipeIdAndStatus(String equipeId, Status status);
+    InvitationEntity findByJoueurIdAndEquipeIdAndStatus(String joueurId, String equipeId, Status status);
 
     List<InvitationEntity> findByEquipeIdIn(List<String> equipeIds);
     List<InvitationEntity> findByEquipeIdAndPositionAndIdNot(

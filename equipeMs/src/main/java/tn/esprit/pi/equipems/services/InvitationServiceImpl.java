@@ -1,7 +1,9 @@
 package tn.esprit.pi.equipems.services;
 
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.pi.equipems.entity.MembreEquipeEntity;
 import tn.esprit.pi.equipems.mapper.InvitationMapper;
+import tn.esprit.pi.equipems.repository.MembreEquipeRepository;
 import tn.starter.shared.common.dto.InvitationDTO;
 import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.common.enums.Status;
@@ -12,6 +14,7 @@ import tn.esprit.pi.equipems.entity.InvitationEntity;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -23,6 +26,7 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
     private final KeycloakUtils keycloakUtils;
     private final EquipeService equipeService;
     private final InvitationMapper mapper;
+    private final MembreEquipeRepository membreEquipeRepository;
 
     private String getCurrentUserId() {
 
@@ -102,7 +106,7 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
         entity.setStatus(Status.ACCEPTED);
         invitationRepository.save(entity);
 
-        // 2. Rejeter toutes les autres invitations du joueur (dans d'autres équipes ou mêmes)
+        // 2. Rejeter toutes les autres invitations du joueur
         List<InvitationEntity> autresInvitationsJoueur = invitationRepository.findByJoueurId(entity.getJoueurId());
         for (InvitationEntity autre : autresInvitationsJoueur) {
             if (!autre.getId().equals(entity.getId()) && autre.getStatus() == Status.PENDING) {
@@ -111,13 +115,12 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
             }
         }
 
-        // 3. Rejeter les autres invitations pour la même position dans la même équipe
+        // 3. Rejeter autres invitations pour même position dans même équipe
         List<InvitationEntity> memesPositionDansEquipe = invitationRepository.findByEquipeIdAndPositionAndIdNot(
                 entity.getEquipeId(),
-                entity.getPosition().name(), // ← Position → String
+                entity.getPosition().name(),
                 entity.getId()
         );
-
         for (InvitationEntity autre : memesPositionDansEquipe) {
             if (autre.getStatus() == Status.PENDING) {
                 autre.setStatus(Status.REJECTED);
@@ -125,9 +128,18 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
             }
         }
 
+        // 4. Ajouter le membre dans la collection membres (ton entity membreEquipeRepository)
+        MembreEquipeEntity membre = new MembreEquipeEntity();
+        membre.setUserId(entity.getJoueurId());
+        membre.setNom(entity.getJoueurNom());
+        membre.setEquipeId(entity.getEquipeId());
+        membre.setPosition(entity.getPosition()); // direct car c’est déjà un enum Position
+        membre.setStatus(Status.ACCEPTED); // ou confirmed = true si tu utilises ce champ
+
+        membreEquipeRepository.save(membre);
+
         return mapper.toDto(entity);
     }
-
 
 
     @Override
@@ -219,5 +231,13 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
     public void deleteInvitation(String id) {
         InvitationEntity invitation = getInvitationById(id);
         invitationRepository.delete(invitation);
+    }
+
+
+    public void deleteAcceptedInvitation(String joueurId, String equipeId) {
+        InvitationEntity invitation = invitationRepository.findByJoueurIdAndEquipeIdAndStatus(joueurId, equipeId, Status.ACCEPTED);
+        if (invitation != null) {
+            invitationRepository.delete(invitation);
+        }
     }
 }

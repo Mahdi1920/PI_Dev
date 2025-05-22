@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import tn.starter.shared.common.enums.Position;
+import tn.starter.shared.common.enums.Status;
 import tn.starter.shared.common.enums.StatutEquipe;
 import tn.starter.shared.common.enums.TypeEquipe;
 import tn.starter.shared.common.utils.KeycloakUtils;
@@ -56,8 +57,8 @@ public record EquipeDTO(
                                 adminId,
                                 keycloakUtils.getCurrentUserName(),
                                 positionCapitaine,
-                                null ,
-                                true
+                                null,
+                                Status.ACCEPTED
                         );
                         joueurs = List.of(adminMembre); // création de la liste contenant le joueur admin
                 }

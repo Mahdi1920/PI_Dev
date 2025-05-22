@@ -2,6 +2,7 @@ package tn.starter.shared.common.dto;
 
 import jakarta.validation.constraints.NotNull;
 import tn.starter.shared.common.enums.Position;
+import tn.starter.shared.common.enums.Status;
 
 public record MembreEquipeDTO(
         String id,
@@ -13,6 +14,12 @@ public record MembreEquipeDTO(
         Position position,
         @NotNull(message = "l'id equipe ne doit pas être null")
         String equipeId,
-        boolean isConfirmed
-        ) {
+        Status status
+
+) {
+
+
+        public boolean isConfirmed() {
+                return status == Status.ACCEPTED;
+        }
 }

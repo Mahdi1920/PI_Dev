@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.mongodb.core.mapping.Document;
 import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.mongo.entities.BaseEntity;
+import tn.starter.shared.common.enums.Status;
 
 
 
@@ -20,6 +21,10 @@ public class MembreEquipeEntity extends BaseEntity {
     String userId;
     String nom;
     Position position;
-    boolean isConfirmed;
     String equipeId;
+
+    Status status;
+    public boolean isConfirmed() {
+        return this.status == Status.ACCEPTED;
+    }
 }

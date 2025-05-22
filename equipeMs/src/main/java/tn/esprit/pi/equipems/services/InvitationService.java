@@ -24,7 +24,7 @@ public interface InvitationService extends IGenericService<InvitationDTO, String
     void deleteInvitation(String id);
     InvitationEntity createInvitation(String joueurId, String equipeId, Position position);
     List<InvitationDTO> getDemandesEnvoyees(String joueurId);
-
+    void deleteAcceptedInvitation(String joueurId, String equipeId);
     List<InvitationDTO> getDemandesRecues(String adminId);
 
     List<InvitationDTO> getInvitationsForTeam(String adminUserId, String teamId);
