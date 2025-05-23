@@ -12,7 +12,7 @@
         <module name="discoveryServer" />
         <module name="configServer" />
       </profile>
-      <profile name="Annotation profile for userMS" enabled="true">
+      <profile name="Annotation profile for sponsorMs" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -21,13 +21,13 @@
           <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.6.3/mapstruct-processor-1.6.3.jar" />
           <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.6.3/mapstruct-1.6.3.jar" />
         </processorPath>
-        <module name="userMS" />
         <module name="sponsorMs" />
-        <module name="paymentMs" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
       <module name="gatwayApi" target="17" />
+      <module name="paymentMs" target="17" />
+      <module name="userMS" target="17" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">

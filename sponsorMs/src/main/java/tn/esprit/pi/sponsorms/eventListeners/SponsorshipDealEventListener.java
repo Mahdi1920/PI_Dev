@@ -115,9 +115,6 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		if (deal.getId() == null) {
 			deal.setNew(true);
 		}
-
-
-
 		if (deal.getBenefits() == null) {
 			if (deal.getSponsorshipLevel().equals(Level.BRONZE)) {
 				List<String> bronzeBenefits = List.of(
@@ -191,7 +188,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		if (keycloakUtils.getCurrentUserRoles().contains("ADMIN")) {
 			deal.setDiscount(true);
 		}
-		if (deal.isDiscount()) {
+		if (deal.getId() == null || deal.isDiscount()) {
 			if (deal.getStatus() == null) {
 				deal.setStatus(SponsorsheapDealStatus.PENDING);
 			}

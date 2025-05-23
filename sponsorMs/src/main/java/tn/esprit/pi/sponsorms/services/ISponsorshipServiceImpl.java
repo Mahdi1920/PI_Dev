@@ -28,15 +28,19 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	private final SponsorshipDealMapper sponsorshipDealMapper;
 	private final EventRepository eventRepository;
 
+
+	@Override
 	public SponsorshipDealDTO cancelDeal(String dealId) {
 		SponsorshipDeal deal = sponsorshipDealRepository.findById(dealId)
 				.orElseThrow(() -> new IllegalArgumentException("Deal not found"));
-
 		deal.setStatus(SponsorsheapDealStatus.CANCELLED);
+		//deal.setSponsorEmail(null);
+		//deal.setSponsorName(null);
+		//deal.setSponsorId(null);
 		sponsorshipDealRepository.save(deal);
-		log.info("status "+deal.getStatus());
 		return sponsorshipDealMapper.toDto(deal);
 	}
+
 	@Override
 	public SponsorshipDealDTO confirmDeal(String dealId) {
 		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new SponsorshipNotFoundException("Sponsorship deal not found with ID: " + dealId));
