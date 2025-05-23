@@ -53,7 +53,6 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	String organizerId;
 	String eventTitle ;
 	String organizerName;
-	String message;
 	public String generateContractHtml(SponsorshipDeal deal, EventDTO event) {
 		Context context = new Context();
 		context.setVariable("organizerName", event.organizerName());
@@ -93,41 +92,106 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	@Override
 	public void onBeforeConvert(BeforeConvertEvent<SponsorshipDeal> event) {
 		SponsorshipDeal deal = event.getSource();
-
+		boolean skipDateValidation = false;
 		if (deal.getId() != null) {
 			SponsorshipDeal existing = sponsorshipDealRepository.findById(deal.getId())
 					.orElseThrow(() -> new IllegalArgumentException("Deal not found"));
-
-			// 🚫 Prevent update if existing status is not PENDING
-			if (existing.getStatus() != null && !existing.getStatus().equals(SponsorsheapDealStatus.PENDING)) {
-				throw new IllegalStateException("Update not allowed. Deal must be in PENDING status. Current status: " + existing.getStatus());
-			}
-
-			// Skip date validation if status is changing
 			if (!Objects.equals(existing.getStatus(), deal.getStatus())) {
-				validateSponsorshipDeal(deal, true);
-			} else {
-				validateSponsorshipDeal(deal, false);
+				skipDateValidation = true;
 			}
-		} else {
-			validateSponsorshipDeal(deal, false);
+			try {
+				log.info("existing deal : " + existing);
+				log.info("updated deal : " + deal);
+				if (deal.getStatus()!= null && !deal.getStatus().equals(SponsorsheapDealStatus.PENDING)){
+					if( existing.getStatus() == deal.getStatus()){
+						throw new IllegalStateException("Update not allowed. Deal must be in PENDING status. Current status: " + existing.getStatus());
+					}
+				}
+			} catch (Exception e) {
+				throw new RuntimeException("Error while checking deal status before update: " + e.getMessage(), e);
+			}
 		}
-
-		// Set new flag
+		validateSponsorshipDeal(deal, skipDateValidation);
 		if (deal.getId() == null) {
 			deal.setNew(true);
 		}
 
-		// Assign default benefits by sponsorship level
-		if (deal.getBenefits() == null) {
-			deal.setBenefits(getDefaultBenefitsByLevel(deal.getSponsorshipLevel()));
-		}
 
-		// Role-based field population
-		boolean isAdmin = keycloakUtils.getCurrentUserRoles().contains("ADMIN");
-		if (isAdmin) {
+
+		if (deal.getBenefits() == null) {
+			if (deal.getSponsorshipLevel().equals(Level.BRONZE)) {
+				List<String> bronzeBenefits = List.of(
+						"Logo on event brochures and posters",
+						"Social media mentions",
+						"Public recognition during the event",
+						"Small banner placement at the event"
+				);
+				deal.setBenefits(bronzeBenefits);
+			}
+			if (deal.getSponsorshipLevel().equals(Level.SILVER)) {
+				List<String> silverBenefits = List.of(
+						"Logo on event brochures and posters",
+						"Social media mentions",
+						"Public recognition during the event",
+						"Small banner placement at the event",
+						"Complimentary tickets to the event",
+						"Prominent branding on event materials",
+						"Larger banner placement at key event spots"
+				);
+				deal.setBenefits(silverBenefits);
+			}
+			if (deal.getSponsorshipLevel().equals(Level.GOLD)) {
+				List<String> goldBenefits = List.of(
+						"Media coverage and mentions in press releases",
+						"Logo on event brochures and posters",
+						"Social media mentions",
+						"Public recognition during the event",
+						"Small banner placement at the event",
+						"Complimentary tickets to the event",
+						"Prominent branding on event materials",
+						"Larger banner placement at key event spots",
+						"Exclusive naming rights to the event or segments",
+						"Prime logo placement on event materials and uniforms",
+						"VIP access to exclusive event areas and athlete meet-and-greets",
+						"Press coverage, interviews, and event mentions",
+						"Prominent recognition in event broadcasts",
+						"Recognition during the event's closing ceremony",
+						"Special branded event merchandise for guests"
+				);
+				deal.setBenefits(goldBenefits);
+			}
+			if (deal.getSponsorshipLevel().equals(Level.PLATINUM)) {
+				List<String> platinumBenefits = List.of(
+						"Media coverage and mentions in press releases",
+						"Logo on event brochures and posters",
+						"Social media mentions",
+						"Public recognition during the event",
+						"Small banner placement at the event",
+						"Complimentary tickets to the event",
+						"Prominent branding on event materials",
+						"Larger banner placement at key event spots",
+						"Exclusive naming rights to the event or segments",
+						"Prime logo placement on event materials and uniforms",
+						"VIP access to exclusive event areas and athlete meet-and-greets",
+						"Press coverage, interviews, and event mentions",
+						"Prominent recognition in event broadcasts",
+						"Recognition during the event's closing ceremony",
+						"Special branded event merchandise for guests",
+						"Title sponsorship of the event",
+						"Strategic branding during broadcasts",
+						"Exclusive brand integration in key event moments",
+						"Press conference participation and interviews",
+						"Customized activation and branding at the event",
+						"Exclusive event hosting opportunities",
+						"Pre-event promotional exposure"
+				);
+				deal.setBenefits(platinumBenefits);
+			}
+		}
+		if (keycloakUtils.getCurrentUserRoles().contains("ADMIN")) {
 			deal.setDiscount(true);
-		} else {
+		}
+		if (deal.isDiscount()) {
 			if (deal.getStatus() == null) {
 				deal.setStatus(SponsorsheapDealStatus.PENDING);
 			}
@@ -146,88 +210,32 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		}
 	}
 
-	private List<String> getDefaultBenefitsByLevel(Level level) {
-		return switch (level) {
-			case BRONZE -> List.of(
-					"Logo on event brochures and posters",
-					"Social media mentions",
-					"Public recognition during the event",
-					"Small banner placement at the event"
-			);
-			case SILVER -> List.of(
-					"Logo on event brochures and posters",
-					"Social media mentions",
-					"Public recognition during the event",
-					"Small banner placement at the event",
-					"Complimentary tickets to the event",
-					"Prominent branding on event materials",
-					"Larger banner placement at key event spots"
-			);
-			case GOLD -> List.of(
-					"Media coverage and mentions in press releases",
-					"Logo on event brochures and posters",
-					"Social media mentions",
-					"Public recognition during the event",
-					"Small banner placement at the event",
-					"Complimentary tickets to the event",
-					"Prominent branding on event materials",
-					"Larger banner placement at key event spots",
-					"Exclusive naming rights to the event or segments",
-					"Prime logo placement on event materials and uniforms",
-					"VIP access to exclusive event areas and athlete meet-and-greets",
-					"Press coverage, interviews, and event mentions",
-					"Prominent recognition in event broadcasts",
-					"Recognition during the event's closing ceremony",
-					"Special branded event merchandise for guests"
-			);
-			case PLATINUM -> List.of(
-					"Media coverage and mentions in press releases",
-					"Logo on event brochures and posters",
-					"Social media mentions",
-					"Public recognition during the event",
-					"Small banner placement at the event",
-					"Complimentary tickets to the event",
-					"Prominent branding on event materials",
-					"Larger banner placement at key event spots",
-					"Exclusive naming rights to the event or segments",
-					"Prime logo placement on event materials and uniforms",
-					"VIP access to exclusive event areas and athlete meet-and-greets",
-					"Press coverage, interviews, and event mentions",
-					"Prominent recognition in event broadcasts",
-					"Recognition during the event's closing ceremony",
-					"Special branded event merchandise for guests",
-					"Title sponsorship of the event",
-					"Strategic branding during broadcasts",
-					"Exclusive brand integration in key event moments",
-					"Press conference participation and interviews",
-					"Customized activation and branding at the event",
-					"Exclusive event hosting opportunities",
-					"Pre-event promotional exposure"
-			);
-		};
-	}
-
 	@Override
 	public void onAfterSave(AfterSaveEvent<SponsorshipDeal> eventListener) {
 		SponsorshipDeal deal = eventListener.getSource();
 		EventDTO event = eventService.retrieveById(deal.getEventId());
+
 		sponsorId = deal.getSponsorId();
 		sponsorName = deal.getSponsorName();
 		organizerId = event.organizerId();
 		eventTitle = event.title();
 		organizerName = event.organizerName();
-
 		if (deal.isNew() || (SponsorsheapDealStatus.PENDING.equals(deal.getStatus()) && (deal.isDiscount()))) {
 			if (!keycloakUtils.getCurrentUserRoles().contains("ADMIN")) {
 				filename = "Contract " + event.title() + ".pdf";
 				pdfContent = generateContractHtml(deal, event);
 
+				// Automatically associate the event and the deal
 				EventSponsorship eventSponsorship = EventSponsorship.builder()
-					.eventId(event.id()).dealId(deal.getId()).build();
+						.eventId(event.id())
+						.dealId(deal.getId())
+						.build();
+
 				eventSponsorshipRepository.save(eventSponsorship);
 
 				// 🔹 Send Pre-Confirmation Email to Sponsor
 				try {
+
 					to = deal.getSponsorEmail();
 					if (to == null || to.isEmpty()) {
 						throw new IllegalStateException("Current user's email is missing.");
@@ -242,8 +250,16 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 							"<p>We appreciate your support and look forward to collaborating with you!</p>" +
 							"<p>Best regards,<br/>🎯 Street League Team</p>";
 
-					emailService.sendEmail(to, subject, body,null,null, filename, pdfContent);
-				} catch (IOException e) {
+					emailService.sendEmail(
+							to,
+							subject,
+							body,
+							null,
+							null,
+							filename,
+							pdfContent);
+				} catch (
+						IOException e) {
 					throw new RuntimeException(e);
 				}
 
@@ -262,17 +278,23 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 					buttonUrl = "http://localhost:4200/#/sponsorship/confirm-deal/" + deal.getId();
 					buttonText = "View Deal";
 
-					emailService.sendEmail(to,subject,body,buttonText,buttonUrl,filename,pdfContent);
+					emailService.sendEmail(
+							to,
+							subject,
+							body,
+							buttonText,
+							buttonUrl,
+							filename,
+							pdfContent);
 				} catch (IOException e) {
 					throw new RuntimeException(e);
 				}
 
 				// Notify organizer when a deal is added
-				message = "You have a new sponsorship request deal for your event " + eventTitle + " check your email for more details." ;
 				Notification notification = Notification.builder()
 						.receiverUserId(organizerId)
 						.senderUserId(sponsorId)
-						.message(message)
+						.message((new StringBuilder("You have a new sponsorship request deal for your event ").append(eventTitle).append(" check your email for more details ")).toString())
 						.read(false)
 						.build();
 				notificationService.sendNotification(organizerId, notification);
@@ -285,7 +307,6 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 				throw new IllegalStateException("Current user's email is missing.");
 			}
 			if (SponsorsheapDealStatus.CONFIRMED.equals(status)) {
-				message = "Your Sponsorship Deal For Event " + eventTitle + " Is Confirmed." ;
 				try {
 					subject = "🎉 Congratulations! Your Sponsorship Deal For " + eventTitle + " Has Been Confirmed ✔️";
 					body = "<h2>Congratulations, " + sponsorName + " 🎊</h2>" +
@@ -295,21 +316,27 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 							"<br/>" +
 							"<p>Best regards,<br/>Street League Team</p>";
 					emailService.sendEmail(
-							to,subject,body, null, null, null, null);
-				} catch (IOException e) {
+							to,
+							subject,
+							body,
+							null,
+							null,
+							null,
+							null);
+				} catch (
+						IOException e) {
 					throw new RuntimeException(e);
 				}
 				// Notify sponsor when a deal is confirmed
 				Notification notification =Notification.builder()
 						.receiverUserId(sponsorId)
 						.senderUserId(organizerId)
-						.message(message)
+						.message((new StringBuilder("Your Sponsorship Deal For Event ").append(eventTitle).append(" Is Confirmed ")).toString())
 						.read(false)
 						.build();
 				notificationService.sendNotification(sponsorId, notification);
 			}
 			if (SponsorsheapDealStatus.REJECTED.equals(status)) {
-				message = "Your Sponsorship Deal For Event " + eventTitle + " Is Rejected." ;
 				try {
 					subject = "⚠️ Update on Your Sponsorship Deal Request";
 					body = "<h2>Hello, " + sponsorName + "</h2>" +
@@ -320,7 +347,15 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 							"<p>We truly appreciate your support and hope to collaborate with you soon.</p>" +
 							"<p>Best regards,<br/>Street League Team</p>";
 
-					emailService.sendEmail(to, subject, body, null, null, null, null);
+					emailService.sendEmail(
+							to,
+							subject,
+							body,
+							null,
+							null,
+							null,
+							null
+					);
 				} catch (IOException e) {
 					throw new RuntimeException(e);
 				}
@@ -328,7 +363,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 				Notification notification =Notification.builder()
 						.receiverUserId(sponsorId)
 						.senderUserId(organizerId)
-						.message(message)
+						.message((new StringBuilder("Your Sponsorship Deal For Event ").append(eventTitle).append(" Is Rejected ")).toString())
 						.read(false)
 						.build();
 				notificationService.sendNotification(sponsorId, notification);
