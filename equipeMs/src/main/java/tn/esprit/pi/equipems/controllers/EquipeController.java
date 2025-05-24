@@ -1,5 +1,6 @@
 package tn.esprit.pi.equipems.controllers;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.equipems.entity.InvitationEntity;
 import tn.esprit.pi.equipems.entity.MembreEquipeEntity;
@@ -74,5 +75,12 @@ public class EquipeController extends GenericController<EquipeDTO, String> {
     public List<Position> getPositions(@RequestParam TypeEquipe typeEquipe) {
         return Position.forEquipeType(typeEquipe);
     }
-
+    @GetMapping("/filterEquipe")
+    public ResponseEntity<List<EquipeDTO>> getEquipesByFilters(
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String status
+    ) {
+        List<EquipeDTO> equipes = equipeService.getEquipesByFilters(type, status);
+        return new ResponseEntity<>(equipes, HttpStatus.OK);
+    }
 }

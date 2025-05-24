@@ -167,10 +167,19 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
     }
 
     @Override
+    public List<EquipeDTO> getEquipesByFilters(String type, String status) {
+        List<EquipeEntity> all = equipeRepository.findAll();
+
+        return all.stream()
+                .filter(e -> type == null || e.getTypeEquipe().name().equalsIgnoreCase(type))
+                .filter(e -> status == null || e.getStatutEquipe().name().equalsIgnoreCase(status))
+                .map(equipeMapper::toDto)
+                .collect(Collectors.toList());
+    }
+    @Override
     public List<InvitationEntity> getInvitationsEnAttente(String equipeId) {
         return invitationRepository.findByEquipeIdAndStatus(equipeId, Status.PENDING);
     }
-
-
-
 }
+
+
