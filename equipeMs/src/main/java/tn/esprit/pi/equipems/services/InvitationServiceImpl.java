@@ -240,4 +240,15 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
             invitationRepository.delete(invitation);
         }
     }
+    @Override
+    public List<InvitationDTO> getInvitationsByEquipeId(String equipeId) {
+        // Supposons que tu utilises un repository MongoDB / JPA
+
+        List<InvitationEntity> invitations = invitationRepository.findByEquipeId(equipeId);
+
+        return invitations.stream()
+                .map(mapper::toDto)
+                // Convertir entity en DTO
+                .collect(Collectors.toList());
+    }
 }

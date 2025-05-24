@@ -83,4 +83,13 @@ public class EquipeController extends GenericController<EquipeDTO, String> {
         List<EquipeDTO> equipes = equipeService.getEquipesByFilters(type, status);
         return new ResponseEntity<>(equipes, HttpStatus.OK);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<EquipeDTO> getEquipeById(@PathVariable String id) {
+        EquipeDTO equipe = equipeService.getById(id);
+        return ResponseEntity.ok(equipe);
+    }
+
+
+
 }

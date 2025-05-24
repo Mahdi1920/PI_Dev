@@ -21,4 +21,5 @@ public interface InvitationRepository extends BaseRepository<InvitationEntity, S
             String position,
             String id
     );
+
 }

@@ -20,6 +20,7 @@ public interface InvitationService extends IGenericService<InvitationDTO, String
 
     InvitationDTO sendInvitation(InvitationDTO dto);
     InvitationEntity getInvitationById(String id);
+    List<InvitationDTO> getInvitationsByEquipeId(String equipeId);
 
     void deleteInvitation(String id);
     InvitationEntity createInvitation(String joueurId, String equipeId, Position position);

@@ -23,6 +23,7 @@ String getNomById(String equipeId);
 
     void removeMembre(String equipeId, String joueurId);
     List<EquipeDTO> getEquipesByFilters(String type, String status);
+    EquipeDTO getById(String id);
 
     List<InvitationEntity> getInvitationsEnAttente(String equipeId);
 

@@ -180,6 +180,13 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
     public List<InvitationEntity> getInvitationsEnAttente(String equipeId) {
         return invitationRepository.findByEquipeIdAndStatus(equipeId, Status.PENDING);
     }
+
+    @Override
+    public EquipeDTO getById(String id) {
+        EquipeEntity entity = equipeRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Équipe non trouvée avec l'ID : " + id));
+        return equipeMapper.toDto(entity);
+    }
 }
 
 
