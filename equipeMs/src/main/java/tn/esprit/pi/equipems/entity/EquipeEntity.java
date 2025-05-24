@@ -1,11 +1,14 @@
 package tn.esprit.pi.equipems.entity;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import tn.starter.shared.common.dto.MembreEquipeDTO;
 import tn.starter.shared.common.enums.StatutEquipe;
 import tn.starter.shared.common.enums.TypeEquipe;
 import tn.starter.shared.mongo.entities.BaseEntity;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Document(collection = "equipes")
@@ -21,7 +24,7 @@ public class EquipeEntity extends BaseEntity {
 
      String description;
 
-     List<MembreEquipeEntity> joueurs;
+   
 
      String adminId;
      String imageEquipe;

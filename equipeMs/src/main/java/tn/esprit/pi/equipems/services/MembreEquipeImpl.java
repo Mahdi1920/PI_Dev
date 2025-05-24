@@ -4,10 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.equipems.entity.InvitationEntity;
 import tn.esprit.pi.equipems.entity.MembreEquipeEntity;
+import tn.esprit.pi.equipems.mapper.InvitationMapper;
+import tn.esprit.pi.equipems.mapper.MembreEquipeMapper;
 import tn.esprit.pi.equipems.repository.MembreEquipeRepository;
 import tn.starter.shared.common.dto.MembreEquipeDTO;
 import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -15,6 +20,7 @@ public class MembreEquipeImpl extends IGenericServiceImpl<MembreEquipeDTO, Membr
 
     private final MembreEquipeRepository membreEquipeRepository;
     private final InvitationService invitationService; // si tu as ce service pour gérer les invitations
+    private final MembreEquipeMapper mapper;
 
     @Override
     public InvitationEntity sendRequest(String joueurId, String equipeId, Position position) {
@@ -52,4 +58,20 @@ public class MembreEquipeImpl extends IGenericServiceImpl<MembreEquipeDTO, Membr
         membreEquipeRepository.deleteAll(membres);
     }
 
+
+
+    @Override
+    public List<MembreEquipeDTO> getMembresByUserId(String userId) {
+        return membreEquipeRepository.findByUserId(userId)
+                .stream()
+                .map(mapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<MembreEquipeDTO> getAllMembres() {
+        return membreEquipeRepository.findAll()
+                .stream()
+                .map(mapper::toDto)
+                .collect(Collectors.toList());
+    }
 }

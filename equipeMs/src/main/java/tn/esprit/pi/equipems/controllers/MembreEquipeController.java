@@ -15,7 +15,9 @@ import tn.starter.shared.common.dto.MembreEquipeDTO;
 import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.mongo.controllers.GenericController;
 
-    @RequiredArgsConstructor
+import java.util.List;
+
+@RequiredArgsConstructor
     @RestController
     @RequestMapping("/api/membre")
     public class MembreEquipeController extends GenericController<MembreEquipeDTO, String> {
@@ -47,7 +49,10 @@ import tn.starter.shared.mongo.controllers.GenericController;
             membreEquipeService.leaveEquipe(joueurId);
             return ResponseEntity.noContent().build();
         }
-
+    @GetMapping("/by-user/{userId}")
+    public ResponseEntity<List<MembreEquipeDTO>> getMembresByUserId(@PathVariable String userId) {
+        return ResponseEntity.ok(membreEquipeService.getMembresByUserId(userId));
+    }
 
 
     }

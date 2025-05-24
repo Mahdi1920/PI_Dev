@@ -68,6 +68,12 @@ public class InvitationController extends GenericController<InvitationDTO, Strin
         }
         return new ResponseEntity<>(invitations, HttpStatus.OK);
     }
+
+
+    @GetMapping("/joueur/{joueurId}")
+    public List<InvitationDTO> getInvitationsForJoueur(@PathVariable String joueurId) {
+        return invitationService.getInvitationsForJoueur(joueurId);
+    }
 }
 
 

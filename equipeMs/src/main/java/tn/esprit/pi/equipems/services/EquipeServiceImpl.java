@@ -1,5 +1,6 @@
 package tn.esprit.pi.equipems.services;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.equipems.entity.EquipeEntity;
 import tn.esprit.pi.equipems.entity.InvitationEntity;
@@ -9,15 +10,13 @@ import tn.esprit.pi.equipems.repository.EquipeRepository;
 import tn.esprit.pi.equipems.repository.InvitationRepository;
 import tn.esprit.pi.equipems.repository.MembreEquipeRepository;
 import tn.starter.shared.common.dto.EquipeDTO;
+import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.common.enums.Status;
+import tn.starter.shared.common.enums.StatutEquipe;
 import tn.starter.shared.common.enums.TypeEquipe;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
-import lombok.RequiredArgsConstructor;
-import tn.starter.shared.common.enums.Position;
-import tn.starter.shared.common.enums.StatutEquipe;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -32,23 +31,55 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
 
     @Override
     public EquipeDTO add(EquipeDTO dto) {
+        // Conversion DTO -> Entity
         EquipeEntity entity = equipeMapper.toEntity(dto);
 
-        int maxJoueurs = switch (entity.getTypeEquipe()) {
+        // Sauvegarde initiale de l'équipe (sans membres)
+        EquipeEntity savedEntity = equipeRepository.save(entity);
+
+        // Création automatique du membre admin (capitaine)
+        MembreEquipeEntity adminMembre = new MembreEquipeEntity();
+        adminMembre.setEquipeId(savedEntity.getId());
+        adminMembre.setUserId(savedEntity.getAdminId());
+        adminMembre.setStatus(Status.ACCEPTED); // IMPORTANT
+        adminMembre.setPosition(getCapitainePositionByEquipeType(savedEntity.getTypeEquipe()));
+        membreEquipeRepository.save(adminMembre);
+
+        // Définir nombre max de joueurs selon type d'équipe
+        int maxJoueurs = switch (savedEntity.getTypeEquipe()) {
             case FOOTBALL -> 11;
             case HANDBALL -> 7;
             case BASKETBALL -> 5;
             default -> 0;
         };
 
-        if (entity.getJoueurs() != null && entity.getJoueurs().size() >= maxJoueurs) {
-            entity.setStatutEquipe(StatutEquipe.COMPLÈTE);
+        // Récupérer les membres confirmés après ajout du membre admin
+        List<MembreEquipeEntity> membresConfirmes = membreEquipeRepository.findByEquipeId(savedEntity.getId())
+                .stream()
+                .filter(MembreEquipeEntity::isConfirmed)
+                .collect(Collectors.toList());
+
+        // Mise à jour du statut selon nombre de membres confirmés
+        if (membresConfirmes.size() >= maxJoueurs) {
+            savedEntity.setStatutEquipe(StatutEquipe.COMPLÈTE);
         } else {
-            entity.setStatutEquipe(StatutEquipe.EN_ATTENTE);
+            savedEntity.setStatutEquipe(StatutEquipe.EN_ATTENTE);
         }
 
-        EquipeEntity savedEntity = equipeRepository.save(entity);
+        // Sauvegarde mise à jour de l'équipe
+        savedEntity = equipeRepository.save(savedEntity);
+
+        // Retour du DTO mis à jour
         return equipeMapper.toDto(savedEntity);
+    }
+
+    private Position getCapitainePositionByEquipeType(TypeEquipe typeEquipe) {
+        return switch (typeEquipe) {
+            case FOOTBALL -> Position.CAPITAINE;
+            case HANDBALL -> Position.CAPITAINE_HANDBALL;
+            case BASKETBALL -> Position.CAPITAINE_BASKET;
+            default -> throw new IllegalArgumentException("Type d'équipe non pris en charge : " + typeEquipe);
+        };
     }
 
     @Override
@@ -71,67 +102,46 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
                 .map(EquipeEntity::getId)
                 .collect(Collectors.toList());
     }
+
     public String getNomById(String equipeId) {
         return equipeRepository.findById(equipeId)
                 .map(EquipeEntity::getNom)
                 .orElse(null);
     }
+
     @Override
     public List<Position> getAvailablePositions(String equipeId) {
-        // Récupérer l'équipe
         EquipeEntity equipe = equipeRepository.findById(equipeId)
                 .orElseThrow(() -> new RuntimeException("Equipe introuvable"));
 
         TypeEquipe typeEquipe = equipe.getTypeEquipe();
-
-        // Toutes les positions valides pour ce type d'équipe
         List<Position> allPositions = Position.forEquipeType(typeEquipe);
 
-        // Extraire les noms valides pour filtrage
         Set<String> validPositionNames = allPositions.stream()
                 .map(Position::name)
                 .collect(Collectors.toSet());
 
-        // Positions déjà occupées, filtrées par type d'équipe
         Set<String> occupiedNames = membreEquipeRepository.findByEquipeId(equipeId).stream()
                 .filter(MembreEquipeEntity::isConfirmed)
-                .map(m -> m.getPosition())
+                .map(MembreEquipeEntity::getPosition)
                 .map(Position::name)
-                .filter(validPositionNames::contains)  // Filtrer selon type
+                .filter(validPositionNames::contains)
                 .collect(Collectors.toSet());
 
-        // Forcer exclusion des capitaines (tous types)
+        // Exclure toutes les positions de capitaine
         occupiedNames.add("CAPITAINE");
         occupiedNames.add("CAPITAINE_HANDBALL");
         occupiedNames.add("CAPITAINE_BASKET");
 
-        // Positions réservées (via invitations acceptées), filtrées par type d'équipe
         Set<String> reservedNames = invitationRepository.findByEquipeIdAndStatus(equipeId, Status.ACCEPTED).stream()
-                .map(i -> {
-                    System.out.println("Position invitée brute: " + i.getPosition());
-                    return i.getPosition();
-                })
+                .map(i -> i.getPosition())
                 .map(Position::name)
-                .filter(validPositionNames::contains)  // Filtrer selon type
+                .filter(validPositionNames::contains)
                 .collect(Collectors.toSet());
 
-        System.out.println("Positions occupées (names) : " + occupiedNames);
-        System.out.println("Positions réservées (names) : " + reservedNames);
-
-        // Calcul des positions disponibles
-        List<Position> availablePositions = allPositions.stream()
+        return allPositions.stream()
                 .filter(pos -> !occupiedNames.contains(pos.name()) && !reservedNames.contains(pos.name()))
                 .collect(Collectors.toList());
-
-        System.out.println("Positions disponibles après filtrage : " + availablePositions);
-
-        return availablePositions;
-    }
-
-
-
-    private List<Position> getPositionsByEquipeType(TypeEquipe typeEquipe) {
-        return Position.forEquipeType(typeEquipe);
     }
 
     @Override
@@ -140,6 +150,7 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
                 .filter(MembreEquipeEntity::isConfirmed)
                 .collect(Collectors.toList());
     }
+
     @Override
     public void removeMembre(String equipeId, String joueurId) {
         List<MembreEquipeEntity> membresEquipe = membreEquipeRepository.findByEquipeId(equipeId);
@@ -159,5 +170,7 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
     public List<InvitationEntity> getInvitationsEnAttente(String equipeId) {
         return invitationRepository.findByEquipeIdAndStatus(equipeId, Status.PENDING);
     }
+
+
 
 }
