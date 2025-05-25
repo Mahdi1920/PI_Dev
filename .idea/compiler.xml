@@ -24,6 +24,17 @@
         </processorPath>
         <module name="productMS" />
       </profile>
+      <profile name="Annotation profile for reclamationMS" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/unknown/lombok-unknown.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.6.3/mapstruct-processor-1.6.3.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.6.3/mapstruct-1.6.3.jar" />
+        </processorPath>
+        <module name="reclamationMS" />
+      </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
       <module name="sponsoringMs" target="17" />
@@ -35,6 +46,7 @@
       <module name="discoveryServer" options="-parameters" />
       <module name="gatewayApi" options="-parameters" />
       <module name="productMS" options="-parameters" />
+      <module name="reclamationMS" options="-parameters" />
       <module name="sponsoringMs" options="-parameters" />
       <module name="userMS" options="-parameters" />
     </option>

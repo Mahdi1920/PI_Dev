@@ -6,7 +6,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import java.io.Serializable;
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -17,10 +17,8 @@ public class BaseEntity implements Serializable {
 	@Id
 	@Setter(AccessLevel.NONE)
 	String id;
-
 	@CreatedDate
-	Instant createdAt;
-
+	LocalDateTime createdAt;
 	@LastModifiedDate
-	Instant updatedAt;
+	LocalDateTime updatedAt;
 }
