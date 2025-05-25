@@ -1,15 +1,13 @@
-package tn.esprit.pi.infrastructus_ms.dto;
+package tn.starter.shared.common.dto;
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.Builder;
-import lombok.Data;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-public record ReservationDto(
+public record ReservationDTO(
         Long id,
 
         @NotNull(message = "Start date cannot be null")
