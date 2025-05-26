@@ -17,7 +17,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import tn.starter.shared.common.enums.Level;
-import tn.starter.shared.common.enums.SponsorsheapDealStatus;
+import tn.starter.shared.common.enums.SponsorshipDealStatus;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
 
 @Slf4j
@@ -33,7 +33,7 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	public SponsorshipDealDTO cancelDeal(String dealId) {
 		SponsorshipDeal deal = sponsorshipDealRepository.findById(dealId)
 				.orElseThrow(() -> new IllegalArgumentException("Deal not found"));
-		deal.setStatus(SponsorsheapDealStatus.CANCELLED);
+		deal.setStatus(SponsorshipDealStatus.CANCELLED);
 		//deal.setSponsorEmail(null);
 		//deal.setSponsorName(null);
 		//deal.setSponsorId(null);
@@ -45,7 +45,7 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	public SponsorshipDealDTO confirmDeal(String dealId) {
 		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new SponsorshipNotFoundException("Sponsorship deal not found with ID: " + dealId));
 		Event event =eventRepository.findById(deal.getEventId()).orElseThrow(() -> new IllegalArgumentException("Event not found"));
-		deal.setStatus(SponsorsheapDealStatus.CONFIRMED);
+		deal.setStatus(SponsorshipDealStatus.CONFIRMED);
 		//event.setSponsorship(true);
 		List<String> sponsors = new ArrayList<>();
 		sponsors.add(deal.getSponsorId());
@@ -58,7 +58,7 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	public SponsorshipDealDTO rejectDeal(String dealId) {
 		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new SponsorshipNotFoundException("Sponsorship deal not found with ID: " + dealId));
 
-		deal.setStatus(SponsorsheapDealStatus.REJECTED);
+		deal.setStatus(SponsorshipDealStatus.REJECTED);
 		sponsorshipDealRepository.save(deal);
 
 		return sponsorshipDealMapper.toDto(sponsorshipDealRepository.save(deal));
@@ -72,7 +72,7 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 
 	@Override
 	public Page<SponsorshipDealDTO> getPassedDealsBySponsor(String sponsorId, Pageable pageable) {
-		return sponsorshipDealRepository.findBySponsorIdAndStatusLike(sponsorId,SponsorsheapDealStatus.ENDED,pageable)
+		return sponsorshipDealRepository.findBySponsorIdAndStatusLike(sponsorId, SponsorshipDealStatus.ENDED,pageable)
 				.map(sponsorshipDealMapper::toDto);
 	}
 
@@ -86,10 +86,10 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	@Scheduled(cron = "0 0 0 * * *" )
 	public void pendingToExpiredDeals() {
 		LocalDate today = LocalDate.now();
-		List<SponsorshipDeal> dealsPending =sponsorshipDealRepository.findByStatusLike(SponsorsheapDealStatus.PENDING);
+		List<SponsorshipDeal> dealsPending =sponsorshipDealRepository.findByStatusLike(SponsorshipDealStatus.PENDING);
 		for(SponsorshipDeal deal : dealsPending) {
 			if (deal.getStartDate().toLocalDate().isBefore(today)) {
-				deal.setStatus(SponsorsheapDealStatus.EXPIRED);
+				deal.setStatus(SponsorshipDealStatus.EXPIRED);
 				sponsorshipDealRepository.save(deal);
 			}
 		}
@@ -99,10 +99,10 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	@Scheduled(cron = "0 0 0 * * *" )
 	public void confirmedToStartedDeals() {
 		LocalDate today = LocalDate.now();
-		List<SponsorshipDeal> dealsPending =sponsorshipDealRepository.findByStatusLike(SponsorsheapDealStatus.CONFIRMED);
+		List<SponsorshipDeal> dealsPending =sponsorshipDealRepository.findByStatusLike(SponsorshipDealStatus.CONFIRMED);
 		for(SponsorshipDeal deal : dealsPending) {
 			if (deal.getStartDate().toLocalDate().isEqual(today)) {
-				deal.setStatus(SponsorsheapDealStatus.STARTED);
+				deal.setStatus(SponsorshipDealStatus.STARTED);
 				sponsorshipDealRepository.save(deal);
 			}
 		}
@@ -112,10 +112,10 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	@Scheduled(cron = "0 0 0 * * *" )
 	public void startedToEndedDeals() {
 		LocalDate today = LocalDate.now();
-		List<SponsorshipDeal> dealsPending =sponsorshipDealRepository.findByStatusLike(SponsorsheapDealStatus.STARTED);
+		List<SponsorshipDeal> dealsPending =sponsorshipDealRepository.findByStatusLike(SponsorshipDealStatus.STARTED);
 		for(SponsorshipDeal deal : dealsPending) {
 			if (deal.getEndDate().toLocalDate().isBefore(today)) {
-				deal.setStatus(SponsorsheapDealStatus.ENDED);
+				deal.setStatus(SponsorshipDealStatus.ENDED);
 				sponsorshipDealRepository.save(deal);
 			}
 		}
@@ -123,13 +123,14 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 
 	@Override
 	public List<SponsorshipDealDTO> getConfirmedStartedDeals() {
-		List<SponsorshipDeal> deals = sponsorshipDealRepository.findByStatusLikeOrStatusLike(SponsorsheapDealStatus.CONFIRMED,SponsorsheapDealStatus.STARTED);
+		List<SponsorshipDeal> deals = sponsorshipDealRepository.findByStatusLikeOrStatusLike(SponsorshipDealStatus.CONFIRMED, SponsorshipDealStatus.STARTED);
 		return sponsorshipDealMapper.toListDto(deals);
 	}
 
 	@Override
 	public SponsorshipDealDTO sponsorshipEventWithDiscount(String sponsorshipId) {
 		SponsorshipDeal deal = sponsorshipDealRepository.findById(sponsorshipId).orElseThrow(() -> new IllegalArgumentException("Deal not found"));
+		deal.setStatus(SponsorshipDealStatus.PENDING);
 		return sponsorshipDealMapper.toDto(sponsorshipDealRepository.save(deal));
 	}
 

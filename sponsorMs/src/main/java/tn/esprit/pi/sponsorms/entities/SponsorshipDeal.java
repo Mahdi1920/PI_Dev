@@ -6,7 +6,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 import tn.starter.shared.common.enums.Level;
-import tn.starter.shared.common.enums.SponsorsheapDealStatus;
+import tn.starter.shared.common.enums.SponsorshipDealStatus;
 import tn.starter.shared.mongo.entities.BaseEntity;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -56,7 +56,7 @@ public class SponsorshipDeal extends BaseEntity {
 	LocalDateTime endDate;
 
 	//@NotNull(message = "Status cannot be null")
-	SponsorsheapDealStatus status;
+	SponsorshipDealStatus status;
 
 	boolean discount;
 	@Transient

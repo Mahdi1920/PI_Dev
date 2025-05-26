@@ -2,7 +2,7 @@ package tn.starter.shared.common.dto;
 
 import jakarta.validation.constraints.*;
 import tn.starter.shared.common.enums.Level;
-import tn.starter.shared.common.enums.SponsorsheapDealStatus;
+import tn.starter.shared.common.enums.SponsorshipDealStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -48,7 +48,7 @@ public record SponsorshipDealDTO(
 		LocalDateTime updatedAt,
 
 		//@NotNull(message = "Deal status is required")
-		SponsorsheapDealStatus status,
+		SponsorshipDealStatus status,
 		boolean discount
 ) {
 }

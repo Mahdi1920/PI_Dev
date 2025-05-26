@@ -8,18 +8,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.sponsorms.entities.Event;
-import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
-import tn.esprit.pi.sponsorms.exceptions.SponsorshipNotFoundException;
 import tn.esprit.pi.sponsorms.mappers.EventMapper;
 import tn.esprit.pi.sponsorms.repositories.EventRepository;
-import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
 import tn.starter.shared.common.dto.EventDTO;
-import tn.starter.shared.common.dto.SponsorshipDealDTO;
-import tn.starter.shared.common.enums.SponsorsheapDealStatus;
-import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 

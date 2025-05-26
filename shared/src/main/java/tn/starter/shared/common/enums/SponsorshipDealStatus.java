@@ -1,11 +1,12 @@
 package tn.starter.shared.common.enums;
 
-public enum SponsorsheapDealStatus {
+public enum SponsorshipDealStatus {
+	CREATED,
 	PENDING,
+	CANCELLED,
 	CONFIRMED,
 	STARTED,
 	ENDED,
 	REJECTED,
-	CANCELLED,
 	EXPIRED,
 }
