@@ -6,7 +6,8 @@ import jakarta.persistence.Entity;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import tn.starter.shared.jpa.entities.BaseEntity;
-
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalDateTime;
 
 @Entity
@@ -19,8 +20,14 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 
 public class EventEntity extends BaseEntity {
-    String nom;
+    String title;
+    String image;
     String description;
-    LocalDateTime date;
-    String type;
+    LocalDateTime startDate;
+    LocalDateTime endDate;
+    String location;
+    String organizerId;
+    String organizerName;
+    String organizerEmail;
+
 }

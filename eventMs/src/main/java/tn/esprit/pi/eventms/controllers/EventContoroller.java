@@ -20,18 +20,5 @@ import tn.starter.shared.jpa.controllers.GenericController;
 public class EventContoroller extends GenericController<EventDTO, Long> {
 
 
-    private final EventService eventService;
-
-    @PostMapping("/entity")
-    public EventEntity addEvent(@RequestBody EventEntity event) {
-        return eventService.addEvent(event);
-    }
-
-    @PostMapping("/entity1")
-    public EventDTO addEvent1(@RequestBody EventEntity event) {
-        return eventService.addEvent1(event);
-    }
-
-
 
 }

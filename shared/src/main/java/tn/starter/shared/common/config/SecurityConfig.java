@@ -37,10 +37,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
-                .authorizeHttpRequests((authorize) -> authorize    .requestMatchers( "/api/equipe/**").hasAnyRole("JOUEURS"))
+                .authorizeHttpRequests((authorize) -> authorize    .requestMatchers( "/api/equipe/**").hasAnyRole("JOUEURS","ORGANISATEUR"))
                         .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/invitation/**").hasRole("JOUEURS"))
-                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/joueur/**").hasRole("JOUEURS"))
-
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/event/**").hasRole("ORGANISATEUR"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/tournoi/**").hasAnyRole("JOUEURS","ORGANISATEUR"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/match/**").hasRole("ORGANISATEUR"))
                 .authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
                 .oauth2ResourceServer(oAuth2ResourceServerConfigurer -> oAuth2ResourceServerConfigurer.jwt(jwt-> jwt.jwtAuthenticationConverter(new JwtAuthConverter())) );
 
