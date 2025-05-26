@@ -16,5 +16,5 @@ import java.util.List;
 public interface ReservationMapper  extends GenericMapper<ReservationDTO, Reservation> {
 
    // @Mapping(target = "reservation", ignore = true)
-    public abstract void updateEntityFromDto(ReservationDTO dto, @MappingTarget Reservation entity);
+   void updateEntityFromDto(ReservationDTO dto, @MappingTarget Reservation entity);
 }

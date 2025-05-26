@@ -27,7 +27,7 @@ public record ReservationDTO(
         String userId,
 
         @NotNull(message = "Infrastructure ID cannot be null")
-        Long infrastructureId,
+        InfrastructureDTO infrastructure,
 
         LocalDateTime createdAt,
         LocalDateTime updatedAt

@@ -8,11 +8,6 @@ import tn.starter.shared.common.mappers.GenericMapper;
 
 @Mapper(componentModel = "spring")
 public interface AbonnementMapper extends GenericMapper<AbonnementDTO, Abonnement> {
-    @Override
-    AbonnementDTO toDto(Abonnement entity);
-
-    @Override
-    Abonnement toEntity(AbonnementDTO dto);
 
     @Override
     void updateEntityFromDto(AbonnementDTO dto, @MappingTarget Abonnement entity);

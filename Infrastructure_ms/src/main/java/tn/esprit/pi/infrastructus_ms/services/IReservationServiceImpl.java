@@ -1,6 +1,7 @@
 package tn.esprit.pi.infrastructus_ms.services;
 
 
+import lombok.extern.slf4j.Slf4j;
 import tn.esprit.pi.infrastructus_ms.entities.Infrastructure;
 import tn.esprit.pi.infrastructus_ms.entities.Reservation;
 import tn.esprit.pi.infrastructus_ms.exception.ResourceNotFoundException;
@@ -19,6 +20,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Transactional
+@Slf4j
 public class IReservationServiceImpl extends IGenericServiceImpl<ReservationDTO,Reservation,Long> {
     
     private final ReservationRepository reservationRepository;
@@ -42,25 +44,31 @@ public class IReservationServiceImpl extends IGenericServiceImpl<ReservationDTO,
     public List<ReservationDTO> findByUserIdAndStatus(String userId, String status) {
         return reservationMapper.toListDto(reservationRepository.findByUserIdAndStatus(userId, status));
     }
-    
+
     public ReservationDTO save(ReservationDTO reservationDTO) {
+        // Get infrastructure ID directly from DTO (not from mapped entity)
+        Long infrastructureId = reservationDTO.infrastructure().id();
+
+        // Fetch full infrastructure entity
+        Infrastructure infrastructure = infrastructureRepository.findById(infrastructureId)
+                .orElseThrow(() -> new IllegalArgumentException("Infrastructure not found with id: " + infrastructureId));
+
+        // Convert DTO to entity
         Reservation reservation = reservationMapper.toEntity(reservationDTO);
+
+        // Manually set the full infrastructure
+        reservation.setInfrastructure(infrastructure);
+
+        // Set reservation date if null
         if (reservation.getReservationDate() == null) {
             reservation.setReservationDate(LocalDate.now());
         }
-        
 
-        // Set infrastructure from ID
-        Reservation finalReservation = reservation;
-        Infrastructure infrastructure = infrastructureRepository.findById(reservation.getInfrastructure().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Infrastructure", "id", finalReservation.getInfrastructure().getId()));
-        reservation.setInfrastructure(infrastructure);
-        
-        reservation = reservationRepository.save(reservation);
-        
-        return reservationMapper.toDto(reservation);
+        // Save and return
+        Reservation savedReservation = reservationRepository.save(reservation);
+        return reservationMapper.toDto(savedReservation);
     }
-    
+
     public ReservationDTO update(Long id, ReservationDTO reservationDTO) {
 
         Reservation reservation = reservationRepository.findById(id)

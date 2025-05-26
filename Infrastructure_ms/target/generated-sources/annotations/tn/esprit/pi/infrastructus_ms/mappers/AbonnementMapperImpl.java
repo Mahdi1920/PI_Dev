@@ -11,11 +11,50 @@ import tn.starter.shared.common.enumes.AbonnementType;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-26T20:39:10+0100",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.v20250514-1000, environment: Java 21.0.7 (Eclipse Adoptium)"
+    date = "2025-05-26T22:47:31+0100",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.8 (Oracle Corporation)"
 )
 @Component
 public class AbonnementMapperImpl implements AbonnementMapper {
+
+    @Override
+    public Abonnement toEntity(AbonnementDTO arg0) {
+        if ( arg0 == null ) {
+            return null;
+        }
+
+        Abonnement abonnement = new Abonnement();
+
+        abonnement.setUserId( arg0.userId() );
+        abonnement.setStartDate( arg0.startDate() );
+        abonnement.setEndDate( arg0.endDate() );
+        abonnement.setType( arg0.type() );
+
+        return abonnement;
+    }
+
+    @Override
+    public AbonnementDTO toDto(Abonnement arg0) {
+        if ( arg0 == null ) {
+            return null;
+        }
+
+        long id = 0L;
+        String userId = null;
+        LocalDate startDate = null;
+        LocalDate endDate = null;
+        AbonnementType type = null;
+
+        id = arg0.getId();
+        userId = arg0.getUserId();
+        startDate = arg0.getStartDate();
+        endDate = arg0.getEndDate();
+        type = arg0.getType();
+
+        AbonnementDTO abonnementDTO = new AbonnementDTO( id, userId, startDate, endDate, type );
+
+        return abonnementDTO;
+    }
 
     @Override
     public List<AbonnementDTO> toListDto(List<Abonnement> arg0) {
@@ -32,53 +71,14 @@ public class AbonnementMapperImpl implements AbonnementMapper {
     }
 
     @Override
-    public AbonnementDTO toDto(Abonnement entity) {
-        if ( entity == null ) {
-            return null;
-        }
-
-        long id = 0L;
-        String userId = null;
-        LocalDate startDate = null;
-        LocalDate endDate = null;
-        AbonnementType type = null;
-
-        id = entity.getId();
-        userId = entity.getUserId();
-        startDate = entity.getStartDate();
-        endDate = entity.getEndDate();
-        type = entity.getType();
-
-        AbonnementDTO abonnementDTO = new AbonnementDTO( id, userId, startDate, endDate, type );
-
-        return abonnementDTO;
-    }
-
-    @Override
-    public Abonnement toEntity(AbonnementDTO dto) {
-        if ( dto == null ) {
-            return null;
-        }
-
-        Abonnement abonnement = new Abonnement();
-
-        abonnement.setEndDate( dto.endDate() );
-        abonnement.setStartDate( dto.startDate() );
-        abonnement.setType( dto.type() );
-        abonnement.setUserId( dto.userId() );
-
-        return abonnement;
-    }
-
-    @Override
     public void updateEntityFromDto(AbonnementDTO dto, Abonnement entity) {
         if ( dto == null ) {
             return;
         }
 
-        entity.setEndDate( dto.endDate() );
-        entity.setStartDate( dto.startDate() );
-        entity.setType( dto.type() );
         entity.setUserId( dto.userId() );
+        entity.setStartDate( dto.startDate() );
+        entity.setEndDate( dto.endDate() );
+        entity.setType( dto.type() );
     }
 }

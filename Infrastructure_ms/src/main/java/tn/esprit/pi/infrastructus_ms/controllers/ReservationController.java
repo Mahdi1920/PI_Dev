@@ -43,15 +43,15 @@ public class ReservationController extends GenericController<ReservationDTO,Long
     }
     
     @PostMapping
-    public ResponseEntity<ReservationDTO> createReservation(@Valid @RequestBody ReservationDTO ReservationDTO) {
-        return new ResponseEntity<>(reservationService.save(ReservationDTO), HttpStatus.CREATED);
+    public ResponseEntity<ReservationDTO> createReservation(@Valid @RequestBody ReservationDTO reservationDTO) {
+        return new ResponseEntity<>(reservationService.save(reservationDTO), HttpStatus.CREATED);
     }
     
     @PutMapping("/{id}")
     public ResponseEntity<ReservationDTO> updateReservation(
             @PathVariable Long id,
-            @Valid @RequestBody ReservationDTO ReservationDTO) {
-        return ResponseEntity.ok(reservationService.update(id, ReservationDTO));
+            @Valid @RequestBody ReservationDTO reservationDTO) {
+        return ResponseEntity.ok(reservationService.update(id, reservationDTO));
     }
     
     @DeleteMapping("/{id}")
