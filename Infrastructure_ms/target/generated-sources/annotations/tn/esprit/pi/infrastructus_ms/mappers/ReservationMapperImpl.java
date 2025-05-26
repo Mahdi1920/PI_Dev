@@ -17,8 +17,8 @@ import tn.starter.shared.common.dto.ReservationDTO;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-26T20:17:24+0100",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.8 (Oracle Corporation)"
+    date = "2025-05-26T20:39:10+0100",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.v20250514-1000, environment: Java 21.0.7 (Eclipse Adoptium)"
 )
 @Component
 public class ReservationMapperImpl implements ReservationMapper {
@@ -32,23 +32,6 @@ public class ReservationMapperImpl implements ReservationMapper {
         catch ( DatatypeConfigurationException ex ) {
             throw new RuntimeException( ex );
         }
-    }
-
-    @Override
-    public Reservation toEntity(ReservationDTO arg0) {
-        if ( arg0 == null ) {
-            return null;
-        }
-
-        Reservation.ReservationBuilder reservation = Reservation.builder();
-
-        reservation.reservationDate( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( arg0.reservationDate() ) ) );
-        reservation.userId( arg0.userId() );
-        reservation.startDate( arg0.startDate() );
-        reservation.endDate( arg0.endDate() );
-        reservation.status( arg0.status() );
-
-        return reservation.build();
     }
 
     @Override
@@ -83,6 +66,23 @@ public class ReservationMapperImpl implements ReservationMapper {
     }
 
     @Override
+    public Reservation toEntity(ReservationDTO arg0) {
+        if ( arg0 == null ) {
+            return null;
+        }
+
+        Reservation.ReservationBuilder reservation = Reservation.builder();
+
+        reservation.endDate( arg0.endDate() );
+        reservation.reservationDate( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( arg0.reservationDate() ) ) );
+        reservation.startDate( arg0.startDate() );
+        reservation.status( arg0.status() );
+        reservation.userId( arg0.userId() );
+
+        return reservation.build();
+    }
+
+    @Override
     public List<ReservationDTO> toListDto(List<Reservation> arg0) {
         if ( arg0 == null ) {
             return null;
@@ -104,11 +104,11 @@ public class ReservationMapperImpl implements ReservationMapper {
 
         entity.setCreatedAt( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( dto.createdAt() ) ) );
         entity.setUpdatedAt( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( dto.updatedAt() ) ) );
-        entity.setReservationDate( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( dto.reservationDate() ) ) );
-        entity.setUserId( dto.userId() );
-        entity.setStartDate( dto.startDate() );
         entity.setEndDate( dto.endDate() );
+        entity.setReservationDate( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( dto.reservationDate() ) ) );
+        entity.setStartDate( dto.startDate() );
         entity.setStatus( dto.status() );
+        entity.setUserId( dto.userId() );
     }
 
     private XMLGregorianCalendar localDateToXmlGregorianCalendar( LocalDate localDate ) {

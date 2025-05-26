@@ -11,8 +11,8 @@ import tn.starter.shared.common.enumes.AbonnementType;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-26T20:17:25+0100",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.8 (Oracle Corporation)"
+    date = "2025-05-26T20:39:10+0100",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.v20250514-1000, environment: Java 21.0.7 (Eclipse Adoptium)"
 )
 @Component
 public class AbonnementMapperImpl implements AbonnementMapper {
@@ -62,10 +62,10 @@ public class AbonnementMapperImpl implements AbonnementMapper {
 
         Abonnement abonnement = new Abonnement();
 
-        abonnement.setUserId( dto.userId() );
-        abonnement.setStartDate( dto.startDate() );
         abonnement.setEndDate( dto.endDate() );
+        abonnement.setStartDate( dto.startDate() );
         abonnement.setType( dto.type() );
+        abonnement.setUserId( dto.userId() );
 
         return abonnement;
     }
@@ -76,9 +76,9 @@ public class AbonnementMapperImpl implements AbonnementMapper {
             return;
         }
 
-        entity.setUserId( dto.userId() );
-        entity.setStartDate( dto.startDate() );
         entity.setEndDate( dto.endDate() );
+        entity.setStartDate( dto.startDate() );
         entity.setType( dto.type() );
+        entity.setUserId( dto.userId() );
     }
 }
