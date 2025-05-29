@@ -12,6 +12,7 @@ import tn.esprit.productms.repository.CartRepository;
 import tn.esprit.productms.repository.LineCartRepository; // Assuming this is the repository for LineCart
 import tn.esprit.productms.repository.ProduitRepository;
 import tn.starter.shared.common.dto.LineCartDTO;
+import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.jpa.services.IGenericServiceImpl;
 @Service
 @RequiredArgsConstructor
@@ -21,6 +22,8 @@ public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCa
     private final CartRepository cartRepository;
     private final LineCartRepository lineCartRepository;
     private final LineCartMapper lineCartMapper;
+    private final KeycloakUtils keycloakUtils;
+
 
     @Override
     public LineCartDTO createLineCart(LineCartDTO dto) {
@@ -60,9 +63,11 @@ public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCa
                             .userid(userId)
                             .commande(false)
                             .facture(false)
+                            .email(keycloakUtils.getCurrentUserEmail())
                             .build();
                     return cartRepository.save(newCart);
                 });
+        cart.setEmail(keycloakUtils.getCurrentUserEmail());
 
         cart.getLineCarts().stream()
                 .filter(lc -> lc.getProduit().getId()==dto.produitId())
@@ -111,5 +116,6 @@ public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCa
                 });
         return cart.getId();
     }
+
 
 }

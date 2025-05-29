@@ -32,4 +32,10 @@ public class CartController extends GenericController<CartDTO, Long> {
         long lineCount = cartService.isCartAvailable(userId); // Appel du service pour obtenir le nombre de lignes du panier
         return ResponseEntity.ok(lineCount); // Retourne le nombre de lignes
     }
+    @PutMapping("/{id}/confirm-commande-facture")
+    public ResponseEntity<Void> confirmCommandeAndSendFacture(@PathVariable Long id) {
+        cartService.confirmCommandeAndSendFacture(id);
+        return ResponseEntity.ok().build();
+    }
+
 }

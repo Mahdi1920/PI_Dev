@@ -8,5 +8,7 @@ public interface ICartService extends IGenericService<CartDTO,Long> {
     Cart confirmCommande(Long cartId);
     Cart confirmFacture(Long cartId);
     long isCartAvailable(String userId);
+    void confirmCommandeAndSendFacture(Long cartId);
+
 
 }

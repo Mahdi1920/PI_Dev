@@ -16,6 +16,8 @@ public record CartDTO(
 
         @NotNull(message = "Facture must not be null")
         Boolean facture,
+        @NotNull(message = "email must not be blank")
+        String email,
 
 
         List<LineCartDTO> lineCarts

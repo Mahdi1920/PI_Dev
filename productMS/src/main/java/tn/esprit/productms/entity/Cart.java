@@ -22,6 +22,8 @@ public class Cart extends BaseEntity {
     @Column(nullable = false)
     @NotNull(message = "User ID must not be blank")
     String userid;
+    @NotNull(message = "email must not be blank")
+    String email;
 
     @NotNull(message = "Commande status must not be null")
     Boolean commande;
