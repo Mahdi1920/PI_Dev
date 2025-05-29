@@ -37,6 +37,7 @@ public class SecurityConfig {
 				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/getById/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR"))
 				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))
 				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
+				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/dashboard/admin/**").hasAnyRole("ADMIN","admin"))
 				.authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
 				.oauth2ResourceServer(oAuth2ResourceServerConfigurer -> oAuth2ResourceServerConfigurer.jwt(jwt-> jwt.jwtAuthenticationConverter(new JwtAuthConverter())) );
 

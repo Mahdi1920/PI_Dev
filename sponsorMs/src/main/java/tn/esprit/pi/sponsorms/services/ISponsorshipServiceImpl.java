@@ -28,7 +28,6 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	private final SponsorshipDealMapper sponsorshipDealMapper;
 	private final EventRepository eventRepository;
 
-
 	@Override
 	public SponsorshipDealDTO cancelDeal(String dealId) {
 		SponsorshipDeal deal = sponsorshipDealRepository.findById(dealId)

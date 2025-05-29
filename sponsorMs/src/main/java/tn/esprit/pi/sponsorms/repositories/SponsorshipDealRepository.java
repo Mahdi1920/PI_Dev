@@ -2,7 +2,11 @@ package tn.esprit.pi.sponsorms.repositories;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.repository.Aggregation;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
+import tn.esprit.pi.sponsorms.services.GroupedCountProjection;
+import tn.esprit.pi.sponsorms.services.MonthCountProjection;
+import tn.esprit.pi.sponsorms.services.StatusCountProjection;
 import tn.starter.shared.common.enums.SponsorshipDealStatus;
 import tn.starter.shared.mongo.repositories.BaseRepository;
 
@@ -17,4 +21,26 @@ public interface SponsorshipDealRepository extends BaseRepository<SponsorshipDea
 	List<SponsorshipDeal> findByStatusLikeOrStatusLike(SponsorshipDealStatus status1, SponsorshipDealStatus status2);
 	Page<SponsorshipDeal> findByEventIdAndSponsorIdNull(String eventId, Pageable pageable);
 
+	@Aggregation(pipeline = {
+			"{ $group: { _id: '$status', count: { $sum: 1 } } }"
+	})
+	List<StatusCountProjection> countDealsByStatus();
+
+	@Aggregation(pipeline = {
+			"{ $group: { _id: { $dateToString: { format: '%Y-%m', date: '$startDate' } }, count: { $sum: 1 } } }",
+			"{ $sort: { '_id': 1 } }"
+	})
+	List<MonthCountProjection> countDealsByMonth();
+
+	@Aggregation(pipeline = {
+			"{ $group: { _id: '$sponsorName', count: { $sum: 1 } } }",
+			"{ $sort: { count: -1 } }"
+	})
+	List<GroupedCountProjection> countDealsBySponsor();
+
+	@Aggregation(pipeline = {
+			"{ $group: { _id: '$eventId', count: { $sum: 1 } } }",
+			"{ $sort: { count: -1 } }"
+	})
+	List<GroupedCountProjection> countDealsByEvent();
 }

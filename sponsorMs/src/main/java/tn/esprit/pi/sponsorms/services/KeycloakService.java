@@ -1,0 +1,124 @@
+package tn.esprit.pi.sponsorms.services;
+
+import lombok.extern.slf4j.Slf4j;
+import org.keycloak.OAuth2Constants;
+import org.keycloak.admin.client.Keycloak;
+import org.keycloak.admin.client.KeycloakBuilder;
+import org.keycloak.representations.idm.GroupRepresentation;
+import org.keycloak.representations.idm.RoleRepresentation;
+import org.keycloak.representations.idm.UserRepresentation;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+public class KeycloakService {
+
+	private static final String SERVER_URL = "http://localhost:8080";
+	private static final String REALM = "streetleague";
+	private static final String CLIENT_ID = "streetleagueclient";
+	private static final String USERNAME = "admin";
+	private static final String PASSWORD = "admin";
+
+	private final Keycloak keycloak = KeycloakBuilder.builder()
+			.serverUrl(SERVER_URL)
+			.realm(REALM) // Login to master realm
+			.clientId(CLIENT_ID)
+			.username(USERNAME)
+			.password(PASSWORD)
+			.grantType(OAuth2Constants.PASSWORD)
+			.build();
+
+	public int getTotalUsers() {
+		return keycloak.realm(REALM).users().count();
+	}
+
+	public Map<String, Integer> getUserCountByRole(List<String> roleNames) {
+		Map<String, Integer> stats = new HashMap<>();
+		List<UserRepresentation> allUsers = keycloak.realm(REALM).users().list();
+
+		for (String roleName : roleNames) {
+			int count = 0;
+			for (UserRepresentation user : allUsers) {
+				List<GroupRepresentation> userGroups = keycloak.realm(REALM)
+						.users()
+						.get(user.getId())
+						.groups();
+
+				for (GroupRepresentation group : userGroups) {
+					List<RoleRepresentation> groupRoles = keycloak.realm(REALM)
+							.groups()
+							.group(group.getId())
+							.roles()
+							.realmLevel()
+							.listEffective(); // includes composite roles
+
+					boolean hasRole = groupRoles.stream()
+							.anyMatch(role -> role.getName().equals(roleName));
+
+					if (hasRole) {
+						count++;
+						break;
+					}
+				}
+			}
+			stats.put(roleName, count);
+		}
+		return stats;
+	}
+
+
+	public List<UserRepresentation> getAllUsers() {
+		return keycloak.realm(REALM).users().list();
+	}
+
+	public long getTotalEnabledUsers() {
+		return keycloak.realm(REALM).users().list()
+				.stream()
+				.filter(UserRepresentation::isEnabled)
+				.count();
+	}
+
+	public long getTotalConnectedUsers() {
+		return keycloak.realm(REALM).users().list()
+				.stream()
+				.filter(user -> {
+					try {
+						return !keycloak.realm(REALM)
+								.users()
+								.get(user.getId())
+								.getUserSessions()
+								.isEmpty();
+					} catch (Exception e) {
+						return false;
+					}
+				})
+				.count();
+	}
+
+
+	public List<UserRepresentation> getRecentlyCreatedUsers(int limit) {
+		return keycloak.realm(REALM).users().list()
+				.stream()
+				.sorted(Comparator.comparing(UserRepresentation::getCreatedTimestamp).reversed())
+				.limit(limit)
+				.collect(Collectors.toList());
+	}
+	public long getUsersLoggedInToday() {
+		return keycloak.realm(REALM).users().list()
+				.stream()
+				.filter(user -> {
+					Map<String, List<String>> attrs = user.getAttributes();
+					if (attrs != null && attrs.containsKey("lastLoginTime")) {
+						String ts = attrs.get("lastLoginTime").get(0);
+						return ts.startsWith(LocalDate.now().toString()); // YYYY-MM-DD
+					}
+					return false;
+				})
+				.count();
+	}
+
+}

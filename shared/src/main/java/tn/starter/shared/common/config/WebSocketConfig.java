@@ -19,7 +19,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
 	@Override
 	public void configureMessageBroker(MessageBrokerRegistry registry) {
-		registry.enableSimpleBroker("/user"); // Client subscribes to /topic/notifications
+		registry.enableSimpleBroker("/user","/topic"); // Client subscribes to /topic/notifications
 		registry.setApplicationDestinationPrefixes("/app"); // Messages sent to /app/ will be processed
 		registry.setUserDestinationPrefix("/user");
 	}

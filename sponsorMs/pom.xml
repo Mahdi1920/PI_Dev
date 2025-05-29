@@ -76,7 +76,11 @@
 			<artifactId>mapstruct</artifactId>
 			<version>${mapstruct.version}</version>
 		</dependency>
-
+		<dependency>
+			<groupId>org.keycloak</groupId>
+			<artifactId>keycloak-admin-client</artifactId>
+			<version>24.0.5</version> <!-- Use your Keycloak version -->
+		</dependency>
 	</dependencies>
 
 	<build>

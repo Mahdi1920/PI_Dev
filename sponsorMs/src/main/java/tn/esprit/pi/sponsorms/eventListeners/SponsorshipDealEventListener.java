@@ -5,6 +5,7 @@ import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.mongodb.core.mapping.event.AbstractMongoEventListener;
+import org.springframework.data.mongodb.core.mapping.event.AfterDeleteEvent;
 import org.springframework.data.mongodb.core.mapping.event.AfterSaveEvent;
 import org.springframework.data.mongodb.core.mapping.event.BeforeConvertEvent;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,7 @@ import tn.esprit.pi.sponsorms.entities.Notification;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
 import tn.esprit.pi.sponsorms.repositories.EventSponsorshipRepository;
 import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
+import tn.esprit.pi.sponsorms.services.DashboardService;
 import tn.starter.shared.common.enums.SponsorshipDealStatus;
 import tn.starter.shared.common.utils.EmailService;
 import tn.esprit.pi.sponsorms.services.IEventInterface;
@@ -40,6 +42,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	private final SponsorshipDealRepository sponsorshipDealRepository;
 	private final EventSponsorshipRepository eventSponsorshipRepository;
 	private final Validator validator;
+	private final DashboardService dashboardService;
 
 	String to;
 	String subject;
@@ -214,6 +217,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 
 	@Override
 	public void onAfterSave(AfterSaveEvent<SponsorshipDeal> eventListener) {
+		dashboardService.notifyAdminDashboardUpdate();
 		SponsorshipDeal deal = eventListener.getSource();
 		EventDTO event = eventService.retrieveById(deal.getEventId());
 		log.info("existing :"+existing);
@@ -344,5 +348,11 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 				}
 			}
 		}
+	}
+
+	@Override
+	public void onAfterDelete(AfterDeleteEvent<SponsorshipDeal> event) {
+		log.info("SponsorshipDeal deleted: " + event.getSource());
+		dashboardService.notifyAdminDashboardUpdate();
 	}
 }
