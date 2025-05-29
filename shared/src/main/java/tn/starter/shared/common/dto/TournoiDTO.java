@@ -29,7 +29,9 @@ public record TournoiDTO(
         @NotNull(message = "La date de fin est obligatoire")
         @Future(message = "La date de fin doit être dans le futur")
         LocalDateTime endDate,
-        List<MatchDTO> matchs
+        List<MatchDTO> matchs,
+        TypeEquipe typeEquipe
+
 
 ) {}
 

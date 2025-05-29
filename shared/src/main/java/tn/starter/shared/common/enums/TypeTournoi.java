@@ -1,6 +1,10 @@
 package tn.starter.shared.common.enums;
 
 public enum TypeTournoi {
-    AMICAL, GALA, TOURNOI
-
+    ELIMINATION_DIRECTE,
+    DOUBLE_ELIMINATION,
+    ROUND_ROBIN,
+    POULES,
+    CHAMPIONNAT,
+    AMICAL
 }

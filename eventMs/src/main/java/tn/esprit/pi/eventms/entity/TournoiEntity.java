@@ -36,6 +36,8 @@ public class TournoiEntity extends BaseEntity  {
     @JsonIgnoreProperties("tournoi") // Ignore la propriété "tournoi" dans chaque match pour éviter la boucle infinie
 
     List<MatchEntity> matchs;
+    TypeEquipe typeEquipe;
+
 
 
 }

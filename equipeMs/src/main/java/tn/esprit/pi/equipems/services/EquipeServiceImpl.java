@@ -61,13 +61,14 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
 
         // Mise à jour du statut selon nombre de membres confirmés
         if (membresConfirmes.size() >= maxJoueurs) {
-            savedEntity.setStatutEquipe(StatutEquipe.COMPLÈTE);
+            savedEntity.setStatutEquipe(StatutEquipe.COMPLETE);
         } else {
             savedEntity.setStatutEquipe(StatutEquipe.EN_ATTENTE);
         }
 
         // Sauvegarde mise à jour de l'équipe
         savedEntity = equipeRepository.save(savedEntity);
+        verifierEtMettreAJourStatutEquipe(savedEntity);
 
         // Retour du DTO mis à jour
         return equipeMapper.toDto(savedEntity);
@@ -187,6 +188,54 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
                 .orElseThrow(() -> new IllegalArgumentException("Équipe non trouvée avec l'ID : " + id));
         return equipeMapper.toDto(entity);
     }
+
+
+    @Override
+    public List<EquipeDTO> getEquipesCompletesByType(TypeEquipe typeEquipe) {
+        // Recherche dans le repo les équipes de ce type et avec statut COMPLETE
+        List<EquipeEntity> equipesCompletes = equipeRepository.findByTypeEquipeAndStatutEquipe(typeEquipe, StatutEquipe.COMPLETE);
+
+        // Convertir en DTO
+        return equipesCompletes.stream()
+                .map(equipeMapper::toDto)
+                .collect(Collectors.toList());
+    }
+    private void verifierEtMettreAJourStatutEquipe(EquipeEntity equipe) {
+        int maxJoueurs = switch (equipe.getTypeEquipe()) {
+            case FOOTBALL -> 11;
+            case HANDBALL -> 7;
+            case BASKETBALL -> 5;
+            default -> 0;
+        };
+
+        long nbConfirmes = membreEquipeRepository.findByEquipeId(equipe.getId()).stream()
+                .filter(MembreEquipeEntity::isConfirmed)
+                .count();
+
+        equipe.setStatutEquipe(nbConfirmes >= maxJoueurs ? StatutEquipe.COMPLETE : StatutEquipe.EN_ATTENTE);
+        equipeRepository.save(equipe);
+    }
+
+    public void reevaluerStatutsEquipes() {
+        List<EquipeEntity> equipes = equipeRepository.findAll();
+
+        for (EquipeEntity equipe : equipes) {
+            int maxJoueurs = switch (equipe.getTypeEquipe()) {
+                case FOOTBALL -> 11;
+                case HANDBALL -> 7;
+                case BASKETBALL -> 5;
+                default -> 0;
+            };
+
+            long nbConfirmes = membreEquipeRepository.findByEquipeId(equipe.getId()).stream()
+                    .filter(MembreEquipeEntity::isConfirmed)
+                    .count();
+
+            equipe.setStatutEquipe(nbConfirmes >= maxJoueurs ? StatutEquipe.COMPLETE : StatutEquipe.EN_ATTENTE);
+            equipeRepository.save(equipe);
+        }
+    }
+
 }
 
 

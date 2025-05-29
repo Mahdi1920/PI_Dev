@@ -89,6 +89,17 @@ public class EquipeController extends GenericController<EquipeDTO, String> {
         EquipeDTO equipe = equipeService.getById(id);
         return ResponseEntity.ok(equipe);
     }
+    @GetMapping("/completes")
+    public ResponseEntity<List<EquipeDTO>> getEquipesCompletesByType(@RequestParam TypeEquipe type) {
+        List<EquipeDTO> equipes = equipeService.getEquipesCompletesByType(type);
+        return ResponseEntity.ok(equipes);
+    }
+
+    @GetMapping("/admin/reevaluer-equipes")
+    public ResponseEntity<Void> reevaluerStatuts() {
+        equipeService.reevaluerStatutsEquipes();
+        return ResponseEntity.ok().build();
+    }
 
 
 

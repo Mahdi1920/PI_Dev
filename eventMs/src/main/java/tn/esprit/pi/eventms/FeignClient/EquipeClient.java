@@ -23,4 +23,7 @@ public interface EquipeClient {
             @RequestParam(name = "type", required = false) String type,
             @RequestParam(name = "status", required = false) String status
     );
+
+    @GetMapping("/api/equipe/completes")
+    List<EquipeDTO> getEquipesCompletesByType(@RequestParam("type") String type);
 }

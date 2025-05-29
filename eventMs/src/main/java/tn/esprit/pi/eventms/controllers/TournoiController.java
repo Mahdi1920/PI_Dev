@@ -7,6 +7,9 @@ import tn.esprit.pi.eventms.services.TournoiService;
 import tn.starter.shared.common.dto.TournoiDTO;
 import tn.starter.shared.jpa.controllers.GenericController;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/tournoi")
@@ -21,13 +24,6 @@ public class TournoiController extends GenericController<TournoiDTO, Long> {
         // Création du tournoi
         TournoiDTO createdTournoi = super.add(tournoiDTO);
 
-        try {
-            // Générer les matchs après création (sauf tournoi amical)
-            tournoiService.generateMatchesForTournoi(createdTournoi.id());
-        } catch (Exception e) {
-            // Tu peux logger l'erreur, ou ignorer, selon ton besoin
-            System.err.println("Erreur génération matchs : " + e.getMessage());
-        }
 
         return createdTournoi;
     }
@@ -35,15 +31,18 @@ public class TournoiController extends GenericController<TournoiDTO, Long> {
     @PostMapping("/generate-matches/{tournoiId}")
     public ResponseEntity<?> generateMatches(@PathVariable Long tournoiId) {
         tournoiService.generateMatchesForTournoi(tournoiId);
-        return ResponseEntity.ok("Matchs générés avec succès !");
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Matchs générés avec succès !");
+        return ResponseEntity.ok(response);
     }
-
     @PostMapping("/start/{tournoiId}")
-    public ResponseEntity<?> startTournoi(@PathVariable Long tournoiId) {
+    public ResponseEntity<Map<String, String>> startTournoi(@PathVariable Long tournoiId) {
         tournoiService.startTournoi(tournoiId);
-        return ResponseEntity.ok("Tournoi démarré !");
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Tournoi démarré !");
+        return ResponseEntity.ok(response);
     }
-
     @PostMapping("/terminate/{tournoiId}")
     public ResponseEntity<?> terminateTournoi(@PathVariable Long tournoiId) {
         tournoiService.terminateTournoi(tournoiId);

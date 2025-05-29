@@ -5,6 +5,7 @@ import tn.esprit.pi.equipems.entity.InvitationEntity;
 import tn.esprit.pi.equipems.entity.MembreEquipeEntity;
 import tn.starter.shared.common.dto.EquipeDTO;
 import tn.starter.shared.common.enums.Position;
+import tn.starter.shared.common.enums.TypeEquipe;
 import tn.starter.shared.mongo.services.IGenericService;
 
 import java.util.List;
@@ -26,5 +27,7 @@ String getNomById(String equipeId);
     EquipeDTO getById(String id);
 
     List<InvitationEntity> getInvitationsEnAttente(String equipeId);
+    List<EquipeDTO> getEquipesCompletesByType(TypeEquipe typeEquipe);
+    void reevaluerStatutsEquipes();
 
 }
