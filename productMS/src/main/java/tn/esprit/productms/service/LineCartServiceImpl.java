@@ -68,6 +68,7 @@ public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCa
                     return cartRepository.save(newCart);
                 });
         cart.setEmail(keycloakUtils.getCurrentUserEmail());
+        cart.setUserName(keycloakUtils.getCurrentUserFirstName());
 
         cart.getLineCarts().stream()
                 .filter(lc -> lc.getProduit().getId()==dto.produitId())

@@ -17,6 +17,8 @@ import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.jpa.services.IGenericServiceImpl;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -91,7 +93,7 @@ public class CartServiceImpl extends IGenericServiceImpl<CartDTO, Cart, Long> im
 
         // ✅ Email et nom récupérés depuis l'objet Cart
         String email = cart.getEmail();
-        String userName = cart.getUserid(); // ou un champ full name si tu l’ajoutes
+        String userName = cart.getUserName(); // ou un champ full name si tu l’ajoutes
 
         // 📅 Date et numéro de facture
         String date = java.time.LocalDate.now().toString();
@@ -146,6 +148,19 @@ public class CartServiceImpl extends IGenericServiceImpl<CartDTO, Cart, Long> im
         }
 
         cartRepository.save(cart);
+    }
+    @Override
+    public Map<String, Long> getCartStatistics() {
+        long total = cartRepository.count();
+        long confirmed = cartRepository.countByFactureTrueAndCommandeTrue();
+        long pending = cartRepository.countByFactureFalseOrCommandeFalse();
+
+        Map<String, Long> stats = new HashMap<>();
+        stats.put("Total", total);
+        stats.put("Confirmés", confirmed);
+        stats.put("En attente", pending);
+
+        return stats;
     }
 
 

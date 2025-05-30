@@ -7,6 +7,8 @@ import tn.esprit.productms.service.ICartService;
 import tn.starter.shared.common.dto.CartDTO;
 import tn.starter.shared.jpa.controllers.GenericController;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/cart")
 @RequiredArgsConstructor
@@ -37,5 +39,10 @@ public class CartController extends GenericController<CartDTO, Long> {
         cartService.confirmCommandeAndSendFacture(id);
         return ResponseEntity.ok().build();
     }
+    @GetMapping("/stats")
+    public ResponseEntity<Map<String, Long>> getCartStats() {
+        return ResponseEntity.ok(cartService.getCartStatistics());
+    }
+
 
 }

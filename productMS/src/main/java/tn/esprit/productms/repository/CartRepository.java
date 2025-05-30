@@ -29,4 +29,7 @@ public interface CartRepository extends BaseRepository<Cart, Long> {
 //    Optional<Cart> findOpenCartByUserId(@Param("userId") String userId);
 
     Optional<Cart> findByCommandeIsFalseAndFactureIsFalseAndUserid(@NotBlank(message = "User ID must not be blank") String userid);
+    long countByFactureTrueAndCommandeTrue();
+    long countByFactureFalseOrCommandeFalse();
+
 }
