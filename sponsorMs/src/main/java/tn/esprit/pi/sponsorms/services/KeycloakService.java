@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.KeycloakBuilder;
+import org.keycloak.admin.client.resource.UserResource;
 import org.keycloak.representations.idm.GroupRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
@@ -69,10 +70,24 @@ public class KeycloakService {
 		}
 		return stats;
 	}
-
+	public List<String> getUserRoles(String userId) {
+		UserResource userResource = keycloak.realm(REALM).users().get(userId);
+		List<RoleRepresentation> roles = userResource.roles().realmLevel().listEffective();
+		return roles.stream().map(RoleRepresentation::getName).collect(Collectors.toList());
+	}
 
 	public List<UserRepresentation> getAllUsers() {
 		return keycloak.realm(REALM).users().list();
+	}
+	public Map<UserRepresentation, List<String>> getAllUsersWithRoles() {
+		List<UserRepresentation> users = getAllUsers();
+		Map<UserRepresentation, List<String>> result = new HashMap<>();
+
+		for (UserRepresentation user : users) {
+			List<String> roles = getUserRoles(user.getId());
+			result.put(user, roles);
+		}
+		return result;
 	}
 
 	public long getTotalEnabledUsers() {
@@ -99,7 +114,6 @@ public class KeycloakService {
 				.count();
 	}
 
-
 	public List<UserRepresentation> getRecentlyCreatedUsers(int limit) {
 		return keycloak.realm(REALM).users().list()
 				.stream()
@@ -107,6 +121,7 @@ public class KeycloakService {
 				.limit(limit)
 				.collect(Collectors.toList());
 	}
+
 	public long getUsersLoggedInToday() {
 		return keycloak.realm(REALM).users().list()
 				.stream()
@@ -120,5 +135,4 @@ public class KeycloakService {
 				})
 				.count();
 	}
-
 }

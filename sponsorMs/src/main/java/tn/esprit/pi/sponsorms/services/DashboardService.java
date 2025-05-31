@@ -53,9 +53,9 @@ public class DashboardService {
 		long enabledUsers = keycloakService.getTotalEnabledUsers();
 		long connectedUsers = keycloakService.getTotalConnectedUsers();
 		long usersLoggedInToday = keycloakService.getUsersLoggedInToday();
-
+		log.info("users Logged In Today:" + usersLoggedInToday);
 		Map<String, Integer> usersByRole = keycloakService.getUserCountByRole(roles);
-		log.info("usersByRole :" + usersByRole);
+
 		List<String> recentUsernames = keycloakService.getRecentlyCreatedUsers(5).stream()
 				.map(u -> u.getUsername())
 				.toList();
