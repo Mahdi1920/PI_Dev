@@ -35,6 +35,4 @@ public class EventController extends GenericController<EventDTO,String> {
 		List<EventDTO> events = eventInterface.getEvents(sponsorId);
 		return ResponseEntity.ok(events);
 	}
-
-
 }

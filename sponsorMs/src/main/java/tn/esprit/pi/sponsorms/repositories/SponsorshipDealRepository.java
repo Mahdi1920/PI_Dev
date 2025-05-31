@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.Aggregation;
 import tn.esprit.pi.sponsorms.entities.SponsorshipDeal;
 import tn.esprit.pi.sponsorms.services.GroupedCountProjection;
+import tn.esprit.pi.sponsorms.services.GroupedEventCountProjection;
 import tn.esprit.pi.sponsorms.services.MonthCountProjection;
 import tn.esprit.pi.sponsorms.services.StatusCountProjection;
 import tn.starter.shared.common.enums.SponsorshipDealStatus;
@@ -40,7 +41,12 @@ public interface SponsorshipDealRepository extends BaseRepository<SponsorshipDea
 
 	@Aggregation(pipeline = {
 			"{ $group: { _id: '$eventId', count: { $sum: 1 } } }",
+			"{ $addFields: { eventObjectId: { $toObjectId: '$_id' } } }",
+			"{ $lookup: { from: 'events', localField: 'eventObjectId', foreignField: '_id', as: 'eventInfo' } }",
+			"{ $unwind: '$eventInfo' }",
+			"{ $project: { title: '$eventInfo.title', count: 1 } }",
 			"{ $sort: { count: -1 } }"
 	})
-	List<GroupedCountProjection> countDealsByEvent();
+	List<GroupedEventCountProjection> countDealsByEvent();
+
 }

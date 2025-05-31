@@ -42,7 +42,8 @@ public class DashboardService {
 
 		Map<String, Long> dealsPerEvent = dealRepository.countDealsByEvent()
 				.stream()
-				.collect(Collectors.toMap(GroupedCountProjection::get_id, GroupedCountProjection::getCount));
+				.collect(Collectors.toMap(GroupedEventCountProjection::getTitle, GroupedEventCountProjection::getCount));
+		log.info("dealsPerEvent :" + dealsPerEvent);
 		return new DashboardAdminDTO(total, dealsByStatus, dealsPerMonth,dealsPerSponsor,dealsPerEvent);
 	}
 
