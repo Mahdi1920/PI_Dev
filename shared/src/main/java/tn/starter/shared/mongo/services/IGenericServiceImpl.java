@@ -2,15 +2,19 @@ package tn.starter.shared.mongo.services;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import tn.starter.shared.common.mappers.GenericMapper;
+import tn.starter.shared.mongo.entities.BaseEntity;
+import tn.starter.shared.mongo.repositories.BaseRepository;
+
 import java.util.List;
 
 @Slf4j
-public class IGenericServiceImpl<DTO,T,ID> implements IGenericService<DTO,ID> {
+public class IGenericServiceImpl<DTO,T extends BaseEntity,ID> implements IGenericService<DTO,ID> {
 
 	@Autowired
-	MongoRepository<T, ID> repository;
+	BaseRepository<T, ID> repository;
 	@Autowired
 	GenericMapper<DTO, T> mapper;
 
@@ -53,6 +57,12 @@ public class IGenericServiceImpl<DTO,T,ID> implements IGenericService<DTO,ID> {
 		return mapper.toListDto(repository.findAll()) ;
 	}
 
+	@Override
+	public Page<DTO> retrieveAllPagination(Pageable pageable) {
+		Page<T> page = repository.findAll(pageable);
+		return page.map(entity -> mapper.toDto(entity));
+	}
+	
 	@Override
 	public void delete(ID id) {
 		repository.deleteById(id);

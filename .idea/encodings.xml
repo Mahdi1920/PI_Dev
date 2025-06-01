@@ -3,10 +3,12 @@
   <component name="Encoding">
     <file url="file://$PROJECT_DIR$/configServer/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/discoveryServer/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/gatewayApi/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/gatwayApi/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/paymentMs/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/shared/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/shared/src/main/resources" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/sponsoringMs/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/sponsorMs/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/userMS/src/main/java" charset="UTF-8" />
   </component>
 </project>
