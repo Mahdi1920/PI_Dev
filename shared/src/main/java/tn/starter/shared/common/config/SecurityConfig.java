@@ -1,4 +1,3 @@
-
 package tn.starter.shared.common.config;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -25,14 +24,14 @@ import java.util.stream.Stream;
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
-    @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}")
-    String jwkSetUri;
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.
-                sessionManagement(sm-> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests((authorize) -> authorize.requestMatchers(AUTH_WHITELIST).permitAll())
+	@Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}")
+	String jwkSetUri;
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http.
+				sessionManagement(sm-> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.csrf(csrf -> csrf.disable())
+				   .authorizeHttpRequests((authorize) -> authorize.requestMatchers(AUTH_WHITELIST).permitAll())
 //               product autorization
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/product/getAll").hasAnyRole("ADMIN","PARTICIPANT"))
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/product/add").hasRole("ADMIN"))
@@ -57,55 +56,51 @@ public class SecurityConfig {
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/getcartavailble/").hasAnyRole("ADMIN","PARTICIPANT"))
                 // reclamation autorization
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/reclamation").hasAnyRole("ADMIN","PARTICIPANT"))
+                // Sponsor ship autorization
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/event/**").hasAnyRole("ADMIN","ORGANISATEUR","SPONSEUR"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/deal/**").hasAnyRole("ADMIN","ORGANISATEUR"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/getById/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/dashboard/admin/**").hasAnyRole("ADMIN","admin"))
 
+				.authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
+				.oauth2ResourceServer(oAuth2ResourceServerConfigurer -> oAuth2ResourceServerConfigurer.jwt(jwt-> jwt.jwtAuthenticationConverter(new JwtAuthConverter())) );
 
+		return http.build();
+	}
 
+	private static final String[] AUTH_WHITELIST = {
+			// -- Swagger UI v3
+			"/v3/api-docs/**",
+			"/v2/api-docs", "/swagger-resources", "/swagger-resources/**",
+			"/swagger-ui/**",
+			"/ws/**",
+			"/api/deal/**",
 
+	};
 
+	public class JwtAuthConverter implements Converter<Jwt, AbstractAuthenticationToken> {
+		private final JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
 
-                //.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/event/**").hasAnyRole("ADMIN","ORGANISATEUR"))
-                //.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))
-                //.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
-                .authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
-                .oauth2ResourceServer(oAuth2ResourceServerConfigurer -> oAuth2ResourceServerConfigurer.jwt(jwt-> jwt.jwtAuthenticationConverter(new JwtAuthConverter())) );
+		@Override
+		public AbstractAuthenticationToken convert(Jwt jwt) {
+			Collection<GrantedAuthority> authorities = Stream.concat(
+					jwtGrantedAuthoritiesConverter.convert(jwt).stream(),
+					extractResourceRoles(jwt).stream()
+			).collect(Collectors.toSet());
+			return new JwtAuthenticationToken(jwt, authorities, jwt.getClaim("preferred_username"));
+		}
 
-        return http.build();
-    }
-
-    private static final String[] AUTH_WHITELIST = {
-            // -- Swagger UI v3
-            "/v3/api-docs/**",
-            "/v2/api-docs", "/swagger-resources", "/swagger-resources/**",
-            "/swagger-ui/**",
-            "/ws/**",
-            "/api/deal/**",
-            "/admin/users/**",
-
-    };
-
-
-    public class JwtAuthConverter implements Converter<Jwt, AbstractAuthenticationToken> {
-        private final JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-
-        @Override
-        public AbstractAuthenticationToken convert(Jwt jwt) {
-            Collection<GrantedAuthority> authorities = Stream.concat(
-                    jwtGrantedAuthoritiesConverter.convert(jwt).stream(),
-                    extractResourceRoles(jwt).stream()
-            ).collect(Collectors.toSet());
-            return new JwtAuthenticationToken(jwt, authorities, jwt.getClaim("preferred_username"));
-        }
-
-        private Collection<GrantedAuthority> extractResourceRoles(Jwt jwt) {
-            Map<String, Object> realmAccess;
-            Collection<String> roles;
-            if (jwt.getClaim("realm_access") == null) {
-                return Set.of();
-            }
-            realmAccess = jwt.getClaim("realm_access");
-            roles = (Collection<String>) realmAccess.get("roles");
-            return roles.stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role)).collect(Collectors.toSet());
-        }
-    }
-
+		private Collection<GrantedAuthority> extractResourceRoles(Jwt jwt) {
+			Map<String, Object> realmAccess;
+			Collection<String> roles;
+			if (jwt.getClaim("realm_access") == null) {
+				return Set.of();
+			}
+			realmAccess = jwt.getClaim("realm_access");
+			roles = (Collection<String>) realmAccess.get("roles");
+			return roles.stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role)).collect(Collectors.toSet());
+		}
+	}
 }

@@ -4,20 +4,25 @@
   <component name="MavenProjectsManager">
     <option name="originalFiles">
       <list>
-        <option value="$PROJECT_DIR$/shared/pom.xml" />
-        <option value="$PROJECT_DIR$/userMS/pom.xml" />
-        <option value="$PROJECT_DIR$/gatwayApi/pom.xml" />
-        <option value="$PROJECT_DIR$/discoveryServer/pom.xml" />
         <option value="$PROJECT_DIR$/configServer/pom.xml" />
+        <option value="$PROJECT_DIR$/discoveryServer/pom.xml" />
+        <option value="$PROJECT_DIR$/gatewayApi/pom.xml" />
+        <option value="$PROJECT_DIR$/shared/pom.xml" />
         <option value="$PROJECT_DIR$/sponsoringMs/pom.xml" />
         <option value="$PROJECT_DIR$/productMS/pom.xml" />
         <option value="$PROJECT_DIR$/gatewayApi/pom.xml" />
         <option value="$PROJECT_DIR$/reclamationMS/pom.xml" />
+        <option value="$PROJECT_DIR$/userMS/pom.xml" />
+        <option value="$PROJECT_DIR$/sponsorMs/pom.xml" />
+        <option value="$PROJECT_DIR$/payementMs/pom.xml" />
+        <option value="$PROJECT_DIR$/paymentMs/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">
       <set>
         <option value="$PROJECT_DIR$/sponsoringMs/pom.xml" />
+        <option value="$PROJECT_DIR$/paymentMs/pom.xml" />
+        <option value="$PROJECT_DIR$/userMS/pom.xml" />
       </set>
     </option>
   </component>

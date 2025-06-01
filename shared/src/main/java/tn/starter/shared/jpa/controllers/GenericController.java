@@ -1,6 +1,7 @@
 package tn.starter.shared.jpa.controllers;
 
 import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import tn.starter.shared.jpa.services.IGenericService;
@@ -9,6 +10,7 @@ public class GenericController<DTO, ID> {
 
 	@Autowired
 	IGenericService<DTO, ID> genericService;
+
 
 	@PostMapping("/add")
 	public DTO add(@Valid @RequestBody DTO dto) {
