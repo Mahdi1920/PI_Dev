@@ -296,16 +296,24 @@ public class TournoiServiceImp extends IGenericServiceImpl<TournoiDTO, TournoiEn
             throw new RuntimeException("Le tournoi est déjà terminé.");
         }
 
+        List<EquipeDTO> equipes = equipeClient.getEquipesCompletesByType(tournoi.getTypeEquipe().name());
+
+        // Vérification que le nombre d'équipes complètes est suffisant
+        if (equipes.size() < tournoi.getNombreEquipes()) {
+            throw new RuntimeException("Nombre insuffisant d'équipes complètes pour démarrer le tournoi.");
+        }
+
+        // Prendre exactement le nombre d'équipes nécessaires
+        equipes = equipes.subList(0, tournoi.getNombreEquipes().intValue());
+        Collections.shuffle(equipes);
+
         tournoi.setStatut(TournoiStatus.EN_COURS);
         tournoiRepository.save(tournoi);
-
-        List<EquipeDTO> equipes = equipeClient.getEquipesCompletesByType(tournoi.getTypeEquipe().name());
-        equipes = equipes.subList(0, Math.min(equipes.size(), tournoi.getNombreEquipes().intValue()));
-        Collections.shuffle(equipes);
 
         List<MatchEntity> matchsInitiaux = createEliminationDirecte(equipes, tournoi);
         matchRepository.saveAll(matchsInitiaux);
     }
+
 
     @Transactional
     public List<MatchEntity> avancerTournoi(Long tournoiId) {

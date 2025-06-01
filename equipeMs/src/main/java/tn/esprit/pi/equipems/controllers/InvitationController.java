@@ -18,9 +18,8 @@ public class InvitationController extends GenericController<InvitationDTO, Strin
     private final InvitationService invitationService;
 
     @PostMapping("/send")
-    public ResponseEntity<InvitationDTO> sendInvitation(@RequestBody InvitationDTO dto) {
-        InvitationDTO invitation = invitationService.sendInvitation(dto);
-        return new ResponseEntity<>(invitation, HttpStatus.CREATED);
+    public InvitationDTO sendInvitation(@RequestBody InvitationDTO dto) {
+        return invitationService.sendInvitation(dto);
     }
 
     @PutMapping("/{id}/accept")

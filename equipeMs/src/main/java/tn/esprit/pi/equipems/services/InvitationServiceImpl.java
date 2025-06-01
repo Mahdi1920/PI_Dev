@@ -42,7 +42,6 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
         return keycloakUtils.getCurrentUserName();
     }
 
-
     @Override
     public InvitationDTO sendInvitation(InvitationDTO dto) {
         String joueurId = getCurrentUserId();
@@ -51,6 +50,12 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
 
         if (joueurId == null || dto.equipeId() == null || dto.position() == null) {
             throw new IllegalArgumentException("Les informations de l'invitation sont incomplètes.");
+        }
+
+        // NOUVEAU : Vérifier si le joueur est déjà membre d'une autre équipe
+        boolean estDejaMembre = !membreEquipeRepository.findByUserId(joueurId).isEmpty();
+        if (estDejaMembre) {
+            throw new IllegalArgumentException("Vous êtes déjà membre d'une équipe et ne pouvez pas envoyer d'invitations.");
         }
 
         // 1. Vérifier si invitation ACCEPTED existe pour ce joueur et cette équipe
@@ -106,6 +111,12 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
             throw new IllegalArgumentException("Seul un administrateur peut accepter cette invitation.");
         }
 
+        // Vérifier si le joueur est déjà membre d'une autre équipe
+        List<MembreEquipeEntity> membresExistants = membreEquipeRepository.findByUserId(entity.getJoueurId());
+        if (!membresExistants.isEmpty()) {
+            throw new IllegalStateException("Le joueur est déjà membre d'une autre équipe.");
+        }
+
         // 1. Accepter l'invitation actuelle
         entity.setStatus(Status.ACCEPTED);
         invitationRepository.save(entity);
@@ -149,6 +160,7 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
 
         return mapper.toDto(entity);
     }
+
 
 
 

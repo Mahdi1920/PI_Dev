@@ -1,5 +1,6 @@
 package tn.esprit.pi.equipems.handlers;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -32,6 +33,10 @@ public class GlobalExceptionHandler {
         errorBody.put("status", status.value());
         errorBody.put("error", status.getReasonPhrase());
         errorBody.put("message", message);
-        return new ResponseEntity<>(errorBody, status);
+
+        return ResponseEntity
+                .status(status)
+                .contentType(MediaType.APPLICATION_JSON) // 🔥 C’est ça qui manque
+                .body(errorBody);
     }
 }
