@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SonarLintProjectSettings">
+    <option name="moduleMapping">
+      <map>
+        <entry key="gatewayApi" value="gatwayApi" />
+        <entry key="paymentMs" value="payementMs" />
+        <entry key="sponsorMs" value="sponsoringMs" />
+      </map>
+    </option>
+  </component>
+</project>
