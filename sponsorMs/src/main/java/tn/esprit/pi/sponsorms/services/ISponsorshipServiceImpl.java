@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.sponsorms.entities.Event;
@@ -12,6 +13,7 @@ import tn.esprit.pi.sponsorms.exceptions.SponsorshipNotFoundException;
 import tn.esprit.pi.sponsorms.mappers.SponsorshipDealMapper;
 import tn.esprit.pi.sponsorms.repositories.EventRepository;
 import tn.esprit.pi.sponsorms.repositories.SponsorshipDealRepository;
+import tn.starter.shared.common.dto.DashboardAdminDTO;
 import tn.starter.shared.common.dto.SponsorshipDealDTO;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -27,6 +29,7 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 	private final SponsorshipDealRepository sponsorshipDealRepository;
 	private final SponsorshipDealMapper sponsorshipDealMapper;
 	private final EventRepository eventRepository;
+	private final SimpMessagingTemplate messagingTemplate;
 
 	@Override
 	public SponsorshipDealDTO cancelDeal(String dealId) {
@@ -37,6 +40,7 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 		//deal.setSponsorName(null);
 		//deal.setSponsorId(null);
 		sponsorshipDealRepository.save(deal);
+		//notifyDealStatusChange(deal);
 		return sponsorshipDealMapper.toDto(deal);
 	}
 
@@ -45,21 +49,20 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new SponsorshipNotFoundException("Sponsorship deal not found with ID: " + dealId));
 		Event event =eventRepository.findById(deal.getEventId()).orElseThrow(() -> new IllegalArgumentException("Event not found"));
 		deal.setStatus(SponsorshipDealStatus.CONFIRMED);
-		//event.setSponsorship(true);
 		List<String> sponsors = new ArrayList<>();
 		sponsors.add(deal.getSponsorId());
 		event.setSponsors(sponsors);
 		eventRepository.save(event);
+		//notifyDealStatusChange(deal);
 		return sponsorshipDealMapper.toDto(sponsorshipDealRepository.save(deal));
 	}
 
 	@Override
 	public SponsorshipDealDTO rejectDeal(String dealId) {
 		SponsorshipDeal deal =sponsorshipDealRepository.findById(dealId).orElseThrow(() -> new SponsorshipNotFoundException("Sponsorship deal not found with ID: " + dealId));
-
 		deal.setStatus(SponsorshipDealStatus.REJECTED);
 		sponsorshipDealRepository.save(deal);
-
+		//notifyDealStatusChange(deal);
 		return sponsorshipDealMapper.toDto(sponsorshipDealRepository.save(deal));
 	}
 
@@ -90,6 +93,21 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 			if (deal.getStartDate().toLocalDate().isBefore(today)) {
 				deal.setStatus(SponsorshipDealStatus.EXPIRED);
 				sponsorshipDealRepository.save(deal);
+				//notifyDealStatusChange(deal);
+			}
+		}
+	}
+
+	@Override
+	@Scheduled(cron = "0 0 0 * * *" )
+	public void createdToExpiredDeals() {
+		LocalDate today = LocalDate.now();
+		List<SponsorshipDeal> dealsPending =sponsorshipDealRepository.findByStatusLike(SponsorshipDealStatus.CREATED);
+		for(SponsorshipDeal deal : dealsPending) {
+			if (deal.getStartDate().toLocalDate().isBefore(today)) {
+				deal.setStatus(SponsorshipDealStatus.EXPIRED);
+				sponsorshipDealRepository.save(deal);
+				//notifyDealStatusChange(deal);
 			}
 		}
 	}
@@ -103,6 +121,7 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 			if (deal.getStartDate().toLocalDate().isEqual(today)) {
 				deal.setStatus(SponsorshipDealStatus.STARTED);
 				sponsorshipDealRepository.save(deal);
+				//notifyDealStatusChange(deal);
 			}
 		}
 	}
@@ -116,6 +135,7 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 			if (deal.getEndDate().toLocalDate().isBefore(today)) {
 				deal.setStatus(SponsorshipDealStatus.ENDED);
 				sponsorshipDealRepository.save(deal);
+				//notifyDealStatusChange(deal);
 			}
 		}
 	}
@@ -153,4 +173,8 @@ public class ISponsorshipServiceImpl extends IGenericServiceImpl<SponsorshipDeal
 		}
 		return sponsorshipDealMapper.toDto(sponsorshipDealRepository.save(discountDeal));
 	}
+
+//	public void notifyDealStatusChange(SponsorshipDeal deal) {
+//		messagingTemplate.convertAndSend("/topic/sponsorship-updates", sponsorshipDealMapper.toDto(deal));
+//	}
 }

@@ -14,6 +14,7 @@ public interface ISponsorshipDealInterface extends IGenericService<SponsorshipDe
 	Page<SponsorshipDealDTO> getPassedDealsBySponsor(String sponsorId,Pageable pageable);
 	Page<SponsorshipDealDTO> getDealsBySponsor(String sponsorId, Pageable pageable);
 	void pendingToExpiredDeals();
+	void createdToExpiredDeals();
 	void confirmedToStartedDeals();
 	void startedToEndedDeals();
 	List<SponsorshipDealDTO> getConfirmedStartedDeals();

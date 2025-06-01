@@ -98,7 +98,7 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 	public void onBeforeConvert(BeforeConvertEvent<SponsorshipDeal> event) {
 		SponsorshipDeal deal = event.getSource();
 		log.info("deal before : "+deal);
-		isAdmin = keycloakUtils.getCurrentUserRoles().contains("ADMIN");
+		isAdmin = keycloakUtils.getCurrentUserRoles().contains("ADMIN") || keycloakUtils.getCurrentUserRoles().contains("admin");
 		boolean skipDateValidation = false;
 		if (deal.getId() != null) {
 			existing = sponsorshipDealRepository.findById(deal.getId())
@@ -221,7 +221,8 @@ public class SponsorshipDealEventListener extends AbstractMongoEventListener<Spo
 		SponsorshipDeal deal = eventListener.getSource();
 		EventDTO event = eventService.retrieveById(deal.getEventId());
 		log.info("existing :"+existing);
-		isAdmin = keycloakUtils.getCurrentUserRoles().contains("ADMIN");
+		log.info("roles :" + keycloakUtils.getCurrentUserRoles());
+		isAdmin = keycloakUtils.getCurrentUserRoles().contains("ADMIN") || keycloakUtils.getCurrentUserRoles().contains("admin");
 		sponsorId = deal.getSponsorId();
 		sponsorName = deal.getSponsorName();
 		organizerId = event.organizerId();
