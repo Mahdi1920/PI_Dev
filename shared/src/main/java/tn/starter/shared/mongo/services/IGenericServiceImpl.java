@@ -62,7 +62,7 @@ public class IGenericServiceImpl<DTO,T extends BaseEntity,ID> implements IGeneri
 		Page<T> page = repository.findAll(pageable);
 		return page.map(entity -> mapper.toDto(entity));
 	}
-	
+
 	@Override
 	public void delete(ID id) {
 		repository.deleteById(id);

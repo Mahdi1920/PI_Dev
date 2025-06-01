@@ -9,6 +9,7 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalValidationHandler {
 
+
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<List<String>> handleValidationErrors(MethodArgumentNotValidException ex) {
 		List<String> errors = ex.getBindingResult().getFieldErrors().stream()

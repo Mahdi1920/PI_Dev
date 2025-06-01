@@ -11,5 +11,4 @@ public interface IGenericService<DTO,ID> {
 	List<DTO> retrieveAll();
 	Page<DTO> retrieveAllPagination(Pageable pageable);
 	void delete(ID id);
-
 }

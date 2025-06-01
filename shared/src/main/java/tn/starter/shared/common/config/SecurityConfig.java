@@ -31,13 +31,39 @@ public class SecurityConfig {
 		http.
 				sessionManagement(sm-> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.csrf(csrf -> csrf.disable())
-				.authorizeHttpRequests((authorize) -> authorize.requestMatchers(AUTH_WHITELIST).permitAll())
-				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/event/**").hasAnyRole("ADMIN","ORGANISATEUR","SPONSEUR"))
-				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/deal/**").hasAnyRole("ADMIN","ORGANISATEUR"))
-				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/getById/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR"))
-				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))
-				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
-				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/dashboard/admin/**").hasAnyRole("ADMIN","admin"))
+				   .authorizeHttpRequests((authorize) -> authorize.requestMatchers(AUTH_WHITELIST).permitAll())
+//               product autorization
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/product/getAll").hasAnyRole("ADMIN","PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/product/add").hasRole("ADMIN"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/product/put").hasAnyRole("ADMIN","PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/product/delete").hasRole("ADMIN"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/product/getById/").hasAnyRole("ADMIN","PARTICIPANT"))
+//               cart autorization
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/cart/getAll").hasAnyRole("ADMIN","PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/cart/add").hasRole("ADMIN"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/cart/put").hasAnyRole("ADMIN","PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/cart/*/confirm-commande").hasAnyRole("ADMIN","PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/cart/delete").hasRole("ADMIN"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/cart/*/confirm-facture").hasRole("ADMIN"))
+
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/cart/getById/").hasAnyRole("ADMIN","PARTICIPANT"))
+//               linecart autorization
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/getAll").hasAnyRole("ADMIN","PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/createlinecart/").hasAnyRole("ADMIN","PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/put").hasAnyRole("ADMIN","PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/delete").hasRole("ADMIN"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/getById/").hasAnyRole("ADMIN","PARTICIPANT"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/getcartavailble/").hasAnyRole("ADMIN","PARTICIPANT"))
+                // reclamation autorization
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/reclamation").hasAnyRole("ADMIN","PARTICIPANT"))
+                // Sponsor ship autorization
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/event/**").hasAnyRole("ADMIN","ORGANISATEUR","SPONSEUR"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/deal/**").hasAnyRole("ADMIN","ORGANISATEUR"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/getById/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
+				        .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/dashboard/admin/**").hasAnyRole("ADMIN","admin"))
+
 				.authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
 				.oauth2ResourceServer(oAuth2ResourceServerConfigurer -> oAuth2ResourceServerConfigurer.jwt(jwt-> jwt.jwtAuthenticationConverter(new JwtAuthConverter())) );
 
