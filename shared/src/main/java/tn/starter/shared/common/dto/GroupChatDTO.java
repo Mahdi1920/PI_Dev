@@ -1,4 +1,6 @@
 package tn.starter.shared.common.dto;
 
-public record GroupChatDTO() {
+import java.util.List;
+
+public record GroupChatDTO(String groupName, List<String>messages, boolean active , List<String> participants) {
 }
