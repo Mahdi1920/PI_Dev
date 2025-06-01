@@ -55,6 +55,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/delete").hasRole("ADMIN"))
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/getById/").hasAnyRole("ADMIN","PARTICIPANT"))
                 .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/linecart/getcartavailble/").hasAnyRole("ADMIN","PARTICIPANT"))
+                // reclamation autorization
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/reclamation").hasAnyRole("ADMIN","PARTICIPANT"))
+
 
 
 
