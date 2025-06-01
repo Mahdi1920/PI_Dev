@@ -41,7 +41,7 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
         MembreEquipeEntity adminMembre = new MembreEquipeEntity();
         adminMembre.setEquipeId(savedEntity.getId());
         adminMembre.setUserId(savedEntity.getAdminId());
-        adminMembre.setStatus(Status.ACCEPTED); // IMPORTANT
+        adminMembre.setStatus(Status.ACCEPTED);
         adminMembre.setPosition(getCapitainePositionByEquipeType(savedEntity.getTypeEquipe()));
         membreEquipeRepository.save(adminMembre);
 
@@ -192,15 +192,17 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
 
     @Override
     public List<EquipeDTO> getEquipesCompletesByType(TypeEquipe typeEquipe) {
-        // Recherche dans le repo les équipes de ce type et avec statut COMPLETE
+        System.out.println("Recherche équipes pour type : " + typeEquipe);
         List<EquipeEntity> equipesCompletes = equipeRepository.findByTypeEquipeAndStatutEquipe(typeEquipe, StatutEquipe.COMPLETE);
-
-        // Convertir en DTO
+        System.out.println("Nombre d'équipes trouvées : " + equipesCompletes.size());
         return equipesCompletes.stream()
                 .map(equipeMapper::toDto)
                 .collect(Collectors.toList());
     }
-    private void verifierEtMettreAJourStatutEquipe(EquipeEntity equipe) {
+
+
+    public void verifierEtMettreAJourStatutEquipe(EquipeEntity equipe) {
+        // 1. Déterminer le nombre requis selon le type d'équipe
         int maxJoueurs = switch (equipe.getTypeEquipe()) {
             case FOOTBALL -> 11;
             case HANDBALL -> 7;
@@ -208,11 +210,18 @@ public class EquipeServiceImpl extends IGenericServiceImpl<EquipeDTO, EquipeEnti
             default -> 0;
         };
 
-        long nbConfirmes = membreEquipeRepository.findByEquipeId(equipe.getId()).stream()
-                .filter(MembreEquipeEntity::isConfirmed)
-                .count();
+        // 2. Compter les membres acceptés dans cette équipe
+        List<MembreEquipeEntity> membresConfirmes = membreEquipeRepository.findByEquipeIdAndStatus(equipe.getId(), Status.ACCEPTED);
+        int nbMembres = membresConfirmes.size();
 
-        equipe.setStatutEquipe(nbConfirmes >= maxJoueurs ? StatutEquipe.COMPLETE : StatutEquipe.EN_ATTENTE);
+        // 3. Comparer et mettre à jour le statut
+        if (nbMembres == maxJoueurs) {
+            equipe.setStatutEquipe(StatutEquipe.COMPLETE);
+        } else {
+            equipe.setStatutEquipe(StatutEquipe.EN_ATTENTE);
+        }
+
+        // 4. Sauvegarder la mise à jour
         equipeRepository.save(equipe);
     }
 

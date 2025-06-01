@@ -1,8 +1,10 @@
 package tn.esprit.pi.equipems.services;
 
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.pi.equipems.entity.EquipeEntity;
 import tn.esprit.pi.equipems.entity.MembreEquipeEntity;
 import tn.esprit.pi.equipems.mapper.InvitationMapper;
+import tn.esprit.pi.equipems.repository.EquipeRepository;
 import tn.esprit.pi.equipems.repository.MembreEquipeRepository;
 import tn.starter.shared.common.dto.InvitationDTO;
 import tn.starter.shared.common.enums.Position;
@@ -23,6 +25,8 @@ import java.util.stream.Collectors;
 public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, InvitationEntity, String> implements InvitationService {
 
     private final InvitationRepository invitationRepository;
+    private final EquipeRepository equipeRepository;
+
     private final KeycloakUtils keycloakUtils;
     private final EquipeService equipeService;
     private final InvitationMapper mapper;
@@ -128,18 +132,24 @@ public class InvitationServiceImpl extends IGenericServiceImpl<InvitationDTO, In
             }
         }
 
-        // 4. Ajouter le membre dans la collection membres (ton entity membreEquipeRepository)
+        // 4. Ajouter le membre à l'équipe
         MembreEquipeEntity membre = new MembreEquipeEntity();
         membre.setUserId(entity.getJoueurId());
         membre.setNom(entity.getJoueurNom());
         membre.setEquipeId(entity.getEquipeId());
-        membre.setPosition(entity.getPosition()); // direct car c’est déjà un enum Position
-        membre.setStatus(Status.ACCEPTED); // ou confirmed = true si tu utilises ce champ
+        membre.setPosition(entity.getPosition());
+        membre.setStatus(Status.ACCEPTED);
 
         membreEquipeRepository.save(membre);
 
+        // 5. Vérifier et mettre à jour le statut de l’équipe
+        EquipeEntity equipe = equipeRepository.findById(entity.getEquipeId())
+                .orElseThrow(() -> new RuntimeException("Équipe non trouvée"));
+        equipeService.verifierEtMettreAJourStatutEquipe(equipe);
+
         return mapper.toDto(entity);
     }
+
 
 
     @Override

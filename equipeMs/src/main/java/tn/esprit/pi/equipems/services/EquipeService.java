@@ -29,5 +29,5 @@ String getNomById(String equipeId);
     List<InvitationEntity> getInvitationsEnAttente(String equipeId);
     List<EquipeDTO> getEquipesCompletesByType(TypeEquipe typeEquipe);
     void reevaluerStatutsEquipes();
-
+    void verifierEtMettreAJourStatutEquipe(EquipeEntity equipe);
 }

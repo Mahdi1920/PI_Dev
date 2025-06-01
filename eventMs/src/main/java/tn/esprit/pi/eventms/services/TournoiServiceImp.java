@@ -1,4 +1,8 @@
 package tn.esprit.pi.eventms.services;
+import java.util.Random;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -106,7 +110,9 @@ public class TournoiServiceImp extends IGenericServiceImpl<TournoiDTO, TournoiEn
         }
 
         List<EquipeDTO> equipes = equipeClient.getEquipesCompletesByType(tournoi.getTypeEquipe().name());
-
+        System.out.println("Type d'équipe demandé : " + tournoi.getTypeEquipe().name());
+        System.out.println("Nombre d’équipes récupérées depuis EquipeClient : " + equipes.size());
+        System.out.println("Nombre d’équipes attendu dans le tournoi : " + tournoi.getNombreEquipes());
         if (equipes.size() < tournoi.getNombreEquipes()) {
             throw new IllegalArgumentException("Nombre d’équipes insuffisant pour le type " + tournoi.getTypeEquipe());
         }
@@ -130,8 +136,13 @@ public class TournoiServiceImp extends IGenericServiceImpl<TournoiDTO, TournoiEn
     private List<MatchEntity> createEliminationDirecte(List<EquipeDTO> equipes, TournoiEntity tournoi) {
         List<MatchEntity> matchs = new ArrayList<>();
         int matchCount = 1;
-        for (int i = 0; i < equipes.size(); i += 2) {
-            matchs.add(buildMatch("ED-M" + matchCount++, equipes.get(i), equipes.get(i + 1), tournoi));
+        for (int i = 0; i < equipes.size() - 1; i += 2) {
+            EquipeDTO equipeA = equipes.get(i);
+            EquipeDTO equipeB = equipes.get(i + 1);
+            if (!equipeA.id().equals(equipeB.id())) {
+                matchs.add(buildMatch("ED-M" + matchCount++, equipeA, equipeB, tournoi));
+            }
+            // Optionnel : sinon log ou ignorer
         }
         return matchs;
     }
@@ -145,7 +156,11 @@ public class TournoiServiceImp extends IGenericServiceImpl<TournoiDTO, TournoiEn
         int matchCount = 1;
         for (int i = 0; i < equipes.size(); i++) {
             for (int j = i + 1; j < equipes.size(); j++) {
-                matchs.add(buildMatch("RR-M" + matchCount++, equipes.get(i), equipes.get(j), tournoi));
+                EquipeDTO equipeA = equipes.get(i);
+                EquipeDTO equipeB = equipes.get(j);
+                if (!equipeA.id().equals(equipeB.id())) {
+                    matchs.add(buildMatch("RR-M" + matchCount++, equipeA, equipeB, tournoi));
+                }
             }
         }
         return matchs;
@@ -165,7 +180,11 @@ public class TournoiServiceImp extends IGenericServiceImpl<TournoiDTO, TournoiEn
             List<EquipeDTO> poule = equipes.subList(i, Math.min(i + pouleSize, equipes.size()));
             for (int j = 0; j < poule.size(); j++) {
                 for (int k = j + 1; k < poule.size(); k++) {
-                    matchs.add(buildMatch("P" + pouleNumber + "-M" + matchCount++, poule.get(j), poule.get(k), tournoi));
+                    EquipeDTO equipeA = poule.get(j);
+                    EquipeDTO equipeB = poule.get(k);
+                    if (!equipeA.id().equals(equipeB.id())) {
+                        matchs.add(buildMatch("P" + pouleNumber + "-M" + matchCount++, equipeA, equipeB, tournoi));
+                    }
                 }
             }
             pouleNumber++;
@@ -200,16 +219,7 @@ public class TournoiServiceImp extends IGenericServiceImpl<TournoiDTO, TournoiEn
     }
 
 
-    public void startTournoi(Long tournoiId) {
-        TournoiEntity tournoi = tournoiRepository.findById(tournoiId)
-                .orElseThrow(() -> new RuntimeException("Tournoi introuvable"));
 
-        tournoi.setStatut(TournoiStatus.EN_COURS);
-        tournoiRepository.save(tournoi);
-
-        // Générer les scores au démarrage
-        generateScoresForTournoi(tournoiId);
-    }
     public void terminateTournoi(Long tournoiId) {
         TournoiEntity tournoi = tournoiRepository.findById(tournoiId)
                 .orElseThrow(() -> new RuntimeException("Tournoi introuvable"));
@@ -241,4 +251,154 @@ public class TournoiServiceImp extends IGenericServiceImpl<TournoiDTO, TournoiEn
             }
         }
     }
+
+    public MatchEntity createAmicalMatch(Long tournoiId, String equipe1Id, String equipe2Id) {
+        System.out.println("createAmicalMatch called with tournoiId=" + tournoiId + ", equipe1Id=" + equipe1Id + ", equipe2Id=" + equipe2Id);
+        TournoiEntity tournoi = tournoiRepository.findById(tournoiId)
+                .orElseThrow(() -> new RuntimeException("Tournoi introuvable"));
+
+        if (tournoi.getTypeTournoi() != TypeTournoi.AMICAL) {
+            throw new IllegalArgumentException("Ce tournoi n'est pas AMICAL.");
+        }
+
+        if (equipe1Id.equals(equipe2Id)) {
+            throw new IllegalArgumentException("Les deux équipes doivent être différentes.");
+        }
+
+        EquipeDTO equipe1 = equipeClient.getEquipeById(equipe1Id);
+        EquipeDTO equipe2 = equipeClient.getEquipeById(equipe2Id);
+
+        if (equipe1 == null || equipe2 == null) {
+            throw new RuntimeException("Une ou plusieurs équipes introuvables.");
+        }
+
+        System.out.println("Equipes récupérées: " + equipe1.nom() + " vs " + equipe2.nom());
+
+        MatchEntity match = buildMatch("AMICAL-M1", equipe1, equipe2, tournoi);
+
+        // Assignation du score aléatoire ici
+        match.setScore(genererScoreAleatoire());
+
+        System.out.println("Match construit avec score aléatoire: " + match);
+
+        return matchRepository.save(match);
+    }
+
+    @Transactional
+    public void startTournoi(Long tournoiId) {
+        TournoiEntity tournoi = tournoiRepository.findById(tournoiId)
+                .orElseThrow(() -> new RuntimeException("Tournoi introuvable"));
+
+        if (tournoi.getStatut() == TournoiStatus.EN_COURS) {
+            throw new RuntimeException("Le tournoi est déjà en cours.");
+        }
+        if (tournoi.getStatut() == TournoiStatus.TERMINE) {
+            throw new RuntimeException("Le tournoi est déjà terminé.");
+        }
+
+        tournoi.setStatut(TournoiStatus.EN_COURS);
+        tournoiRepository.save(tournoi);
+
+        List<EquipeDTO> equipes = equipeClient.getEquipesCompletesByType(tournoi.getTypeEquipe().name());
+        equipes = equipes.subList(0, Math.min(equipes.size(), tournoi.getNombreEquipes().intValue()));
+        Collections.shuffle(equipes);
+
+        List<MatchEntity> matchsInitiaux = createEliminationDirecte(equipes, tournoi);
+        matchRepository.saveAll(matchsInitiaux);
+    }
+
+    @Transactional
+    public List<MatchEntity> avancerTournoi(Long tournoiId) {
+        TournoiEntity tournoi = tournoiRepository.findById(tournoiId)
+                .orElseThrow(() -> new RuntimeException("Tournoi introuvable"));
+
+        if (tournoi.getStatut() == TournoiStatus.TERMINE) {
+            throw new RuntimeException("Le tournoi est déjà terminé. Impossible d'avancer.");
+        }
+        if (tournoi.getStatut() != TournoiStatus.EN_COURS) {
+            throw new RuntimeException("Le tournoi n'est pas en cours. Veuillez d'abord démarrer le tournoi.");
+        }
+
+        List<MatchEntity> matchsNonJoues = matchRepository.findByTournoiIdAndScore(tournoiId, "non défini");
+        if (matchsNonJoues.isEmpty()) {
+            // Vérifier s’il reste un seul gagnant
+            List<MatchEntity> tousLesMatchs = matchRepository.findByTournoiId(tournoiId);
+
+            Set<String> gagnants = tousLesMatchs.stream()
+                    .filter(m -> !m.getScore().equalsIgnoreCase("non défini"))
+                    .map(m -> {
+                        String[] scores = m.getScore().split("-");
+                        int scoreA = Integer.parseInt(scores[0].trim());
+                        int scoreB = Integer.parseInt(scores[1].trim());
+                        return scoreA > scoreB ? m.getEquipeAId() : m.getEquipeBId();
+                    }).collect(Collectors.toSet());
+
+            if (gagnants.size() == 1) {
+                tournoi.setStatut(TournoiStatus.TERMINE);
+                tournoiRepository.save(tournoi);
+                System.out.println("Tournoi terminé. Gagnant : " + gagnants.iterator().next());
+                return Collections.emptyList();
+            } else {
+                throw new RuntimeException("Aucun match à jouer et plusieurs équipes encore qualifiées.");
+            }
+        }
+
+        // Simuler les résultats des matchs non joués
+        Random random = new Random();
+        for (MatchEntity match : matchsNonJoues) {
+            int scoreA = random.nextInt(6);
+            int scoreB = random.nextInt(6);
+            if (scoreA == scoreB) scoreB = (scoreB + 1) % 6;
+            match.setScore(scoreA + " - " + scoreB);
+            matchRepository.save(match);
+        }
+
+        // Déterminer les gagnants de ce tour
+        List<String> gagnantsTour = matchsNonJoues.stream()
+                .map(m -> {
+                    String[] scores = m.getScore().split("-");
+                    int scoreA = Integer.parseInt(scores[0].trim());
+                    int scoreB = Integer.parseInt(scores[1].trim());
+                    return scoreA > scoreB ? m.getEquipeAId() : m.getEquipeBId();
+                }).collect(Collectors.toList());
+
+        if (gagnantsTour.size() == 1) {
+            tournoi.setStatut(TournoiStatus.TERMINE);
+            tournoiRepository.save(tournoi);
+            System.out.println("Tournoi terminé. Gagnant : " + gagnantsTour.get(0));
+            return Collections.emptyList();
+        }
+
+        // Créer les matchs du tour suivant
+        Collections.shuffle(gagnantsTour);
+        List<MatchEntity> nouveauxMatchs = new ArrayList<>();
+        for (int i = 0; i < gagnantsTour.size() - 1; i += 2) {
+            MatchEntity nouveauMatch = new MatchEntity();
+            nouveauMatch.setTournoi(tournoi);
+            nouveauMatch.setEquipeAId(gagnantsTour.get(i));
+            nouveauMatch.setEquipeBId(gagnantsTour.get(i + 1));
+            nouveauMatch.setScore("non défini");
+            matchRepository.save(nouveauMatch);
+            nouveauxMatchs.add(nouveauMatch);
+        }
+
+        if (gagnantsTour.size() % 2 != 0) {
+            System.out.println("L’équipe " + gagnantsTour.get(gagnantsTour.size() - 1) + " est en attente pour le prochain tour.");
+        }
+
+        return nouveauxMatchs;
+    }
+
+
+
+
+
+    private String genererScoreAleatoire() {
+        Random random = new Random();
+        int scoreEquipe1 = random.nextInt(6); // score entre 0 et 5
+        int scoreEquipe2 = random.nextInt(6);
+        return scoreEquipe1 + " - " + scoreEquipe2;
+    }
+
+
 }

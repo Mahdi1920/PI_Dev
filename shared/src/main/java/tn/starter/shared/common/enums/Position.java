@@ -36,7 +36,6 @@ public enum Position {
     SHOOTING_GUARD("Shooting guard", TypeEquipe.BASKETBALL),
     SMALL_FORWARD("Small forward", TypeEquipe.BASKETBALL),
     POWER_FORWARD("Power forward", TypeEquipe.BASKETBALL),
-    CENTER("Center", TypeEquipe.BASKETBALL),
     CAPITAINE_BASKET("Capitaine", TypeEquipe.BASKETBALL);
 
     private final String label;
