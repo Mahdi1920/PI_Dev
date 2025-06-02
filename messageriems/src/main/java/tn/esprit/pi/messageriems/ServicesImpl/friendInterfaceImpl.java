@@ -1,5 +1,6 @@
 package tn.esprit.pi.messageriems.ServicesImpl;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,15 +15,15 @@ import java.util.List;
 
 @Service
 @Slf4j
-
+@RequiredArgsConstructor
 public class friendInterfaceImpl implements friendInterface {
     private final friendRepository friendRepository;
     private final userRepository userRepository;
 
-    public friendInterfaceImpl(friendRepository friendRepository, userRepository userRepository) {
+    /*public friendInterfaceImpl(friendRepository friendRepository, userRepository userRepository) {
         this.friendRepository = friendRepository;
         this.userRepository = userRepository;
-    }
+    } */
     public List<User> getFriends(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));

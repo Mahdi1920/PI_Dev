@@ -12,16 +12,16 @@ import java.time.Instant;
 import java.util.List;
 @Service
 @Slf4j
-
+@RequiredArgsConstructor
 public class messageInterfaceImpl implements messageInterface  {
 
 
-    @Autowired
+    //@Autowired
     private final messageRepository messageRepsoitory;
 
-    public messageInterfaceImpl(messageRepository messageRepsoitory) {
+   /* public messageInterfaceImpl(messageRepository messageRepsoitory) {
         this.messageRepsoitory = messageRepsoitory;
-    }
+    } */
 
     @Override
     public List<Message> getMessagesBetweenUsers(Long userId1, Long userId2) {

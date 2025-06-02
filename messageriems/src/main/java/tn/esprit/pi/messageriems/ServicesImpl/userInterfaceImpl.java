@@ -3,6 +3,7 @@ package tn.esprit.pi.messageriems.ServicesImpl;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import com.netflix.discovery.provider.Serializer;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,17 +19,17 @@ import java.util.Optional;
 
 @Service
 @Slf4j
-
+@RequiredArgsConstructor
 public class userInterfaceImpl implements userInterface {
     private final Cloudinary cloudinary;
     private final userRepository userRepository;
 
 
-    @Autowired
-    public userInterfaceImpl(Cloudinary cloudinary,userRepository userRepository) {
-        this.cloudinary = cloudinary;
-        this.userRepository = userRepository;
-    }
+//    @Autowired
+//    public userInterfaceImpl(Cloudinary cloudinary,userRepository userRepository) {
+//        this.cloudinary = cloudinary;
+//        this.userRepository = userRepository;
+//    }
 
     @Override
     public User GetUserById(Long id) {

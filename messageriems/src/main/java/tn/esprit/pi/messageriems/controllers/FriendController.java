@@ -1,6 +1,8 @@
 package tn.esprit.pi.messageriems.controllers;
 import java.util.List;
 import java.util.Map;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,16 +16,16 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.pi.messageriems.ServicesImpl.friendInterfaceImpl;
 import tn.esprit.pi.messageriems.entities.User;
 
-
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/friends")
 @CrossOrigin(origins = "http://localhost:4200")
 public class FriendController {
     private final friendInterfaceImpl friendService;
 
-    public FriendController(friendInterfaceImpl friendService) {
-        this.friendService = friendService;
-    }
+//    public FriendController(friendInterfaceImpl friendService) {
+//        this.friendService = friendService;
+//    }
 
     @GetMapping("/{userId}")
     public ResponseEntity<List<User>> getFriends(@PathVariable Long userId) {
