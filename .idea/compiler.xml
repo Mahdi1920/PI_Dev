@@ -9,7 +9,6 @@
         <outputRelativeToContentRoot value="true" />
         <module name="shared" />
         <module name="gatewayApi" />
-        <module name="userMS" />
         <module name="discoveryServer" />
         <module name="configServer" />
       </profile>
@@ -38,6 +37,7 @@
     </annotationProcessing>
     <bytecodeTargetLevel>
       <module name="sponsoringMs" target="17" />
+      <module name="userMS" target="17" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">

@@ -63,7 +63,8 @@ public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCa
                             .userid(userId)
                             .commande(false)
                             .facture(false)
-                            .email(keycloakUtils.getCurrentUserEmail())
+                            .email("default@example.com")
+                            .userName("Unknown")
                             .build();
                     return cartRepository.save(newCart);
                 });
