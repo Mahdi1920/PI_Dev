@@ -1,7 +1,6 @@
 package tn.esprit.productms.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -22,9 +21,9 @@ public class Cart extends BaseEntity {
     @Column(nullable = false)
     @NotNull(message = "User ID must not be blank")
     String userid;
-    @NotNull(message = "UserName must not be blank")
+    //@NotNull(message = "UserName must not be blank")
     String userName;
-    @NotNull(message = "email must not be blank")
+    //@NotNull(message = "email must not be blank")
     String email;
 
     @NotNull(message = "Commande status must not be null")

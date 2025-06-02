@@ -1,6 +1,7 @@
 package tn.esprit.productms.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
@@ -16,6 +17,7 @@ import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.jpa.services.IGenericServiceImpl;
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCart, Long> implements LineCartService {
 
     private final ProduitRepository produitRepository;
@@ -56,20 +58,28 @@ public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCa
         Assert.isTrue(produit.getStock() > dto.quantity(),
                 "Not enough stock available");
 
-
+        log.info("id :"+ keycloakUtils.getCurrentUserId());
+        log.info("email :"+ keycloakUtils.getCurrentUserEmail());
         Cart cart = cartRepository.findByCommandeIsFalseAndFactureIsFalseAndUserid(userId)
                 .orElseGet(() -> {
                     Cart newCart = Cart.builder()
                             .userid(userId)
                             .commande(false)
                             .facture(false)
-                            .email(keycloakUtils.getCurrentUserEmail())
+                            .email("default@example.com")
+                            .userName("Unknown")
                             .build();
+                    log.info("new cart :" + newCart);
+                    if(newCart != null){
+                        newCart.setEmail(keycloakUtils.getCurrentUserEmail());
+                        newCart.setUserName(keycloakUtils.getCurrentUserFirstName());
+                    }
                     return cartRepository.save(newCart);
                 });
+
         cart.setEmail(keycloakUtils.getCurrentUserEmail());
         cart.setUserName(keycloakUtils.getCurrentUserFirstName());
-
+        log.info("exist cart :" + cart);
         cart.getLineCarts().stream()
                 .filter(lc -> lc.getProduit().getId()==dto.produitId())
                 .findFirst()
@@ -83,7 +93,7 @@ public class LineCartServiceImpl extends IGenericServiceImpl<LineCartDTO, LineCa
                                     .build();
                             lineCartRepository.save(lineCart);
 
-                });
+                        });
 
 //        if (existingLineCart != null) {
 //            int newQuantity = existingLineCart.getQuantity() + dto.quantity();

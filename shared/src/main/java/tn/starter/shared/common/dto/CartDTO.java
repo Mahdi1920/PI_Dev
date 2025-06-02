@@ -10,14 +10,14 @@ public record CartDTO(
 
         @NotBlank(message = "User ID must not be blank")
         String userid,
-        @NotNull(message = "UserName must not be blank")
+       // @NotNull(message = "UserName must not be blank")
         String userName,
         @NotNull(message = "Commande must not be null")
         Boolean commande,
 
         @NotNull(message = "Facture must not be null")
         Boolean facture,
-        @NotNull(message = "email must not be blank")
+        //@NotNull(message = "email must not be blank")
         String email,
 
 
