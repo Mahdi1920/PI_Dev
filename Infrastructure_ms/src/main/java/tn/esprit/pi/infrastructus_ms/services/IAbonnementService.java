@@ -7,7 +7,7 @@ import tn.starter.shared.jpa.services.IGenericService;
 import java.util.List;
 
 public interface IAbonnementService extends IGenericService<AbonnementDTO, Long> {
-    List<AbonnementDTO> findByUserId(String userId);
+    List<AbonnementDTO> findByEmail(String email);
     List<AbonnementDTO> findByType(AbonnementType type);
-    List<AbonnementDTO> findActiveAbonnements(String userId);
+    List<AbonnementDTO> findActiveAbonnements(String email);
 }

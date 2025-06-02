@@ -19,10 +19,7 @@ public class IAbonnementServiceImpl extends IGenericServiceImpl<AbonnementDTO,Ab
     private final AbonnementRepository repository;
     private final AbonnementMapper mapper;
 
-    @Override
-    public List<AbonnementDTO> findByUserId(String userId) {
-        return mapper.toListDto(repository.findByUserId(userId));
-    }
+
     
     @Override
     public List<AbonnementDTO> findByType(AbonnementType type) {
@@ -30,9 +27,14 @@ public class IAbonnementServiceImpl extends IGenericServiceImpl<AbonnementDTO,Ab
     }
     
     @Override
-    public List<AbonnementDTO> findActiveAbonnements(String userId) {
+    public List<AbonnementDTO> findByEmail(String email) {
+        return mapper.toListDto(repository.findByEmail(email));
+    }
+    
+    @Override
+    public List<AbonnementDTO> findActiveAbonnements(String email) {
         return mapper.toListDto(
-                repository.findByUserIdAndEndDateAfter(userId, LocalDate.now())
+                repository.findByEmailAndEndDateAfter(email, LocalDate.now())
         );
     }
 

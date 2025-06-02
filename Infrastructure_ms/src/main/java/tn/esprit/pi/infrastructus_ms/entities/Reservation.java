@@ -26,9 +26,9 @@ public class Reservation extends BaseEntity {
      @PastOrPresent(message = "Reservation date cannot be in the future")
      LocalDate reservationDate;
 
-     @NotBlank(message = "User ID is required")
-     @Size(min = 1, max = 100, message = "User ID must be between 1 and 100 characters")
-     String userId;
+     @NotBlank(message = "Email is required")
+     @Email(message = "Email should be valid")
+     String email;
 
      @NotNull(message = "Start date is required")
      @FutureOrPresent(message = "Start date must be today or in the future")
@@ -45,4 +45,9 @@ public class Reservation extends BaseEntity {
      @ManyToOne(optional = false)
      @JoinColumn(name = "infrastructure_id")
      Infrastructure infrastructure;
+
+     public static final String STATUS_PENDING = "PENDING";
+     public static final String STATUS_APPROVED = "APPROVED";
+     public static final String STATUS_REJECTED = "REJECTED";
+     public static final String STATUS_CANCELLED = "CANCELLED";
 }

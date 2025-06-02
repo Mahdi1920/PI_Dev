@@ -19,9 +19,6 @@ public class IInfrastructureServiceImpl extends IGenericServiceImpl<Infrastructu
     private final InfrastructureRepository repository;
     private final InfrastructureMapper infrastructureMapper;
 
-
-
-
     
     @Override
     public List<InfrastructureDTO> findByAvailability(Boolean disponible) {

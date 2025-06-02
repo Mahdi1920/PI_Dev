@@ -19,7 +19,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Abonnement extends BaseEntity {
-    String userId;
+    String email;
     LocalDate startDate;
     LocalDate endDate;
     AbonnementType type;

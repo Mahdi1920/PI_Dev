@@ -27,4 +27,5 @@ tn\esprit\pi\infrastructus_ms\mappers\InfrastructureMapper.class
 tn\esprit\pi\infrastructus_ms\mappers\ReservationMapperImpl.class
 tn\esprit\pi\infrastructus_ms\exception\ValidationException.class
 tn\esprit\pi\infrastructus_ms\entities\Infrastructure$InfrastructureBuilder.class
+tn\esprit\pi\infrastructus_ms\services\EmailService.class
 tn\esprit\pi\infrastructus_ms\services\IReservationServiceImpl.class

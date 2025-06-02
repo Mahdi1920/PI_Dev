@@ -19,8 +19,8 @@ import tn.starter.shared.common.dto.ReservationDTO;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-26T22:47:32+0100",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.8 (Oracle Corporation)"
+    date = "2025-06-02T11:56:08+0100",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.v20250514-1000, environment: Java 21.0.7 (Eclipse Adoptium)"
 )
 @Component
 public class ReservationMapperImpl implements ReservationMapper {
@@ -37,24 +37,6 @@ public class ReservationMapperImpl implements ReservationMapper {
     }
 
     @Override
-    public Reservation toEntity(ReservationDTO arg0) {
-        if ( arg0 == null ) {
-            return null;
-        }
-
-        Reservation.ReservationBuilder reservation = Reservation.builder();
-
-        reservation.reservationDate( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( arg0.reservationDate() ) ) );
-        reservation.userId( arg0.userId() );
-        reservation.startDate( arg0.startDate() );
-        reservation.endDate( arg0.endDate() );
-        reservation.status( arg0.status() );
-        reservation.infrastructure( infrastructureDTOToInfrastructure( arg0.infrastructure() ) );
-
-        return reservation.build();
-    }
-
-    @Override
     public ReservationDTO toDto(Reservation arg0) {
         if ( arg0 == null ) {
             return null;
@@ -65,7 +47,7 @@ public class ReservationMapperImpl implements ReservationMapper {
         LocalDate endDate = null;
         LocalDateTime reservationDate = null;
         String status = null;
-        String userId = null;
+        String email = null;
         InfrastructureDTO infrastructure = null;
         LocalDateTime createdAt = null;
         LocalDateTime updatedAt = null;
@@ -75,14 +57,32 @@ public class ReservationMapperImpl implements ReservationMapper {
         endDate = arg0.getEndDate();
         reservationDate = xmlGregorianCalendarToLocalDateTime( localDateToXmlGregorianCalendar( arg0.getReservationDate() ) );
         status = arg0.getStatus();
-        userId = arg0.getUserId();
+        email = arg0.getEmail();
         infrastructure = infrastructureToInfrastructureDTO( arg0.getInfrastructure() );
         createdAt = xmlGregorianCalendarToLocalDateTime( localDateToXmlGregorianCalendar( arg0.getCreatedAt() ) );
         updatedAt = xmlGregorianCalendarToLocalDateTime( localDateToXmlGregorianCalendar( arg0.getUpdatedAt() ) );
 
-        ReservationDTO reservationDTO = new ReservationDTO( id, startDate, endDate, reservationDate, status, userId, infrastructure, createdAt, updatedAt );
+        ReservationDTO reservationDTO = new ReservationDTO( id, startDate, endDate, reservationDate, status, email, infrastructure, createdAt, updatedAt );
 
         return reservationDTO;
+    }
+
+    @Override
+    public Reservation toEntity(ReservationDTO arg0) {
+        if ( arg0 == null ) {
+            return null;
+        }
+
+        Reservation.ReservationBuilder reservation = Reservation.builder();
+
+        reservation.email( arg0.email() );
+        reservation.endDate( arg0.endDate() );
+        reservation.infrastructure( infrastructureDTOToInfrastructure( arg0.infrastructure() ) );
+        reservation.reservationDate( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( arg0.reservationDate() ) ) );
+        reservation.startDate( arg0.startDate() );
+        reservation.status( arg0.status() );
+
+        return reservation.build();
     }
 
     @Override
@@ -107,11 +107,8 @@ public class ReservationMapperImpl implements ReservationMapper {
 
         entity.setCreatedAt( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( dto.createdAt() ) ) );
         entity.setUpdatedAt( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( dto.updatedAt() ) ) );
-        entity.setReservationDate( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( dto.reservationDate() ) ) );
-        entity.setUserId( dto.userId() );
-        entity.setStartDate( dto.startDate() );
+        entity.setEmail( dto.email() );
         entity.setEndDate( dto.endDate() );
-        entity.setStatus( dto.status() );
         if ( dto.infrastructure() != null ) {
             if ( entity.getInfrastructure() == null ) {
                 entity.setInfrastructure( Infrastructure.builder().build() );
@@ -121,6 +118,9 @@ public class ReservationMapperImpl implements ReservationMapper {
         else {
             entity.setInfrastructure( null );
         }
+        entity.setReservationDate( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( dto.reservationDate() ) ) );
+        entity.setStartDate( dto.startDate() );
+        entity.setStatus( dto.status() );
     }
 
     private XMLGregorianCalendar localDateToXmlGregorianCalendar( LocalDate localDate ) {
@@ -205,6 +205,32 @@ public class ReservationMapperImpl implements ReservationMapper {
         return null;
     }
 
+    protected InfrastructureDTO infrastructureToInfrastructureDTO(Infrastructure infrastructure) {
+        if ( infrastructure == null ) {
+            return null;
+        }
+
+        Long id = null;
+        String nom = null;
+        String type = null;
+        String localisation = null;
+        Boolean disponible = null;
+        LocalDateTime createdAt = null;
+        LocalDateTime updatedAt = null;
+
+        id = infrastructure.getId();
+        nom = infrastructure.getNom();
+        type = infrastructure.getType();
+        localisation = infrastructure.getLocalisation();
+        disponible = infrastructure.getDisponible();
+        createdAt = xmlGregorianCalendarToLocalDateTime( localDateToXmlGregorianCalendar( infrastructure.getCreatedAt() ) );
+        updatedAt = xmlGregorianCalendarToLocalDateTime( localDateToXmlGregorianCalendar( infrastructure.getUpdatedAt() ) );
+
+        InfrastructureDTO infrastructureDTO = new InfrastructureDTO( id, nom, type, localisation, disponible, createdAt, updatedAt );
+
+        return infrastructureDTO;
+    }
+
     protected Infrastructure infrastructureDTOToInfrastructure(InfrastructureDTO infrastructureDTO) {
         if ( infrastructureDTO == null ) {
             return null;
@@ -212,34 +238,12 @@ public class ReservationMapperImpl implements ReservationMapper {
 
         Infrastructure.InfrastructureBuilder infrastructure = Infrastructure.builder();
 
+        infrastructure.disponible( infrastructureDTO.disponible() );
+        infrastructure.localisation( infrastructureDTO.localisation() );
         infrastructure.nom( infrastructureDTO.nom() );
         infrastructure.type( infrastructureDTO.type() );
-        infrastructure.localisation( infrastructureDTO.localisation() );
-        infrastructure.disponible( infrastructureDTO.disponible() );
 
         return infrastructure.build();
-    }
-
-    protected InfrastructureDTO infrastructureToInfrastructureDTO(Infrastructure infrastructure) {
-        if ( infrastructure == null ) {
-            return null;
-        }
-
-        long id = 0L;
-        String nom = null;
-        String type = null;
-        String localisation = null;
-        Boolean disponible = null;
-
-        id = infrastructure.getId();
-        nom = infrastructure.getNom();
-        type = infrastructure.getType();
-        localisation = infrastructure.getLocalisation();
-        disponible = infrastructure.getDisponible();
-
-        InfrastructureDTO infrastructureDTO = new InfrastructureDTO( id, nom, type, localisation, disponible );
-
-        return infrastructureDTO;
     }
 
     protected void infrastructureDTOToInfrastructure1(InfrastructureDTO infrastructureDTO, Infrastructure mappingTarget) {
@@ -247,9 +251,11 @@ public class ReservationMapperImpl implements ReservationMapper {
             return;
         }
 
+        mappingTarget.setCreatedAt( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( infrastructureDTO.createdAt() ) ) );
+        mappingTarget.setUpdatedAt( xmlGregorianCalendarToLocalDate( localDateTimeToXmlGregorianCalendar( infrastructureDTO.updatedAt() ) ) );
+        mappingTarget.setDisponible( infrastructureDTO.disponible() );
+        mappingTarget.setLocalisation( infrastructureDTO.localisation() );
         mappingTarget.setNom( infrastructureDTO.nom() );
         mappingTarget.setType( infrastructureDTO.type() );
-        mappingTarget.setLocalisation( infrastructureDTO.localisation() );
-        mappingTarget.setDisponible( infrastructureDTO.disponible() );
     }
 }

@@ -23,8 +23,8 @@ public record ReservationDTO(
         @NotBlank(message = "Status cannot be blank")
         String status,
 
-        @NotBlank(message = "User ID cannot be blank")
-        String userId,
+        @NotBlank(message = "Email cannot be blank")
+        String email,
 
         @NotNull(message = "Infrastructure ID cannot be null")
         InfrastructureDTO infrastructure,

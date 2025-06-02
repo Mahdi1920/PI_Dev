@@ -10,12 +10,13 @@ import java.util.List;
 
 @Repository
 public interface AbonnementRepository extends BaseRepository<Abonnement, Long> {
-    
-    List<Abonnement> findByUserId(String userId);
-    
+    List<Abonnement> findByEmail(String email);
+
     List<Abonnement> findByType(AbonnementType type);
-    
+
     List<Abonnement> findByEndDateAfter(LocalDate date);
 
-    List<Abonnement> findByUserIdAndEndDateAfter(String userId, LocalDate date);
+    List<Abonnement> findByEmailAndEndDateAfter(String email, LocalDate date);
+
+    long countByEndDateAfter(LocalDate date);
 }
