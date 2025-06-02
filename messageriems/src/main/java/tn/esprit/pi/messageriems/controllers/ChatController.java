@@ -17,7 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/chat")
-@CrossOrigin(origins = "http://localhost:4200")
+//@CrossOrigin(origins = "http://localhost:4200")
 public class ChatController {
     private final SimpMessagingTemplate simpMessagingTemplate;
     private final messageInterfaceImpl messageServiseImplementation;

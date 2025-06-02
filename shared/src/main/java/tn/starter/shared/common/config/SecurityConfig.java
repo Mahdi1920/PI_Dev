@@ -3,8 +3,6 @@ package tn.starter.shared.common.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -16,7 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-
+import org.springframework.core.convert.converter.Converter;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -26,17 +24,18 @@ import java.util.stream.Stream;
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
-   @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}")
+    @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}")
     String jwkSetUri;
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.
                 sessionManagement(sm-> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests((authorize) -> authorize.requestMatchers(AUTH_WHITELIST).permitAll())
-                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/event/**").hasAnyRole("ADMIN","ORGANISATEUR"))
-                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/sponsorshipdeal/**").hasAnyRole("ADMIN","SPONSEUR"))
-                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/v1/notifications/**").hasAnyRole("SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
+
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/posts/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/commentaires/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/friends/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
+                .authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/chat/**").hasAnyRole("ADMIN","SPONSEUR","ORGANISATEUR","PARTICIPANT","PROPRIETAIRE"))
                 .authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
                 .oauth2ResourceServer(oAuth2ResourceServerConfigurer -> oAuth2ResourceServerConfigurer.jwt(jwt-> jwt.jwtAuthenticationConverter(new JwtAuthConverter())) );
 
@@ -50,10 +49,8 @@ public class SecurityConfig {
             "/swagger-ui/**",
             "/ws/**",
             "/api/deal/**",
-            "/admin/users/**",
 
     };
-
 
     public class JwtAuthConverter implements Converter<Jwt, AbstractAuthenticationToken> {
         private final JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
@@ -78,5 +75,4 @@ public class SecurityConfig {
             return roles.stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role)).collect(Collectors.toSet());
         }
     }
-
 }

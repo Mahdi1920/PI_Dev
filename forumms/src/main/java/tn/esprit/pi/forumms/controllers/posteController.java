@@ -16,10 +16,9 @@ import java.util.Optional;
 //@RequiredArgsConstructor
 @RestController
 @RequestMapping("api/posts")
-@CrossOrigin(origins = "http://localhost:4200")
+//@CrossOrigin(origins = "http://localhost:4200")
 public class posteController
 {
-
     private final posteInterfaceImpl postServiceImpl;
 
     public posteController(posteInterfaceImpl postServiceImpl) {

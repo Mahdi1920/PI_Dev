@@ -19,7 +19,7 @@ import tn.esprit.pi.messageriems.entities.User;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/friends")
-@CrossOrigin(origins = "http://localhost:4200")
+//@CrossOrigin(origins = "http://localhost:4200")
 public class FriendController {
     private final friendInterfaceImpl friendService;
 
