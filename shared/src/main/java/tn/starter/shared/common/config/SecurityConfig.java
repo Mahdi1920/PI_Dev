@@ -75,6 +75,8 @@ public class SecurityConfig {
 				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/event/**").hasRole("ORGANISATEUR"))
 				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/tournoi/**").hasAnyRole("ORGANISATEUR"))
 				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/match/**").hasRole("ORGANISATEUR"))
+				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/abonnements/**").hasAnyRole("ADMIN","PROPRIETAIRE"))
+				.authorizeHttpRequests((authorize) -> authorize.requestMatchers("/api/infrastructure/**").hasAnyRole("ADMIN","PROPRIETAIRE"))
 
 
 
