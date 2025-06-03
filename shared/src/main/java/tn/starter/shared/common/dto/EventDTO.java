@@ -15,5 +15,6 @@ public record EventDTO(
 		String organizerEmail,
 		boolean sponsorship,
 		List<String> sponsors
+
 ) {
 }

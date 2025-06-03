@@ -45,7 +45,7 @@
         </processorPath>
         <module name="sponsorMs" />
       </profile>
-      <profile name="Annotation profile for eventMs" enabled="true">
+      <profile name="Annotation profile for equipeMs" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
