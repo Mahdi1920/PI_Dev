@@ -4,7 +4,7 @@ import tn.esprit.pi.infrastructus_ms.entities.Abonnement;
 import tn.esprit.pi.infrastructus_ms.mappers.AbonnementMapper;
 import tn.esprit.pi.infrastructus_ms.repositories.AbonnementRepository;
 import tn.starter.shared.common.dto.AbonnementDTO;
-import tn.starter.shared.common.enumes.AbonnementType;
+import tn.starter.shared.common.enums.AbonnementType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;

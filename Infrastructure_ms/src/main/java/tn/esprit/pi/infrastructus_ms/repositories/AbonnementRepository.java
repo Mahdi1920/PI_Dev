@@ -2,7 +2,7 @@ package tn.esprit.pi.infrastructus_ms.repositories;
 
 import org.springframework.stereotype.Repository;
 import tn.esprit.pi.infrastructus_ms.entities.Abonnement;
-import tn.starter.shared.common.enumes.AbonnementType;
+import tn.starter.shared.common.enums.AbonnementType;
 import tn.starter.shared.jpa.repositories.BaseRepository;
 
 import java.time.LocalDate;

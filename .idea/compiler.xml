@@ -67,11 +67,11 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="configServer" options="-parameters" />
       <module name="discoveryServer" options="-parameters" />
-      <module name="equipeMs" options="-parameters" />
-      <module name="eventMs" options="-parameters" />
+      <module name="equipeMs" options="" />
+      <module name="eventMs" options="" />
       <module name="gatewayApi" options="-parameters" />
-      <module name="productMS" options="-parameters" />
-      <module name="reclamationMS" options="-parameters" />
+      <module name="productMS" options="" />
+      <module name="reclamationMS" options="" />
       <module name="sponsorMs" options="-parameters" />
     </option>
   </component>

@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
-import tn.starter.shared.common.enumes.AbonnementType;
+import tn.starter.shared.common.enums.AbonnementType;
 import tn.starter.shared.jpa.entities.BaseEntity;
 
 import java.time.LocalDate;

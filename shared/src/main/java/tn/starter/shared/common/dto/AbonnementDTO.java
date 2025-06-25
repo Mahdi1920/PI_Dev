@@ -3,7 +3,7 @@ package tn.starter.shared.common.dto;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import tn.starter.shared.common.enumes.AbonnementType;
+import tn.starter.shared.common.enums.AbonnementType;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

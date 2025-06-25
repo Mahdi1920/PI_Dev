@@ -1,0 +1,86 @@
+#name: CI/CD Pipeline
+
+#on:
+#  push:
+#    branches:
+#      - mahdi2
+
+#env:
+#  REGISTRY: docker.io
+#  IMAGE_OWNER: mchabbouh
+
+#jobs:
+#  build:
+#    runs-on: ubuntu-latest
+
+#    services:
+#      mongodb:
+#        image: mongo:6.0
+#        ports:
+#          - 27017:27017
+#      postgres:
+#        image: postgres:15
+#        env:
+#          POSTGRES_DB: keycloak
+#          POSTGRES_USER: keycloak
+#          POSTGRES_PASSWORD: keycloak
+#        ports:
+#          - 5432:5432#
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven
+
+      - name: Build with Maven
+        run: mvn clean install -DskipTests
+
+      - name: Run Unit Tests
+        run: mvn test
+
+#  docker-build-push:
+#    needs: build
+#    runs-on: ubuntu-latest
+#
+#    steps:
+#      - name: Checkout code
+#        uses: actions/checkout@v4
+#
+#      - name: Log in to Docker Hub
+#        uses: docker/login-action@v3
+#        with:
+#          username: ${{ secrets.DOCKER_USERNAME }}
+#          password: ${{ secrets.DOCKER_PASSWORD }}
+#
+#      - name: Build & Push Config Server Image
+#        run: |
+#          docker build -t $IMAGE_OWNER/config-server:latest ./config-server
+#          docker push $IMAGE_OWNER/config-server:latest
+#
+#      - name: Build & Push Discovery Server Image
+#        run: |
+#          docker build -t $IMAGE_OWNER/discovery-server:latest ./discovery-server
+#          docker push $IMAGE_OWNER/discovery-server:latest
+#
+#      - name: Build & Push Gateway API Image
+#        run: |
+#          docker build -t $IMAGE_OWNER/gateway-api:latest ./gateway-api
+#          docker push $IMAGE_OWNER/gateway-api:latest
+#
+#      - name: Build & Push Sponsor Microservice Image
+#        run: |
+#          docker build -t $IMAGE_OWNER/sponsor-ms:latest ./sponsor-ms
+#          docker push $IMAGE_OWNER/sponsor-ms:latest
