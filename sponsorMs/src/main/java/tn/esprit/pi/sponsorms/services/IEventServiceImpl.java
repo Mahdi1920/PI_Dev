@@ -12,7 +12,6 @@ import tn.esprit.pi.sponsorms.mappers.EventMapper;
 import tn.esprit.pi.sponsorms.repositories.EventRepository;
 import tn.starter.shared.common.dto.EventDTO;
 import tn.starter.shared.mongo.services.IGenericServiceImpl;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -49,6 +48,4 @@ public class IEventServiceImpl extends IGenericServiceImpl<EventDTO, Event,Strin
 		return eventRepository.findByStartDateAfterAndSponsorsNotContains(today,sponsorId, pageable)
 				.map(eventMapper::toDto);
 	}
-
-
 }
