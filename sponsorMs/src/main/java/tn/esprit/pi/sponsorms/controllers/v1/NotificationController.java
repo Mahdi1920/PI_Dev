@@ -15,7 +15,6 @@ import java.util.List;
 public class NotificationController {
 	private final INotificationInterface notificationService;
 
-	// 🔹 Get user Notifications (secured)
 	@GetMapping("{userId}")
 	public ResponseEntity<List<Notification>> getUserNotifications(@PathVariable String userId) {
 		if (userId.trim().isEmpty()) {
@@ -25,7 +24,6 @@ public class NotificationController {
 		return notifications.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(notifications);
 	}
 
-	// 🔹 Mark as Read
 	@PutMapping("{id}/read-one")
 	public ResponseEntity<Void> markAsRead(@PathVariable String id) {
 		if (id.trim().isEmpty()) {
