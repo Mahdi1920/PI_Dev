@@ -47,13 +47,13 @@ jobs:
         run: mvn clean compile package install -DskipTests -f sponsorMs/pom.xml
 
       - name: Clean, Compile, Package, Install config-server
-        run: mvn clean compile package install -DskipTests -f config-server/pom.xml
+        run: mvn clean compile package install -DskipTests -f configServer/pom.xml
 
       - name: Clean, Compile, Package, Install discovery-server
-        run: mvn clean compile package install -DskipTests -f discovery-server/pom.xml
+        run: mvn clean compile package install -DskipTests -f discoveryServer/pom.xml
 
       - name: Clean, Compile, Package, Install gateway-api
-        run: mvn clean compile package install -DskipTests -f gateway-api/pom.xml
+        run: mvn clean compile package install -DskipTests -f gatewayApi/pom.xml
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
