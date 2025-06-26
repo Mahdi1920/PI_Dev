@@ -59,4 +59,4 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build selected Docker Images
-        run: docker compose build config-server discovery-server gateway-api sponsor-ms
+        run: docker compose build configServer discoveryServer gatewayApi sponsorMs
