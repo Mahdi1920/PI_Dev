@@ -5,7 +5,6 @@ import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.sponsorms.services.KeycloakService;
 import tn.starter.shared.common.dto.UserWithRolesDTO;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -35,7 +34,6 @@ public class UserController {
 	@GetMapping("/users-with-roles")
 	public List<UserWithRolesDTO> getAllUsersWithRoles() {
 		Map<UserRepresentation, List<String>> users = keycloakService.getAllUsersWithRoles();
-
 		return users.entrySet().stream()
 				.map(entry -> new UserWithRolesDTO(
 						entry.getKey().getId(),
