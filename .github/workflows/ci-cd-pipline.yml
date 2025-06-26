@@ -58,5 +58,14 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build selected Docker Images
-        run: docker compose build configServer discoveryServer gatewayApi sponsorMs
+      - name: Build Config-Server Docker Image
+        run: docker build -t mchabbouh/config-server:1.0 ./configServer
+
+      - name: Build Discovery-Server Docker Image
+        run: docker build -t mchabbouh/discovery-server:1.0 ./discoveryServer
+
+      - name: Build Gateway-Api Docker Image
+        run: docker build -t mchabbouh/gateway-api:1.0 ./gatewayApi
+
+      - name: Build Sponsor-MS Docker Image
+        run: docker build -t mchabbouh/sponsor-ms:1.0 ./sponsorMs
