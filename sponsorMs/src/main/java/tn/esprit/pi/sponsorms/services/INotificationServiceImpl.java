@@ -18,22 +18,17 @@ public class INotificationServiceImpl implements INotificationInterface{
 	private final SimpMessagingTemplate messagingTemplate;
 	private final KeycloakUtils keycloakUtils;
 
-	// 🔹 Save and Send Notification in Real-Time
 	public void sendNotification(String userId, Notification notification) {
 		log.info("Sending notification to {} with payload {} ",  userId,notification);
-		// Send notification via WebSocket
 		messagingTemplate.convertAndSendToUser(userId,"/notification"  , notification);
-		// save notification after send
 		notificationRepository.save(notification);
 	}
 
-	// 🔹 Get All Unread Notifications for a user
 	public List<Notification> getUserNotifications(String userId) {
 		userId= keycloakUtils.getCurrentUserId();
 		return notificationRepository.findNotificationByReceiverUserIdAndRead(userId,false);
 	}
 
-	// 🔹 Mark Notification as Read
 	public void markAsRead(String notificationId) {
 		notificationRepository.findById(notificationId).ifPresent(notification -> {
 			notification.setRead(true);

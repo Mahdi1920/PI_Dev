@@ -1,0 +1,71 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - mahdi2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Clean, Compile, Package, Install shared
+        run: mvn clean compile package install -DskipTests -f shared/pom.xml
+
+      - name: Run Unit Tests
+        run: mvn test -f sponsorMs/pom.xml
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@v2
+        with:
+          projectBaseDir: .
+          args: >
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+            -Dsonar.java.binaries=**/target
+            -Dsonar.exclusions=**/target/**,**/some/other/dir/**,**/*.generated.java
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Clean, Compile, Package, Install sponsorMs
+        run: mvn clean compile package install -DskipTests -f sponsorMs/pom.xml
+
+      - name: Clean, Compile, Package, Install config-server
+        run: mvn clean compile package install -DskipTests -f configServer/pom.xml
+
+      - name: Clean, Compile, Package, Install discovery-server
+        run: mvn clean compile package install -DskipTests -f discoveryServer/pom.xml
+
+      - name: Clean, Compile, Package, Install gateway-api
+        run: mvn clean compile package install -DskipTests -f gatewayApi/pom.xml
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Config-Server Docker Image
+        run: docker build -t mchabbouh/config-server:1.0 ./configServer
+
+      - name: Build Discovery-Server Docker Image
+        run: docker build -t mchabbouh/discovery-server:1.0 ./discoveryServer
+
+      - name: Build Gateway-Api Docker Image
+        run: docker build -t mchabbouh/gateway-api:1.0 ./gatewayApi
+
+      - name: Build Sponsor-MS Docker Image
+        run: docker build -t mchabbouh/sponsor-ms:1.0 ./sponsorMs

@@ -1,5 +1,6 @@
 package tn.esprit.pi.sponsorms.services;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.Keycloak;
@@ -8,8 +9,8 @@ import org.keycloak.admin.client.resource.UserResource;
 import org.keycloak.representations.idm.GroupRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -18,39 +19,54 @@ import java.util.stream.Collectors;
 @Service
 public class KeycloakService {
 
-	private static final String SERVER_URL = "http://localhost:8080";
-	private static final String REALM = "streetleague";
-	private static final String CLIENT_ID = "streetleagueclient";
-	private static final String USERNAME = "admin";
-	private static final String PASSWORD = "admin";
+	@Value("${keycloak.server.url}")
+	private String serverUrl;
 
-	private final Keycloak keycloak = KeycloakBuilder.builder()
-			.serverUrl(SERVER_URL)
-			.realm(REALM) // Login to master realm
-			.clientId(CLIENT_ID)
-			.username(USERNAME)
-			.password(PASSWORD)
-			.grantType(OAuth2Constants.PASSWORD)
-			.build();
+	@Value("${keycloak.realm}")
+	private String realm;
+
+	@Value("${keycloak.client.id}")
+	private String clientId;
+
+	@Value("${keycloak.admin.username}")
+	private String adminUsername;
+
+	@Value("${keycloak.admin.password}")
+	private String adminPassword;
+
+
+	private Keycloak keycloak;
+
+	@PostConstruct
+	public void init() {
+		this.keycloak = KeycloakBuilder.builder()
+				.serverUrl(serverUrl)
+				.realm(realm)
+				.clientId(clientId)
+				.username(adminUsername)
+				.password(adminPassword)
+				.grantType(OAuth2Constants.PASSWORD)
+				.build();
+	}
 
 	public int getTotalUsers() {
-		return keycloak.realm(REALM).users().count();
+		return keycloak.realm(realm).users().count();
 	}
 
 	public Map<String, Integer> getUserCountByRole(List<String> roleNames) {
 		Map<String, Integer> stats = new HashMap<>();
-		List<UserRepresentation> allUsers = keycloak.realm(REALM).users().list();
+		List<UserRepresentation> allUsers = keycloak.realm(realm).users().list();
 
 		for (String roleName : roleNames) {
 			int count = 0;
 			for (UserRepresentation user : allUsers) {
-				List<GroupRepresentation> userGroups = keycloak.realm(REALM)
+				List<GroupRepresentation> userGroups = keycloak.realm(realm)
 						.users()
 						.get(user.getId())
 						.groups();
 
 				for (GroupRepresentation group : userGroups) {
-					List<RoleRepresentation> groupRoles = keycloak.realm(REALM)
+					List<RoleRepresentation> groupRoles = keycloak.realm(realm)
 							.groups()
 							.group(group.getId())
 							.roles()
@@ -71,13 +87,13 @@ public class KeycloakService {
 		return stats;
 	}
 	public List<String> getUserRoles(String userId) {
-		UserResource userResource = keycloak.realm(REALM).users().get(userId);
+		UserResource userResource = keycloak.realm(realm).users().get(userId);
 		List<RoleRepresentation> roles = userResource.roles().realmLevel().listEffective();
 		return roles.stream().map(RoleRepresentation::getName).collect(Collectors.toList());
 	}
 
 	public List<UserRepresentation> getAllUsers() {
-		return keycloak.realm(REALM).users().list();
+		return keycloak.realm(realm).users().list();
 	}
 	public Map<UserRepresentation, List<String>> getAllUsersWithRoles() {
 		List<UserRepresentation> users = getAllUsers();
@@ -91,18 +107,18 @@ public class KeycloakService {
 	}
 
 	public long getTotalEnabledUsers() {
-		return keycloak.realm(REALM).users().list()
+		return keycloak.realm(realm).users().list()
 				.stream()
 				.filter(UserRepresentation::isEnabled)
 				.count();
 	}
 
 	public long getTotalConnectedUsers() {
-		return keycloak.realm(REALM).users().list()
+		return keycloak.realm(realm).users().list()
 				.stream()
 				.filter(user -> {
 					try {
-						return !keycloak.realm(REALM)
+						return !keycloak.realm(realm)
 								.users()
 								.get(user.getId())
 								.getUserSessions()
@@ -115,7 +131,7 @@ public class KeycloakService {
 	}
 
 	public List<UserRepresentation> getRecentlyCreatedUsers(int limit) {
-		return keycloak.realm(REALM).users().list()
+		return keycloak.realm(realm).users().list()
 				.stream()
 				.sorted(Comparator.comparing(UserRepresentation::getCreatedTimestamp).reversed())
 				.limit(limit)
@@ -123,7 +139,7 @@ public class KeycloakService {
 	}
 
 	public long getUsersLoggedInToday() {
-		return keycloak.realm(REALM).users().list()
+		return keycloak.realm(realm).users().list()
 				.stream()
 				.filter(user -> {
 					Map<String, List<String>> attrs = user.getAttributes();
