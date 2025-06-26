@@ -37,6 +37,9 @@ jobs:
           SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
           SONAR_ORGANIZATION: ${{ secrets.SONAR_ORGANIZATION }}
 
+      - name: Clean, Compile, Package, Install shared
+        run: mvn clean compile package install -DskipTests -f shared/pom.xml
+
       - name: Clean, Compile, Package, Install sponsorMs
         run: mvn clean compile package install -DskipTests -f sponsorMs/pom.xml
 
@@ -48,9 +51,6 @@ jobs:
 
       - name: Clean, Compile, Package, Install gateway-api
         run: mvn clean compile package install -DskipTests -f gateway-api/pom.xml
-
-      - name: Clean, Compile, Package, Install shared
-        run: mvn clean compile package install -DskipTests -f shared/pom.xml
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
