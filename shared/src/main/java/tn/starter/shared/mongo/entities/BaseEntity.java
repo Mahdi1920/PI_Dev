@@ -22,3 +22,4 @@ public class BaseEntity implements Serializable {
 	@LastModifiedDate
 	LocalDateTime updatedAt;
 }
+

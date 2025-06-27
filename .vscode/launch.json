@@ -26,7 +26,34 @@
       "mainClass": "tn.esprit.pi.discoveryserver.DiscoveryServerApplication",
       "projectName": "discoveryServer"
     },
+<<<<<<< HEAD
 
+=======
+    {
+      "type": "java",
+      "name": "EquipeMsApplication",
+      "request": "launch",
+      "mainClass": "tn.esprit.pi.equipems.EquipeMsApplication",
+      "projectName": "equipeMs",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "java",
+      "name": "EventMsApplication",
+      "request": "launch",
+      "mainClass": "tn.esprit.pi.eventms.EventMsApplication",
+      "projectName": "eventMs",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "java",
+      "name": "ForummsApplication",
+      "request": "launch",
+      "mainClass": "tn.esprit.pi.forumms.ForummsApplication",
+      "projectName": "forumms",
+      "envFile": "${workspaceFolder}/.env"
+    },
+>>>>>>> bb5b6e0e7004999fab786315322a271e45319196
     {
       "type": "java",
       "name": "GatewayApiApplication",
@@ -36,6 +63,25 @@
     },
     {
       "type": "java",
+<<<<<<< HEAD
+=======
+      "name": "InfrastructusMsApplication",
+      "request": "launch",
+      "mainClass": "tn.esprit.pi.infrastructus_ms.InfrastructusMsApplication",
+      "projectName": "infrastructus_ms",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "java",
+      "name": "MessageriemsApplication",
+      "request": "launch",
+      "mainClass": "tn.esprit.pi.messageriems.MessageriemsApplication",
+      "projectName": "messageriems",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "java",
+>>>>>>> bb5b6e0e7004999fab786315322a271e45319196
       "name": "ProductMsApplication",
       "request": "launch",
       "mainClass": "tn.esprit.productms.ProductMsApplication",
@@ -49,6 +95,28 @@
       "mainClass": "tn.esprit.reclamationms.ReclamationMsApplication",
       "projectName": "reclamationMS",
       "envFile": "${workspaceFolder}/.env"
+<<<<<<< HEAD
     }
   ]
 }
+=======
+    },
+    {
+      "type": "java",
+      "name": "SponsorMsApplication",
+      "request": "launch",
+      "mainClass": "tn.esprit.pi.sponsorms.SponsorMsApplication",
+      "projectName": "sponsorMs",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Angular App (Chrome)",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/frontend",
+      "preLaunchTask": "ng serve"
+    }
+  ]
+}
+>>>>>>> bb5b6e0e7004999fab786315322a271e45319196
