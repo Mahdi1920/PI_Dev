@@ -7,8 +7,8 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="shared" />
         <module name="gatewayApi" />
+        <module name="shared" />
         <module name="discoveryServer" />
         <module name="configServer" />
       </profile>
@@ -34,6 +34,30 @@
         </processorPath>
         <module name="reclamationMS" />
       </profile>
+      <profile name="Annotation profile for sponsorMs" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.6.3/mapstruct-processor-1.6.3.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.6.3/mapstruct-1.6.3.jar" />
+        </processorPath>
+        <module name="sponsorMs" />
+      </profile>
+      <profile name="Annotation profile for equipeMs" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct-processor/1.5.5.Final/mapstruct-processor-1.5.5.Final.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/mapstruct/mapstruct/1.5.5.Final/mapstruct-1.5.5.Final.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok-mapstruct-binding/0.2.0/lombok-mapstruct-binding-0.2.0.jar" />
+        </processorPath>
+        <module name="eventMs" />
+        <module name="equipeMs" />
+      </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
       <module name="sponsoringMs" target="17" />
@@ -44,11 +68,12 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="configServer" options="-parameters" />
       <module name="discoveryServer" options="-parameters" />
+      <module name="equipeMs" options="" />
+      <module name="eventMs" options="" />
       <module name="gatewayApi" options="-parameters" />
-      <module name="productMS" options="-parameters" />
-      <module name="reclamationMS" options="-parameters" />
-      <module name="sponsoringMs" options="-parameters" />
-      <module name="userMS" options="-parameters" />
+      <module name="productMS" options="" />
+      <module name="reclamationMS" options="" />
+      <module name="sponsorMs" options="-parameters" />
     </option>
   </component>
 </project>

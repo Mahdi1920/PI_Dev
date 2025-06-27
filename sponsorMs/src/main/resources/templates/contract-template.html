@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .box { border: 1px solid #ccc; padding: 16px; }
+    </style>
+    <title>Sponsorship Deal Details</title>
+</head>
+<body>
+<div class="box">
+    <h2 style="text-align: center">Sponsorship Deal</h2>
+    <p><strong>OrganizerName:</strong> <span th:text="${organizerName}"></span></p>
+    <p><strong>SponsorName:</strong> <span th:text="${sponsorName}"></span></p>
+    <p><strong>Event:</strong> <span th:text="${event}"></span></p>
+    <p><strong>Amount:</strong> <span th:text="${amount}"></span> TND</p>
+    <p><strong>Event Start Date:</strong> <span th:text="${startDate}"></span></p>
+    <p><strong>Event End Date:</strong> <span th:text="${endDate}"></span></p>
+    <p><strong>Description:</strong> <span th:text="${description}"></span></p>
+</div>
+</body>
+</html>

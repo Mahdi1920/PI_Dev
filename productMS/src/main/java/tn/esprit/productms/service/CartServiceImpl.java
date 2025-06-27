@@ -13,6 +13,7 @@ import tn.esprit.productms.repository.LineCartRepository;
 import tn.esprit.productms.repository.ProduitRepository;
 import tn.starter.shared.common.dto.CartDTO;
 import tn.starter.shared.common.dto.LineCartDTO;
+import tn.starter.shared.common.utils.EmailService;
 import tn.starter.shared.common.utils.KeycloakUtils;
 import tn.starter.shared.jpa.services.IGenericServiceImpl;
 

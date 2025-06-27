@@ -1,0 +1,120 @@
+version: "3"
+services:
+  mongodb:
+    image: mongo
+    container_name: mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-pi:/data/db
+    networks:
+      - pi
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.5
+    container_name: keycloak-pi
+    ports:
+      - "9090:8080"
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KC_DB=postgres
+      - KC_DB_URL=jdbc:postgresql://postgres:5432/keycloak
+      - KC_DB_USERNAME=keycloak
+      - KC_DB_PASSWORD=keycloak
+    command: start-dev
+    depends_on:
+      - postgres
+    networks:
+      - pi
+  config-server:
+    image: mchabbouh/config-server:1.0
+    container_name: config-server
+    restart: always
+    ports:
+      - "8888:8888"
+    env_file:
+      - .env
+    environment:
+      - spring_cloud_config_server_git_uri=${GIT_URI}
+      - spring_cloud_config_server_git_username=${GIT_USERNAME}
+      - spring_cloud_config_server_git_password=${GIT_TOKEN}
+    volumes:
+      - config-server-pi:/data/config
+    networks:
+      - pi
+  discovery-server:
+    depends_on:
+      - config-server
+    image: mchabbouh/discovery-server:1.0
+    container_name: discovery-server
+    restart: always
+    ports:
+      - 8761:8761
+    volumes:
+      - discovery-server-pi:/data/discovery
+    networks:
+      - pi
+  gateway-api:
+    image: mchabbouh/gateway-api:1.0
+    container_name: gateway-api
+    restart: always
+    ports:
+      - 8083:8083
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+    volumes:
+      - gateway-api-pi:/data/gateway
+    networks:
+      - pi
+  sponsor-ms:
+    depends_on:
+      - config-server
+      - discovery-server
+      - gateway-api
+      - mongodb
+      - keycloak
+    image: mchabbouh/sponsor-ms:1.0
+    container_name: sponsor-ms
+    restart: always
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/StreetLeague
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888/
+      - spring.security.oauth2.resourceserver.jwt.issuer-uri=http://keycloak-pi:8080/realms/streetleague
+      - spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://keycloak-pi:8080/realms/streetleague/protocol/openid-connect/certs
+      - keycloak.server.url=http://keycloak-pi:8080
+      - keycloak.realm=streetleague
+      - keycloak.client.id=streetleagueclient
+      - keycloak.admin.username=admin
+      - keycloak.admin.password=admin
+    volumes:
+      - sponsor-ms-pi:/app/data/sponsor-ms
+    networks:
+      - pi
+    stdin_open: true
+    tty: true
+  postgres:
+      image: postgres:15
+      container_name: postgres
+      ports:
+        - "5432:5432"
+      environment:
+        - POSTGRES_DB=keycloak
+        - POSTGRES_USER=keycloak
+        - POSTGRES_PASSWORD=keycloak
+      volumes:
+        - postgres_data-pi:/var/lib/postgresql/data
+      networks:
+        - pi
+volumes:
+  mongodb-pi:
+  sponsor-ms-pi:
+  gateway-api-pi:
+  discovery-server-pi:
+  config-server-pi:
+  postgres_data-pi:
+networks:
+  pi:
