@@ -26,12 +26,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      - name: Clean, Compile, Package, Install shared
-        run: mvn clean compile package install -DskipTests -f shared/pom.xml
+      - name: Build and Install All Modules
+        run: mvn clean install -DskipTests -pl shared,sponsorMs,configServer,discoveryServer,gatewayApi
 
       - name: Run Unit Tests
         run: mvn test -f sponsorMs/pom.xml
-
+      
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
         with:
@@ -44,17 +44,7 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-      - name: Clean, Compile, Package, Install sponsorMs
-        run: mvn clean compile package install -DskipTests -f sponsorMs/pom.xml
-
-      - name: Clean, Compile, Package, Install config-server
-        run: mvn clean compile package install -DskipTests -f configServer/pom.xml
-
-      - name: Clean, Compile, Package, Install discovery-server
-        run: mvn clean compile package install -DskipTests -f discoveryServer/pom.xml
-
-      - name: Clean, Compile, Package, Install gateway-api
-        run: mvn clean compile package install -DskipTests -f gatewayApi/pom.xml
+      
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
