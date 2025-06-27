@@ -22,8 +22,17 @@ public class ReclamationImpl extends IGenericServiceImpl<ReclamationDTO, Reclama
 
     @Override
     public ReclamationDTO addWithEmail(ReclamationDTO dto) {
+        // 🛠 Créer un nouveau DTO avec le username "omar"
+        ReclamationDTO updatedDto = new ReclamationDTO(
+                dto.id(),
+                dto.userid(),
+                keycloakUtils.getCurrentUserFirstName(), // Set username here
+                dto.content()
+        );
+
         // 🧠 Enregistrer la réclamation
-        ReclamationDTO saved = super.add(dto);
+        ReclamationDTO saved = super.add(updatedDto);
+
 
         // 📧 Récupérer l'email de l'utilisateur connecté
         String email = keycloakUtils.getCurrentUserEmail();

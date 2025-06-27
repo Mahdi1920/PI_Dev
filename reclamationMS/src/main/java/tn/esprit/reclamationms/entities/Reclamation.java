@@ -17,6 +17,7 @@ import jakarta.validation.constraints.NotNull;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Reclamation extends BaseEntity {
     String userid;
+    String username;
     @NotNull(message = "Sponsorship level cannot be null")
     String content;
 }
