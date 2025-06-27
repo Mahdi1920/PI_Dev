@@ -9,8 +9,8 @@ import tn.starter.shared.common.dto.ReclamationDTO;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-06-25T00:23:20+0100",
-    comments = "version: 1.6.3, compiler: Eclipse JDT (IDE) 3.42.0.v20250514-1000, environment: Java 21.0.7 (Eclipse Adoptium)"
+    date = "2025-06-27T17:09:13+0100",
+    comments = "version: 1.6.3, compiler: Eclipse JDT (IDE) 3.42.50.v20250624-0847, environment: Java 21.0.7 (Eclipse Adoptium)"
 )
 @Component
 public class ReclamationMapperImpl implements ReclamationMapper {
@@ -23,13 +23,15 @@ public class ReclamationMapperImpl implements ReclamationMapper {
 
         String id = null;
         String userid = null;
+        String username = null;
         String content = null;
 
         id = arg0.getId();
         userid = arg0.getUserid();
+        username = arg0.getUsername();
         content = arg0.getContent();
 
-        ReclamationDTO reclamationDTO = new ReclamationDTO( id, userid, content );
+        ReclamationDTO reclamationDTO = new ReclamationDTO( id, userid, username, content );
 
         return reclamationDTO;
     }
@@ -44,6 +46,7 @@ public class ReclamationMapperImpl implements ReclamationMapper {
 
         reclamation.content( arg0.content() );
         reclamation.userid( arg0.userid() );
+        reclamation.username( arg0.username() );
 
         return reclamation.build();
     }
@@ -70,5 +73,6 @@ public class ReclamationMapperImpl implements ReclamationMapper {
 
         entity.setContent( dto.content() );
         entity.setUserid( dto.userid() );
+        entity.setUsername( dto.username() );
     }
 }
