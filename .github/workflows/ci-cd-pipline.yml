@@ -41,6 +41,9 @@ jobs:
       - name: Build gatewayApi
         run: mvn clean install -DskipTests -f gatewayApi/pom.xml
 
+      - name: Build reclamation
+        run: mvn clean install -DskipTests -f reclamation/pom.xml
+
       - name: Run Unit Tests
         run: mvn test -f sponsorMs/pom.xml
       

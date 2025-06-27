@@ -45,7 +45,7 @@
         </processorPath>
         <module name="sponsorMs" />
       </profile>
-      <profile name="Annotation profile for equipeMs" enabled="true">
+      <profile name="Annotation profile for eventMs" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -67,11 +67,11 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="configServer" options="-parameters" />
       <module name="discoveryServer" options="-parameters" />
-      <module name="equipeMs" options="" />
-      <module name="eventMs" options="" />
+      <module name="equipeMs" options="-parameters" />
+      <module name="eventMs" options="-parameters" />
       <module name="gatewayApi" options="-parameters" />
-      <module name="productMS" options="" />
-      <module name="reclamationMS" options="" />
+      <module name="productMS" options="-parameters" />
+      <module name="reclamationMS" options="-parameters" />
       <module name="sponsorMs" options="-parameters" />
     </option>
   </component>

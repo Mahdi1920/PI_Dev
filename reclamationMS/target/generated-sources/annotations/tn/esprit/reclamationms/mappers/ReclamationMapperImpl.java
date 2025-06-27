@@ -9,11 +9,25 @@ import tn.starter.shared.common.dto.ReclamationDTO;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-06-25T00:23:20+0100",
-    comments = "version: 1.6.3, compiler: Eclipse JDT (IDE) 3.42.0.v20250514-1000, environment: Java 21.0.7 (Eclipse Adoptium)"
+    date = "2025-06-27T16:47:11+0100",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 17.0.8 (Oracle Corporation)"
 )
 @Component
 public class ReclamationMapperImpl implements ReclamationMapper {
+
+    @Override
+    public Reclamation toEntity(ReclamationDTO arg0) {
+        if ( arg0 == null ) {
+            return null;
+        }
+
+        Reclamation.ReclamationBuilder reclamation = Reclamation.builder();
+
+        reclamation.userid( arg0.userid() );
+        reclamation.content( arg0.content() );
+
+        return reclamation.build();
+    }
 
     @Override
     public ReclamationDTO toDto(Reclamation arg0) {
@@ -29,23 +43,11 @@ public class ReclamationMapperImpl implements ReclamationMapper {
         userid = arg0.getUserid();
         content = arg0.getContent();
 
-        ReclamationDTO reclamationDTO = new ReclamationDTO( id, userid, content );
+        String username = null;
+
+        ReclamationDTO reclamationDTO = new ReclamationDTO( id, userid, username, content );
 
         return reclamationDTO;
-    }
-
-    @Override
-    public Reclamation toEntity(ReclamationDTO arg0) {
-        if ( arg0 == null ) {
-            return null;
-        }
-
-        Reclamation.ReclamationBuilder reclamation = Reclamation.builder();
-
-        reclamation.content( arg0.content() );
-        reclamation.userid( arg0.userid() );
-
-        return reclamation.build();
     }
 
     @Override
@@ -68,7 +70,7 @@ public class ReclamationMapperImpl implements ReclamationMapper {
             return;
         }
 
-        entity.setContent( dto.content() );
         entity.setUserid( dto.userid() );
+        entity.setContent( dto.content() );
     }
 }
