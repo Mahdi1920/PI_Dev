@@ -42,10 +42,10 @@ jobs:
         run: mvn clean install -DskipTests -f sponsorMs/pom.xml
 
       - name: Build reclamation
-        run: mvn clean install -DskipTests -f reclamationMs/pom.xml
+        run: mvn clean install -DskipTests -f reclamationMS/pom.xml
 
-      - name: Build productMs
-        run: mvn clean install -DskipTests -f productMs/pom.xml
+      - name: Build productMS
+        run: mvn clean install -DskipTests -f productMS/pom.xml
 
       - name: Run Unit Tests
         run: mvn test -f sponsorMs/pom.xml
