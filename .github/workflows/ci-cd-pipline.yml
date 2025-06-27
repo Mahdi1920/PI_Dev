@@ -51,10 +51,10 @@ jobs:
         run: mvn test -f sponsorMs/pom.xml
       
       - name: Run Unit Tests for reclamationMs
-        run: mvn test -f reclamationMs/pom.xml
+        run: mvn test -f reclamationMS/pom.xml
 
       - name: Run Unit Tests for productMs
-        run: mvn test -f productMs/pom.xml
+        run: mvn test -f productMS/pom.xml
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
