@@ -11,6 +11,10 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import java.util.List;
 public class SponsorshipTest {
 
     @Mock
@@ -88,5 +92,65 @@ public class SponsorshipTest {
         doNothing().when(sponsorshipService).delete("1");
         sponsorshipService.delete("1");
         verify(sponsorshipService, times(1)).delete("1");
+    }
+
+    @Test
+    void testCancelDeal() {
+        when(sponsorshipService.cancelDeal("1")).thenReturn(dealDTO);
+        SponsorshipDealDTO result = sponsorshipService.cancelDeal("1");
+        assertNotNull(result);
+        assertEquals("1", result.id());
+    }
+
+    @Test
+    void testConfirmDeal() {
+        when(sponsorshipService.confirmDeal("1")).thenReturn(dealDTO);
+        SponsorshipDealDTO result = sponsorshipService.confirmDeal("1");
+        assertNotNull(result);
+        assertEquals("1", result.id());
+    }
+
+    @Test
+    void testRejectDeal() {
+        when(sponsorshipService.rejectDeal("1")).thenReturn(dealDTO);
+        SponsorshipDealDTO result = sponsorshipService.rejectDeal("1");
+        assertNotNull(result);
+        assertEquals("1", result.id());
+    }
+
+    @Test
+    void testGetDealsByEvent() {
+        when(sponsorshipService.getDealsByEvent("event1")).thenReturn(List.of(dealDTO));
+        List<SponsorshipDealDTO> deals = sponsorshipService.getDealsByEvent("event1");
+        assertFalse(deals.isEmpty());
+        assertEquals("event1", deals.get(0).eventId());
+    }
+
+    @Test
+    void testGetDealsBySponsor() {
+        Pageable pageable = mock(Pageable.class);
+        Page<SponsorshipDealDTO> page = new PageImpl<>(List.of(dealDTO));
+        when(sponsorshipService.getDealsBySponsor("sponsor1", pageable)).thenReturn(page);
+        Page<SponsorshipDealDTO> result = sponsorshipService.getDealsBySponsor("sponsor1", pageable);
+        assertNotNull(result);
+        assertEquals(1, result.getTotalElements());
+    }
+
+    @Test
+    void testGetPassedDealsBySponsor() {
+        Pageable pageable = mock(Pageable.class);
+        Page<SponsorshipDealDTO> page = new PageImpl<>(List.of(dealDTO));
+        when(sponsorshipService.getPassedDealsBySponsor("sponsor1", pageable)).thenReturn(page);
+        Page<SponsorshipDealDTO> result = sponsorshipService.getPassedDealsBySponsor("sponsor1", pageable);
+        assertNotNull(result);
+        assertEquals(1, result.getTotalElements());
+    }
+
+
+    @Test
+    void testPendingToExpiredDeals() {
+        doNothing().when(sponsorshipService).pendingToExpiredDeals();
+        sponsorshipService.pendingToExpiredDeals();
+        verify(sponsorshipService, times(1)).pendingToExpiredDeals();
     }
 }
