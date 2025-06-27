@@ -26,8 +26,20 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      - name: Build and Install All Modules
-        run: mvn clean install -DskipTests -pl shared,sponsorMs,configServer,discoveryServer,gatewayApi
+      - name: Build shared
+        run: mvn clean install -DskipTests -f shared/pom.xml
+
+      - name: Build sponsorMs
+        run: mvn clean install -DskipTests -f sponsorMs/pom.xml
+
+      - name: Build configServer
+        run: mvn clean install -DskipTests -f configServer/pom.xml
+
+      - name: Build discoveryServer
+        run: mvn clean install -DskipTests -f discoveryServer/pom.xml
+
+      - name: Build gatewayApi
+        run: mvn clean install -DskipTests -f gatewayApi/pom.xml
 
       - name: Run Unit Tests
         run: mvn test -f sponsorMs/pom.xml
@@ -40,6 +52,7 @@ jobs:
             -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
             -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
             -Dsonar.java.binaries=**/target
+            -Dsonar.inclusions=shared/**,sponsorMs/**,configServer/**,discoveryServer/**,gatewayApi/**
             -Dsonar.exclusions=**/target/**,**/some/other/dir/**,**/*.generated.java
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
