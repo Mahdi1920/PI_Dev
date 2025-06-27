@@ -52,7 +52,7 @@ jobs:
             -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
             -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
             -Dsonar.java.binaries=**/target
-            -Dsonar.inclusions=shared/**,sponsorMs/**,configServer/**,discoveryServer/**,gatewayApi/**
+            -Dsonar.inclusions=shared/**,sponsorMs/**
             -Dsonar.exclusions=**/target/**,**/some/other/dir/**,**/*.generated.java
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
