@@ -60,7 +60,8 @@
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
-      <module name="gatwayApi" target="17" />
+      <module name="sponsoringMs" target="17" />
+      <module name="userMS" target="17" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
