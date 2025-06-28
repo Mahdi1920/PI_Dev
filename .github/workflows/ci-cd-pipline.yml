@@ -102,11 +102,11 @@ jobs:
         run: docker build -t mchabbouh/reclamation-ms:1.0 ./reclamationMS
 
       - name: Tag Sponsor-MS Docker Image for Nexus
-        run: docker tag mchabbouh/sponsor-ms:1.0 localhost:8081/sponsor-ms:1.0
+        run: docker tag mchabbouh/sponsor-ms:1.0 ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
 
-      - name: Login to Nexus Docker Registry
-        run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login localhost:8081 -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
+      - name: Login to Nexus Docker Registry via ngrok
+        run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
 
-      - name: Push Sponsor-MS Docker Image to Nexus
-        run: docker push localhost:8081/sponsor-ms:1.0
+      - name: Push Sponsor-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
 
