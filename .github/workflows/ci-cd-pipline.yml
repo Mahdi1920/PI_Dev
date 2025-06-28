@@ -65,8 +65,8 @@ jobs:
       - name: Run Unit Tests for equipeMs
         run: mvn test -f equipeMs/pom.xml
 
-      #- name: Run Unit Tests for eventMs
-      #  run: mvn test -f eventMs/pom.xml
+      - name: Run Unit Tests for eventMs
+        run: mvn test -f eventMs/pom.xml
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
@@ -110,6 +110,15 @@ jobs:
       - name: Tag Reclamation-MS Docker Image for Nexus
         run: docker tag omarito47/reclamation-ms:1.0 ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
 
+      - name: Tag Config-Server Docker Image for Nexus
+        run: docker tag mchabbouh/config-server:1.0 ${{ secrets.NGROK_URL }}/config-server:1.0
+
+      - name: Tag Discovery-Server Docker Image for Nexus
+        run: docker tag mchabbouh/discovery-server:1.0 ${{ secrets.NGROK_URL }}/discovery-server:1.0
+
+      - name: Tag Gateway-Api Docker Image for Nexus
+        run: docker tag mchabbouh/gateway-api:1.0 ${{ secrets.NGROK_URL }}/gateway-api:1.0
+        
       - name: Login to Nexus Docker Registry via ngrok
         run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
 
@@ -121,3 +130,12 @@ jobs:
 
       - name: Push Reclamation-MS Docker Image to Nexus via ngrok
         run: docker push ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
+
+      - name: Push Config-Server Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/config-server:1.0
+
+      - name: Push Discovery-Server Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/discovery-server:1.0
+
+      - name: Push Gateway-Api Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/gateway-api:1.0
