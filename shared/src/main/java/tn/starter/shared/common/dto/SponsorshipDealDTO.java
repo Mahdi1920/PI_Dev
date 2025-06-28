@@ -2,12 +2,13 @@ package tn.starter.shared.common.dto;
 
 import jakarta.validation.constraints.*;
 import tn.starter.shared.common.enums.Level;
-import tn.starter.shared.common.enums.SponsorsheapDealStatus;
+import tn.starter.shared.common.enums.SponsorshipDealStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 public record SponsorshipDealDTO(
+		String id,
 		@NotBlank(message = "Event ID is required")
 		String eventId,
 
@@ -25,9 +26,9 @@ public record SponsorshipDealDTO(
 		@NotNull(message = "Sponsorship level is required")
 		Level sponsorshipLevel,
 
-		@NotNull(message = "Benefits list is required")
-		@Size(min = 1, message = "At least one benefit must be provided")
-		List<@NotBlank(message = "Benefit must not be blank") String> benefits,
+		//@NotNull(message = "Benefits list is required")
+		//@Size(min = 1, message = "At least one benefit must be provided")
+		List<String> benefits,
 
 		@NotBlank(message = "Contract details are required")
 		String contractDetails,
@@ -40,13 +41,14 @@ public record SponsorshipDealDTO(
 		@FutureOrPresent(message = "Start date must be in the present or future")
 		LocalDateTime startDate,
 
-		@Future(message = "End date must be in the future")
+		@FutureOrPresent(message = "End date must be in the present or future")
 		LocalDateTime endDate,
 
 		LocalDateTime createdAt,
 		LocalDateTime updatedAt,
 
 		//@NotNull(message = "Deal status is required")
-		SponsorsheapDealStatus status
+		SponsorshipDealStatus status,
+		boolean discount
 ) {
 }

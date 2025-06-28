@@ -1,0 +1,123 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - mahdi2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Build shared
+        run: mvn clean install -DskipTests -f shared/pom.xml
+
+      - name: Build configServer
+        run: mvn clean install -DskipTests -f configServer/pom.xml
+
+      - name: Build discoveryServer
+        run: mvn clean install -DskipTests -f discoveryServer/pom.xml
+
+      - name: Build gatewayApi
+        run: mvn clean install -DskipTests -f gatewayApi/pom.xml
+
+      - name: Build sponsorMs
+        run: mvn clean install -DskipTests -f sponsorMs/pom.xml
+
+      - name: Build reclamation
+        run: mvn clean install -DskipTests -f reclamationMS/pom.xml
+
+      - name: Build productMS
+        run: mvn clean install -DskipTests -f productMS/pom.xml
+
+      - name: Build equipeMs
+        run: mvn clean install -DskipTests -f equipeMs/pom.xml
+
+      - name: Build eventMs
+        run: mvn clean install -DskipTests -f eventMs/pom.xml
+
+      - name: Run Unit Tests for sponsorMs
+        run: mvn test -f sponsorMs/pom.xml
+
+      - name: Run Unit Tests for reclamationMs
+        run: mvn test -f reclamationMS/pom.xml
+
+      - name: Run Unit Tests for productMs
+        run: mvn test -f productMS/pom.xml
+
+      - name: Run Unit Tests for equipeMs
+        run: mvn test -f equipeMs/pom.xml
+
+      #- name: Run Unit Tests for eventMs
+      #  run: mvn test -f eventMs/pom.xml
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@v2
+        with:
+          projectBaseDir: .
+          args: >
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+            -Dsonar.java.binaries=**/target
+            -Dsonar.exclusions=**/target/**,configServer/**,discoveryServer/**,gatewayApi/**,**/some/other/dir/**,**/*.generated.java
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Config-Server Docker Image
+        run: docker build -t mchabbouh/config-server:1.0 ./configServer
+
+      - name: Build Discovery-Server Docker Image
+        run: docker build -t mchabbouh/discovery-server:1.0 ./discoveryServer
+
+      - name: Build Gateway-Api Docker Image
+        run: docker build -t mchabbouh/gateway-api:1.0 ./gatewayApi
+
+      - name: Build Sponsor-MS Docker Image
+        run: docker build -t mchabbouh/sponsor-ms:1.0 ./sponsorMs
+
+      - name: Build Product-MS Docker Image
+        run: docker build -t omarito47/product-ms:1.0 ./productMS
+
+      - name: Build Reclamation-MS Docker Image
+        run: docker build -t omarito47/reclamation-ms:1.0 ./reclamationMS
+
+      - name: Tag Sponsor-MS Docker Image for Nexus
+        run: docker tag mchabbouh/sponsor-ms:1.0 ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
+
+      - name: Tag Product-MS Docker Image for Nexus
+        run: docker tag omarito47/product-ms:1.0 ${{ secrets.NGROK_URL }}/product-ms:1.0
+
+      - name: Tag Reclamation-MS Docker Image for Nexus
+        run: docker tag omarito47/reclamation-ms:1.0 ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
+
+      - name: Login to Nexus Docker Registry via ngrok
+        run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
+
+      - name: Push Sponsor-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
+
+      - name: Push Product-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/product-ms:1.0
+
+      - name: Push Reclamation-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/reclamation-ms:1.0

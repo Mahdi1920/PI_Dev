@@ -1,6 +1,7 @@
 package tn.starter.shared.common.dto;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public record EventDTO(
 		String id,
@@ -12,6 +13,8 @@ public record EventDTO(
 		String organizerId,
 		String organizerName,
 		String organizerEmail,
-		boolean sponsorship
+		boolean sponsorship,
+		List<String> sponsors
+
 ) {
 }

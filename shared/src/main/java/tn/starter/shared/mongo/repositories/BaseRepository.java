@@ -7,3 +7,4 @@ import tn.starter.shared.mongo.entities.BaseEntity;
 @NoRepositoryBean
 public interface BaseRepository<T extends BaseEntity,ID> extends MongoRepository<T,ID> {
 }
+
