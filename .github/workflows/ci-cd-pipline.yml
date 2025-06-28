@@ -96,16 +96,28 @@ jobs:
         run: docker build -t mchabbouh/sponsor-ms:1.0 ./sponsorMs
 
       - name: Build Product-MS Docker Image
-        run: docker build -t mchabbouh/product-ms:1.0 ./productMS
+        run: docker build -t omarito47/product-ms:1.0 ./productMS
 
       - name: Build Reclamation-MS Docker Image
-        run: docker build -t mchabbouh/reclamation-ms:1.0 ./reclamationMS
+        run: docker build -t omarito47/reclamation-ms:1.0 ./reclamationMS
 
       - name: Tag Sponsor-MS Docker Image for Nexus
         run: docker tag mchabbouh/sponsor-ms:1.0 ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
+
+      - name: Tag Product-MS Docker Image for Nexus
+        run: docker tag omarito47/product-ms:1.0 ${{ secrets.NGROK_URL }}/product-ms:1.0
+
+      - name: Tag Reclamation-MS Docker Image for Nexus
+        run: docker tag omarito47/reclamation-ms:1.0 ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
 
       - name: Login to Nexus Docker Registry via ngrok
         run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
 
       - name: Push Sponsor-MS Docker Image to Nexus via ngrok
         run: docker push ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
+
+      - name: Push Product-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/product-ms:1.0
+
+      - name: Push Reclamation-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
