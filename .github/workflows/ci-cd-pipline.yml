@@ -101,6 +101,12 @@ jobs:
       - name: Build Reclamation-MS Docker Image
         run: docker build -t omarito47/reclamation-ms:1.0 ./reclamationMS
 
+      - name: Build Equipe-MS Docker Image
+        run: docker build -t garfa/equipe-ms:1.0 ./equipeMs
+
+      - name: Build Event-MS Docker Image
+        run: docker build -t garfa/event-ms:1.0 ./eventMs
+
       - name: Tag Sponsor-MS Docker Image for Nexus
         run: docker tag mchabbouh/sponsor-ms:1.0 ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
 
@@ -118,7 +124,13 @@ jobs:
 
       - name: Tag Gateway-Api Docker Image for Nexus
         run: docker tag mchabbouh/gateway-api:1.0 ${{ secrets.NGROK_URL }}/gateway-api:1.0
-        
+
+      - name: Tag Equipe-MS Docker Image for Nexus
+        run: docker tag garfa/equipe-ms:1.0 ${{ secrets.NGROK_URL }}/equipe-ms:1.0
+
+      - name: Tag Event-MS Docker Image for Nexus
+        run: docker tag garfa/event-ms:1.0 ${{ secrets.NGROK_URL }}/event-ms:1.0
+
       - name: Login to Nexus Docker Registry via ngrok
         run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
 
@@ -139,3 +151,9 @@ jobs:
 
       - name: Push Gateway-Api Docker Image to Nexus via ngrok
         run: docker push ${{ secrets.NGROK_URL }}/gateway-api:1.0
+
+      - name: Push Equipe-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/equipe-ms:1.0
+
+      - name: Push Event-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/event-ms:1.0
