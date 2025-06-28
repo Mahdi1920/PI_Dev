@@ -105,7 +105,7 @@ jobs:
         run: docker tag mchabbouh/sponsor-ms:1.0 localhost:8081/sponsor-ms:1.0
 
       - name: Login to Nexus Docker Registry
-        run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login localhost:8082 -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
+        run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login localhost:8081 -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
 
       - name: Push Sponsor-MS Docker Image to Nexus
         run: docker push localhost:8081/sponsor-ms:1.0
