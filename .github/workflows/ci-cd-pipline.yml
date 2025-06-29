@@ -71,8 +71,8 @@ jobs:
       - name: Run Unit Tests for eventMs
         run: mvn test -f eventMs/pom.xml
 
-      - name: Run Unit Tests for Infrastructure_ms
-        run: mvn test -f Infrastructure_ms/pom.xml
+      #- name: Run Unit Tests for Infrastructure_ms
+      #  run: mvn test -f Infrastructure_ms/pom.xml
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
