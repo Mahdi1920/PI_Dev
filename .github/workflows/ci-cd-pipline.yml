@@ -56,8 +56,19 @@ jobs:
       - name: Build infrastructure_ms
         run: mvn clean install -DskipTests -f Infrastructure_ms/pom.xml
 
+      - name: Build forumms
+        run: mvn clean install -DskipTests -f forumms/pom.xml
+      - name: Build messageriems
+        run: mvn clean install -DskipTests -f messageriems/pom.xml
+
       - name: Run Unit Tests for sponsorMs
         run: mvn test -f sponsorMs/pom.xml
+
+      - name: Run Unit Tests for forumms
+        run: mvn test -f forumms/pom.xml
+      
+      - name: Run Unit Tests for messageriems
+        run: mvn test -f messageriems/pom.xml
 
       - name: Run Unit Tests for reclamationMs
         run: mvn test -f reclamationMS/pom.xml
@@ -110,6 +121,12 @@ jobs:
       - name: Build Equipe-MS Docker Image
         run: docker build -t garfa/equipe-ms:1.0 ./equipeMs
 
+      - name: Build forumms Docker Image
+        run: docker build -t sabrinealoui/forumms:1.0 ./forumms
+      
+      - name: Build messageriems Docker Image
+        run: docker build -t sabrinealoui/messageriems:1.0 ./messageriems
+
       - name: Build Event-MS Docker Image
         run: docker build -t garfa/event-ms:1.0 ./eventMs
 
@@ -127,6 +144,12 @@ jobs:
 
       - name: Tag Sponsor-MS Docker Image for Nexus
         run: docker tag mchabbouh/sponsor-ms:1.0 ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
+
+      - name: Tag forumms Docker Image for Nexus
+        run: docker tag sabrinealoui/forumms:1.0 ${{ secrets.NGROK_URL }}/forumms:1.0
+
+      - name: Tag messageriems Docker Image for Nexus
+        run: docker tag sabrinealoui/messageriems:1.0 ${{ secrets.NGROK_URL }}/messageriems:1.0
 
       - name: Tag Product-MS Docker Image for Nexus
         run: docker tag omarito47/product-ms:1.0 ${{ secrets.NGROK_URL }}/product-ms:1.0
@@ -173,5 +196,11 @@ jobs:
       - name: Push Event-MS Docker Image to Nexus via ngrok
         run: docker push ${{ secrets.NGROK_URL }}/event-ms:1.0
       
+      - name: Push forumms Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/forumms:1.0
+      
+      - name: Push messageriems-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/messageriems:1.0
+
       - name: Push Infrastructure-MS Docker Image to Nexus via ngrok
         run: docker push ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0
