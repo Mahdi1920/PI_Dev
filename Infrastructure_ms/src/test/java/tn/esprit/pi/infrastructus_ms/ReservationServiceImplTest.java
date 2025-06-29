@@ -2,20 +2,21 @@ package tn.esprit.pi.infrastructus_ms;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.*;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import tn.esprit.pi.infrastructus_ms.entities.Infrastructure;
 import tn.esprit.pi.infrastructus_ms.entities.Reservation;
+import tn.esprit.pi.infrastructus_ms.mappers.ReservationMapper;
 import tn.esprit.pi.infrastructus_ms.repositories.ReservationRepository;
-import tn.esprit.pi.infrastructus_ms.services.IReservationService;
+import tn.esprit.pi.infrastructus_ms.services.IReservationServiceImpl;
 import tn.starter.shared.common.dto.InfrastructureDTO;
 import tn.starter.shared.common.dto.ReservationDTO;
-import tn.starter.shared.common.dto.ReservedDatesDTO;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.*;
-
+import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 public class ReservationServiceImplTest {
@@ -24,7 +25,10 @@ public class ReservationServiceImplTest {
     private ReservationRepository reservationRepository;
 
     @Mock
-    private IReservationService reservationService;
+    private ReservationMapper mapper;
+
+    @InjectMocks
+    private IReservationServiceImpl reservationService;
 
     private Reservation reservation;
     private ReservationDTO reservationDTO;
@@ -36,7 +40,6 @@ public class ReservationServiceImplTest {
         MockitoAnnotations.openMocks(this);
 
         infrastructure = Infrastructure.builder()
-                
                 .nom("Stade")
                 .type("Stade")
                 .localisation("Tunis")
@@ -49,7 +52,6 @@ public class ReservationServiceImplTest {
         );
 
         reservation = Reservation.builder()
-                
                 .email("test@example.com")
                 .reservationDate(LocalDate.now())
                 .startDate(LocalDate.now().plusDays(1))
@@ -69,6 +71,10 @@ public class ReservationServiceImplTest {
                 LocalDateTime.now(),
                 LocalDateTime.now()
         );
+
+        // Mock mapping behavior
+        when(mapper.toEntity(any(ReservationDTO.class))).thenReturn(reservation);
+        when(mapper.toDto(any(Reservation.class))).thenReturn(reservationDTO);
     }
 
     // CREATE
@@ -93,7 +99,6 @@ public class ReservationServiceImplTest {
     @Test
     void testUpdateReservation() {
         Reservation updated = Reservation.builder()
-                
                 .email("updated@example.com")
                 .reservationDate(LocalDate.now())
                 .startDate(LocalDate.now().plusDays(2))
@@ -101,9 +106,6 @@ public class ReservationServiceImplTest {
                 .status("APPROVED")
                 .infrastructure(infrastructure)
                 .build();
-
-        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
-        when(reservationRepository.save(any())).thenReturn(updated);
 
         ReservationDTO updatedDTO = new ReservationDTO(
                 1L,
@@ -116,6 +118,11 @@ public class ReservationServiceImplTest {
                 LocalDateTime.now(),
                 LocalDateTime.now()
         );
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(any())).thenReturn(updated);
+        when(mapper.toDto(updated)).thenReturn(updatedDTO);
+        when(mapper.toEntity(updatedDTO)).thenReturn(updated);
 
         ReservationDTO result = reservationService.update(updatedDTO);
         assertEquals("updated@example.com", result.email());
@@ -131,6 +138,5 @@ public class ReservationServiceImplTest {
         verify(reservationRepository, times(1)).deleteById(1L);
     }
 
-    // CUSTOM : getReservedDates
-    
+    // Add more tests as needed...
 }

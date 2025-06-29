@@ -8,6 +8,7 @@ import tn.starter.shared.common.dto.AbonnementDTO;
 import tn.starter.shared.common.enums.AbonnementType;
 import tn.esprit.pi.infrastructus_ms.repositories.AbonnementRepository;
 import tn.esprit.pi.infrastructus_ms.services.IAbonnementServiceImpl;
+import tn.esprit.pi.infrastructus_ms.mappers.AbonnementMapper; // <-- Add this import
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -21,6 +22,9 @@ public class AbonnementServiceImplTest {
     @Mock
     private AbonnementRepository abonnementRepository;
 
+    @Mock
+    private AbonnementMapper abonnementMapper; // <-- Mock the mapper
+
     @InjectMocks
     private IAbonnementServiceImpl abonnementService;
 
@@ -32,7 +36,6 @@ public class AbonnementServiceImplTest {
         MockitoAnnotations.openMocks(this);
 
         abonnement = new Abonnement();
-    
         abonnement.setEmail("user@example.com");
         abonnement.setStartDate(LocalDate.now());
         abonnement.setEndDate(LocalDate.now().plusDays(30));
@@ -48,56 +51,47 @@ public class AbonnementServiceImplTest {
                 LocalDateTime.now(),
                 LocalDateTime.now()
         );
-    }
 
-    // Simuler la conversion DTO -> Entity
-    private Abonnement dtoToEntity(AbonnementDTO dto) {
-        Abonnement a = new Abonnement();
-     
-        a.setEmail(dto.email());
-        a.setStartDate(dto.startDate());
-        a.setEndDate(dto.endDate());
-        a.setType(dto.type());
-        a.setActive(true);
-        return a;
-    }
-
-    // Simuler la conversion Entity -> DTO
-    private AbonnementDTO entityToDTO(Abonnement entity) {
-        return new AbonnementDTO(
-                entity.getId(),
-                entity.getEmail(),
-                entity.getStartDate(),
-                entity.getEndDate(),
-                entity.getType(),
-                LocalDateTime.now(),
-                LocalDateTime.now()
-        );
+        // Mock the mapper behavior
+        when(abonnementMapper.toEntity(any(AbonnementDTO.class))).thenReturn(abonnement);
+        when(abonnementMapper.toDto(any(Abonnement.class))).thenReturn(abonnementDTO);
     }
 
     @Test
     void testCreateAbonnement() {
         when(abonnementRepository.save(any())).thenReturn(abonnement);
 
-        AbonnementDTO saved = entityToDTO(abonnementRepository.save(dtoToEntity(abonnementDTO)));
+        AbonnementDTO saved = abonnementService.add(abonnementDTO);
 
         assertNotNull(saved);
         assertEquals("user@example.com", saved.email());
+        verify(abonnementRepository, times(1)).save(any());
+        verify(abonnementMapper, times(1)).toEntity(any(AbonnementDTO.class));
+        verify(abonnementMapper, times(1)).toDto(any(Abonnement.class));
     }
 
     @Test
     void testFindById() {
         when(abonnementRepository.findById(1L)).thenReturn(Optional.of(abonnement));
 
-        AbonnementDTO result = entityToDTO(abonnementRepository.findById(1L).get());
+        AbonnementDTO result = abonnementService.retrieveById(1L);
 
         assertNotNull(result);
         assertEquals(1L, result.id());
+        verify(abonnementRepository, times(1)).findById(1L);
+        verify(abonnementMapper, times(1)).toDto(any(Abonnement.class));
     }
 
     @Test
     void testUpdateAbonnement() {
-        Abonnement updated = dtoToEntity(new AbonnementDTO(
+        Abonnement updated = new Abonnement();
+        updated.setEmail("updated@example.com");
+        updated.setStartDate(LocalDate.now());
+        updated.setEndDate(LocalDate.now().plusDays(60));
+        updated.setType(AbonnementType.BRONZE);
+        updated.setActive(true);
+
+        AbonnementDTO updatedDTO = new AbonnementDTO(
                 1L,
                 "updated@example.com",
                 LocalDate.now(),
@@ -105,15 +99,21 @@ public class AbonnementServiceImplTest {
                 AbonnementType.BRONZE,
                 LocalDateTime.now(),
                 LocalDateTime.now()
-        ));
+        );
 
         when(abonnementRepository.findById(1L)).thenReturn(Optional.of(abonnement));
         when(abonnementRepository.save(any())).thenReturn(updated);
+        when(abonnementMapper.toEntity(any(AbonnementDTO.class))).thenReturn(updated);
+        when(abonnementMapper.toDto(any(Abonnement.class))).thenReturn(updatedDTO);
 
-        AbonnementDTO result = entityToDTO(abonnementRepository.save(updated));
+        AbonnementDTO result = abonnementService.update(updatedDTO);
 
         assertEquals("updated@example.com", result.email());
         assertEquals(AbonnementType.BRONZE, result.type());
+        verify(abonnementRepository, times(1)).findById(1L);
+        verify(abonnementRepository, times(1)).save(any());
+        verify(abonnementMapper, atLeastOnce()).toEntity(any(AbonnementDTO.class));
+        verify(abonnementMapper, atLeastOnce()).toDto(any(Abonnement.class));
     }
 
     @Test
@@ -129,22 +129,26 @@ public class AbonnementServiceImplTest {
     @Test
     void testFindByEmail() {
         when(abonnementRepository.findByEmail("user@example.com")).thenReturn(List.of(abonnement));
+        when(abonnementMapper.toDto(any(Abonnement.class))).thenReturn(abonnementDTO);
 
-        List<AbonnementDTO> result = abonnementRepository.findByEmail("user@example.com")
-                .stream().map(this::entityToDTO).toList();
+        List<AbonnementDTO> result = abonnementService.findByEmail("user@example.com");
 
         assertEquals(1, result.size());
         assertEquals("user@example.com", result.get(0).email());
+        verify(abonnementRepository, times(1)).findByEmail("user@example.com");
+        verify(abonnementMapper, atLeastOnce()).toDto(any(Abonnement.class));
     }
 
     @Test
     void testFindByType() {
         when(abonnementRepository.findByType(AbonnementType.GOLD)).thenReturn(List.of(abonnement));
+        when(abonnementMapper.toDto(any(Abonnement.class))).thenReturn(abonnementDTO);
 
-        List<AbonnementDTO> result = abonnementRepository.findByType(AbonnementType.GOLD)
-                .stream().map(this::entityToDTO).toList();
+        List<AbonnementDTO> result = abonnementService.findByType(AbonnementType.GOLD);
 
         assertEquals(1, result.size());
         assertEquals(AbonnementType.GOLD, result.get(0).type());
+        verify(abonnementRepository, times(1)).findByType(AbonnementType.GOLD);
+        verify(abonnementMapper, atLeastOnce()).toDto(any(Abonnement.class));
     }
 }
