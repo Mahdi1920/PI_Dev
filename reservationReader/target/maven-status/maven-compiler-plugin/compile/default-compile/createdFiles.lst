@@ -1,0 +1,14 @@
+tn\esprit\pi\reservationreader\repository\ReservationRepository.class
+tn\esprit\pi\reservationreader\dto\ReservationResponse.class
+tn\esprit\pi\reservationreader\ReservationReaderApplication.class
+tn\esprit\pi\reservationreader\service\ReservationService.class
+tn\esprit\pi\reservationreader\dto\ReservationResponse$ReservationResponseBuilder.class
+tn\esprit\pi\reservationreader\controller\HealthController.class
+tn\esprit\pi\reservationreader\document\ReservationDocument.class
+tn\esprit\pi\reservationreader\exception\GlobalExceptionHandler$ErrorResponse.class
+tn\esprit\pi\reservationreader\document\ReservationDocument$ReservationDocumentBuilder.class
+tn\esprit\pi\reservationreader\service\ReservationServiceImpl.class
+tn\esprit\pi\reservationreader\exception\GlobalExceptionHandler.class
+tn\esprit\pi\reservationreader\exception\GlobalExceptionHandler$ErrorResponse$ErrorResponseBuilder.class
+tn\esprit\pi\reservationreader\controller\ReservationController.class
+tn\esprit\pi\reservationreader\exception\ReservationNotFoundException.class
