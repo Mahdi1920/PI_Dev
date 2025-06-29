@@ -54,7 +54,7 @@ jobs:
         run: mvn clean install -DskipTests -f eventMs/pom.xml
 
       - name: Build infrastructure_ms
-        run: mvn clean install -DskipTests -f infrastructure_ms/pom.xml
+        run: mvn clean install -DskipTests -f Infrastructure_ms/pom.xml
 
       - name: Run Unit Tests for sponsorMs
         run: mvn test -f sponsorMs/pom.xml
