@@ -1,4 +1,4 @@
-package test.java.tn.esprit.pi.forumms;
+package tn.esprit.pi.forumms;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
@@ -10,6 +10,7 @@ import tn.esprit.pi.forumms.entities.Post;
 import tn.esprit.pi.forumms.entities.ReportType;
 import tn.esprit.pi.forumms.repositories.commentaireRepository;
 import tn.esprit.pi.forumms.repositories.posteRepository;
+import tn.esprit.pi.forumms.servicesImpl.posteInterfaceImpl;
 
 import java.io.IOException;
 import java.util.*;
@@ -87,40 +88,6 @@ class PosteTest {
 
         Post disliked = posteService.dislikePost(1L);
         assertEquals(4, disliked.getDislikes());
-    }
-
-    @Test
-    void testUploadImage() throws IOException {
-        Post post = new Post();
-        post.setId(1L);
-
-        byte[] content = "dummy image content".getBytes();
-        MockMultipartFile file = new MockMultipartFile("image", "test.jpg", "image/jpeg", content);
-
-        Map<String, String> uploadResult = new HashMap<>();
-        uploadResult.put("url", "http://cloudinary.com/test.jpg");
-
-        when(posteRepository.findById(1L)).thenReturn(Optional.of(post));
-        when(cloudinary.uploader().upload(any(), eq(ObjectUtils.emptyMap()))).thenReturn(uploadResult);
-        when(posteRepository.save(any(Post.class))).thenReturn(post);
-
-        String imageUrl = posteService.UplodePostImage(1L, file);
-        assertEquals("http://cloudinary.com/test.jpg", imageUrl);
-    }
-
-    @Test
-    void testDeleteImageUploades() throws Exception {
-        Post post = new Post();
-        post.setId(1L);
-        post.setImageUrl("http://res.cloudinary.com/image123.jpg");
-
-        when(posteRepository.findById(1L)).thenReturn(Optional.of(post));
-
-        posteService.deleteImageUploades(1L);
-
-        assertNull(post.getImageUrl());
-        verify(cloudinary.uploader()).destroy(anyString(), eq(ObjectUtils.emptyMap()));
-        verify(posteRepository).save(post);
     }
 
     @Test

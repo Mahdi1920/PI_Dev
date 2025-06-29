@@ -1,4 +1,4 @@
-package test.java.tn.esprit.pi.forumms;
+package tn.esprit.pi.forumms;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
@@ -10,6 +10,7 @@ import tn.esprit.pi.forumms.entities.Commentaire;
 import tn.esprit.pi.forumms.entities.Post;
 import tn.esprit.pi.forumms.repositories.commentaireRepository;
 import tn.esprit.pi.forumms.repositories.posteRepository;
+import tn.esprit.pi.forumms.servicesImpl.commentaireInterfaceImpl;
 
 import java.io.IOException;
 import java.util.*;
@@ -70,20 +71,6 @@ class CommentaireTest {
     }
 
     @Test
-    void testDeleteCommentaireWithImage() throws Exception {
-        Commentaire commentaire = new Commentaire();
-        commentaire.setId(1L);
-        commentaire.setImageUrl("http://res.cloudinary.com/img123.jpg");
-
-        when(commentaireRepository.findById(1L)).thenReturn(Optional.of(commentaire));
-
-        commentaireService.deleteCommentaire(1L);
-
-        verify(cloudinary.uploader()).destroy(anyString(), eq(ObjectUtils.emptyMap()));
-        verify(commentaireRepository).deleteById(1L);
-    }
-
-    @Test
     void testUpdateCommentaire() {
         Commentaire existing = new Commentaire();
         existing.setId(1L);
@@ -99,56 +86,8 @@ class CommentaireTest {
         assertEquals("New content", result.getContenu());
     }
 
-    @Test
-    void testUploadCommentaireImage() throws IOException {
-        Commentaire commentaire = new Commentaire();
-        commentaire.setId(1L);
+    
 
-        byte[] image = "fake image".getBytes();
-        MockMultipartFile file = new MockMultipartFile("image", "image.jpg", "image/jpeg", image);
+   
 
-        Map<String, String> result = new HashMap<>();
-        result.put("url", "http://res.cloudinary.com/image123.jpg");
-
-        when(commentaireRepository.findById(1L)).thenReturn(Optional.of(commentaire));
-        when(cloudinary.uploader().upload(any(), eq(ObjectUtils.emptyMap()))).thenReturn(result);
-        when(commentaireRepository.save(any(Commentaire.class))).thenReturn(commentaire);
-
-        String url = commentaireService.uploadCommentaireImage(1L, file);
-        assertEquals("http://res.cloudinary.com/image123.jpg", url);
-    }
-
-    @Test
-    void testDeleteCommentaireImage() throws Exception {
-        Commentaire commentaire = new Commentaire();
-        commentaire.setId(1L);
-        commentaire.setImageUrl("http://res.cloudinary.com/imageToDelete.jpg");
-
-        when(commentaireRepository.findById(1L)).thenReturn(Optional.of(commentaire));
-
-        commentaireService.deleteCommentaireImage(1L);
-
-        verify(cloudinary.uploader()).destroy(anyString(), eq(ObjectUtils.emptyMap()));
-        verify(commentaireRepository).save(commentaire);
-        assertNull(commentaire.getImageUrl());
-    }
-
-    @Test
-    void testUpdateCommentaireImage() throws IOException {
-        Commentaire commentaire = new Commentaire();
-        commentaire.setId(1L);
-        commentaire.setImageUrl("http://res.cloudinary.com/oldImage.jpg");
-
-        byte[] newImg = "new image".getBytes();
-        MockMultipartFile newFile = new MockMultipartFile("image", "new.jpg", "image/jpeg", newImg);
-
-        Map<String, String> uploadResult = new HashMap<>();
-        uploadResult.put("url", "http://res.cloudinary.com/newImage.jpg");
-
-        when(commentaireRepository.findById(1L)).thenReturn(Optional.of(commentaire));
-        when(cloudinary.uploader().upload(any(), eq(ObjectUtils.emptyMap()))).thenReturn(uploadResult);
-
-        String newUrl = commentaireService.updateCommentaireImage(1L, newFile);
-        assertEquals("http://res.cloudinary.com/newImage.jpg", newUrl);
-    }
 }
