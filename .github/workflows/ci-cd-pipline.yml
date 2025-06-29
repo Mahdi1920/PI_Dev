@@ -53,6 +53,9 @@ jobs:
       - name: Build eventMs
         run: mvn clean install -DskipTests -f eventMs/pom.xml
 
+      - name: Build infrastructure_ms
+        run: mvn clean install -DskipTests -f infrastructure_ms/pom.xml
+
       - name: Run Unit Tests for sponsorMs
         run: mvn test -f sponsorMs/pom.xml
 
@@ -67,6 +70,8 @@ jobs:
 
       - name: Run Unit Tests for eventMs
         run: mvn test -f eventMs/pom.xml
+      - name: Run Unit Tests for infrastructure_ms
+        run: mvn test -f infrastructure_ms/pom.xml
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
@@ -107,6 +112,9 @@ jobs:
       - name: Build Event-MS Docker Image
         run: docker build -t garfa/event-ms:1.0 ./eventMs
 
+      - name: Build Infrastructure-MS Docker Image
+        run: docker build -t chaym/infrastructure-ms:1.0 ./infrastructure_ms
+
       - name: Tag Config-Server Docker Image for Nexus
         run: docker tag mchabbouh/config-server:1.0 ${{ secrets.NGROK_URL }}/config-server:1.0
 
@@ -130,6 +138,9 @@ jobs:
 
       - name: Tag Event-MS Docker Image for Nexus
         run: docker tag garfa/event-ms:1.0 ${{ secrets.NGROK_URL }}/event-ms:1.0
+
+      # - name: Tag Infrastructure-MS Docker Image for Nexus
+      #   run: docker tag chaym/infrastructure-ms:1.0 ${{ secrets.N
 
       - name: Login to Nexus Docker Registry via ngrok
         run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
