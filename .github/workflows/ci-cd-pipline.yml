@@ -7,7 +7,7 @@ on:
       - mahdi2
 
 jobs:
-  build:
+  test-and-sonar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,64 +26,16 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      - name: Build shared
-        run: mvn clean install -DskipTests -f shared/pom.xml
-
-      - name: Build configServer
-        run: mvn clean install -DskipTests -f configServer/pom.xml
-
-      - name: Build discoveryServer
-        run: mvn clean install -DskipTests -f discoveryServer/pom.xml
-
-      - name: Build gatewayApi
-        run: mvn clean install -DskipTests -f gatewayApi/pom.xml
-
-      - name: Build sponsorMs
-        run: mvn clean install -DskipTests -f sponsorMs/pom.xml
-
-      - name: Build reclamation
-        run: mvn clean install -DskipTests -f reclamationMS/pom.xml
-
-      - name: Build productMS
-        run: mvn clean install -DskipTests -f productMS/pom.xml
-
-      - name: Build equipeMs
-        run: mvn clean install -DskipTests -f equipeMs/pom.xml
-
-      - name: Build eventMs
-        run: mvn clean install -DskipTests -f eventMs/pom.xml
-
-      - name: Build infrastructure_ms
-        run: mvn clean install -DskipTests -f Infrastructure_ms/pom.xml
-
-      - name: Build forumms
-        run: mvn clean install -DskipTests -f forumms/pom.xml
-      - name: Build messageriems
-        run: mvn clean install -DskipTests -f messageriems/pom.xml
-
-      - name: Run Unit Tests for sponsorMs
-        run: mvn test -f sponsorMs/pom.xml
-
-      - name: Run Unit Tests for forumms
-        run: mvn test -f forumms/pom.xml
-      
-      - name: Run Unit Tests for messageriems
-        run: mvn test -f messageriems/pom.xml
-
-      - name: Run Unit Tests for reclamationMs
-        run: mvn test -f reclamationMS/pom.xml
-
-      - name: Run Unit Tests for productMs
-        run: mvn test -f productMS/pom.xml
-
-      - name: Run Unit Tests for equipeMs
-        run: mvn test -f equipeMs/pom.xml
-
-      - name: Run Unit Tests for eventMs
-        run: mvn test -f eventMs/pom.xml
-
-      #- name: Run Unit Tests for Infrastructure_ms
-      #  run: mvn test -f Infrastructure_ms/pom.xml
+      # Run tests for all modules (add/remove as needed)
+      - name: Run Unit Tests for all modules
+        run: |
+          mvn test -f sponsorMs/pom.xml
+          mvn test -f forumms/pom.xml
+          mvn test -f messageriems/pom.xml
+          mvn test -f reclamationMS/pom.xml
+          mvn test -f productMS/pom.xml
+          mvn test -f equipeMs/pom.xml
+          mvn test -f eventMs/pom.xml
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
@@ -98,111 +50,107 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
+  build-and-docker:
+    needs: test-and-sonar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      # Clean install all projects (add/remove as needed)
+      - name: Clean install all modules
+        run: |
+          mvn clean install -DskipTests -f shared/pom.xml
+          mvn clean install -DskipTests -f configServer/pom.xml
+          mvn clean install -DskipTests -f discoveryServer/pom.xml
+          mvn clean install -DskipTests -f gatewayApi/pom.xml
+          mvn clean install -DskipTests -f sponsorMs/pom.xml
+          mvn clean install -DskipTests -f reclamationMS/pom.xml
+          mvn clean install -DskipTests -f productMS/pom.xml
+          mvn clean install -DskipTests -f equipeMs/pom.xml
+          mvn clean install -DskipTests -f eventMs/pom.xml
+          mvn clean install -DskipTests -f Infrastructure_ms/pom.xml
+          mvn clean install -DskipTests -f forumms/pom.xml
+          mvn clean install -DskipTests -f messageriems/pom.xml
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build Config-Server Docker Image
-        run: docker build -t mchabbouh/config-server:1.0 ./configServer
+      # Build Docker images (add/remove as needed)
+      - name: Build Docker Images
+        run: |
+          docker build -t mchabbouh/config-server:1.0 ./configServer
+          docker build -t mchabbouh/discovery-server:1.0 ./discoveryServer
+          docker build -t mchabbouh/gateway-api:1.0 ./gatewayApi
+          docker build -t mchabbouh/sponsor-ms:1.0 ./sponsorMs
+          docker build -t omarito47/product-ms:1.0 ./productMS
+          docker build -t omarito47/reclamation-ms:1.0 ./reclamationMS
+          docker build -t garfa/equipe-ms:1.0 ./equipeMs
+          docker build -t garfa/event-ms:1.0 ./eventMs
+          docker build -t sabrinealoui/forumms:1.0 ./forumms
+          docker build -t sabrinealoui/messageriems:1.0 ./messageriems
+          docker build -t chaymaa354/infrastructure-ms:1.0 ./Infrastructure_ms
 
-      - name: Build Discovery-Server Docker Image
-        run: docker build -t mchabbouh/discovery-server:1.0 ./discoveryServer
+  tag-and-push:
+    needs: build-and-docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Build Gateway-Api Docker Image
-        run: docker build -t mchabbouh/gateway-api:1.0 ./gatewayApi
+      # Tag images for Nexus/ngrok
+      - name: Tag Docker Images for Nexus
+        run: |
+          docker tag mchabbouh/config-server:1.0 ${{ secrets.NGROK_URL }}/config-server:1.0
+          docker tag mchabbouh/discovery-server:1.0 ${{ secrets.NGROK_URL }}/discovery-server:1.0
+          docker tag mchabbouh/gateway-api:1.0 ${{ secrets.NGROK_URL }}/gateway-api:1.0
+          docker tag mchabbouh/sponsor-ms:1.0 ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
+          docker tag omarito47/product-ms:1.0 ${{ secrets.NGROK_URL }}/product-ms:1.0
+          docker tag omarito47/reclamation-ms:1.0 ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
+          docker tag garfa/equipe-ms:1.0 ${{ secrets.NGROK_URL }}/equipe-ms:1.0
+          docker tag garfa/event-ms:1.0 ${{ secrets.NGROK_URL }}/event-ms:1.0
+          docker tag sabrinealoui/forumms:1.0 ${{ secrets.NGROK_URL }}/forumms:1.0
+          docker tag sabrinealoui/messageriems:1.0 ${{ secrets.NGROK_URL }}/messageriems:1.0
+          docker tag chaymaa354/infrastructure-ms:1.0 ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0
 
-      - name: Build Sponsor-MS Docker Image
-        run: docker build -t mchabbouh/sponsor-ms:1.0 ./sponsorMs
+      # Login and push images
+      - name: Login to Nexus Docker Registry via ngrok
+        run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
 
-      - name: Build Product-MS Docker Image
-        run: docker build -t omarito47/product-ms:1.0 ./productMS
+      - name: Push Docker Images to Nexus via ngrok
+        run: |
+          docker push ${{ secrets.NGROK_URL }}/config-server:1.0
+          docker push ${{ secrets.NGROK_URL }}/discovery-server:1.0
+          docker push ${{ secrets.NGROK_URL }}/gateway-api:1.0
+          docker push ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
+          docker push ${{ secrets.NGROK_URL }}/product-ms:1.0
+          docker push ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
+          docker push ${{ secrets.NGROK_URL }}/equipe-ms:1.0
+          docker push ${{ secrets.NGROK_URL }}/event-ms:1.0
+          docker push ${{ secrets.NGROK_URL }}/forumms:1.0
+          docker push ${{ secrets.NGROK_URL }}/messageriems:1.0
+          docker push ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0
 
-      - name: Build Reclamation-MS Docker Image
-        run: docker build -t omarito47/reclamation-ms:1.0 ./reclamationMS
-
-      - name: Build Equipe-MS Docker Image
-        run: docker build -t garfa/equipe-ms:1.0 ./equipeMs
-
-      - name: Build forumms Docker Image
-        run: docker build -t sabrinealoui/forumms:1.0 ./forumms
-      
-      - name: Build messageriems Docker Image
-        run: docker build -t sabrinealoui/messageriems:1.0 ./messageriems
-
-      - name: Build Event-MS Docker Image
-        run: docker build -t garfa/event-ms:1.0 ./eventMs
-
-      - name: Build Infrastructure-MS Docker Image
-        run: docker build -t chaymaa354/infrastructure-ms:1.0 ./Infrastructure_ms
-
-      - name: Tag Config-Server Docker Image for Nexus
-        run: docker tag mchabbouh/config-server:1.0 ${{ secrets.NGROK_URL }}/config-server:1.0
-
-      - name: Tag Discovery-Server Docker Image for Nexus
-        run: docker tag mchabbouh/discovery-server:1.0 ${{ secrets.NGROK_URL }}/discovery-server:1.0
-
-      - name: Tag Gateway-Api Docker Image for Nexus
-        run: docker tag mchabbouh/gateway-api:1.0 ${{ secrets.NGROK_URL }}/gateway-api:1.0
-
-      - name: Tag Sponsor-MS Docker Image for Nexus
-        run: docker tag mchabbouh/sponsor-ms:1.0 ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
-
-      - name: Tag forumms Docker Image for Nexus
-        run: docker tag sabrinealoui/forumms:1.0 ${{ secrets.NGROK_URL }}/forumms:1.0
-
-      - name: Tag messageriems Docker Image for Nexus
-        run: docker tag sabrinealoui/messageriems:1.0 ${{ secrets.NGROK_URL }}/messageriems:1.0
-
-      - name: Tag Product-MS Docker Image for Nexus
-        run: docker tag omarito47/product-ms:1.0 ${{ secrets.NGROK_URL }}/product-ms:1.0
-
-      - name: Tag Reclamation-MS Docker Image for Nexus
-        run: docker tag omarito47/reclamation-ms:1.0 ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
-
-      - name: Tag Equipe-MS Docker Image for Nexus
-        run: docker tag garfa/equipe-ms:1.0 ${{ secrets.NGROK_URL }}/equipe-ms:1.0
-
-      - name: Tag Event-MS Docker Image for Nexus
-        run: docker tag garfa/event-ms:1.0 ${{ secrets.NGROK_URL }}/event-ms:1.0
-
-      - name: Tag Infrastructure-MS Docker Image for Nexus
-        run: docker tag chaymaa354/infrastructure-ms:1.0 ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0
+  run-docker-compose:
+    needs: tag-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Login to Nexus Docker Registry via ngrok
         run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
 
-      - name: Push Config-Server Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/config-server:1.0
-
-      - name: Push Discovery-Server Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/discovery-server:1.0
-
-      - name: Push Gateway-Api Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/gateway-api:1.0
-
-      - name: Push Sponsor-MS Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
-
-      - name: Push Product-MS Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/product-ms:1.0
-
-      - name: Push Reclamation-MS Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
-
-      - name: Push Equipe-MS Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/equipe-ms:1.0
-
-      - name: Push Event-MS Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/event-ms:1.0
-
-      - name: Push Event-MS Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/event-ms:1.0
-      
-      - name: Push forumms Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/forumms:1.0
-      
-      - name: Push messageriems-MS Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/messageriems:1.0
-
-      - name: Push Infrastructure-MS Docker Image to Nexus via ngrok
-        run: docker push ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0
-      
+      - name: Run Docker Compose
+        run: docker-compose up -d
