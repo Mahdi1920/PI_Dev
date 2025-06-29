@@ -70,9 +70,9 @@ jobs:
 
       - name: Run Unit Tests for eventMs
         run: mvn test -f eventMs/pom.xml
-        
-      - name: Run Unit Tests for infrastructure_ms
-        run: mvn test -f infrastructure_ms/pom.xml
+
+      - name: Run Unit Tests for Infrastructure_ms
+        run: mvn test -f Infrastructure_ms/pom.xml
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
@@ -114,7 +114,7 @@ jobs:
         run: docker build -t garfa/event-ms:1.0 ./eventMs
 
       - name: Build Infrastructure-MS Docker Image
-        run: docker build -t chaymaa354/infrastructure-ms:1.0 ./infrastructure_ms
+        run: docker build -t chaymaa354/infrastructure-ms:1.0 ./Infrastructure_ms
 
       - name: Tag Config-Server Docker Image for Nexus
         run: docker tag mchabbouh/config-server:1.0 ${{ secrets.NGROK_URL }}/config-server:1.0
@@ -172,3 +172,6 @@ jobs:
 
       - name: Push Event-MS Docker Image to Nexus via ngrok
         run: docker push ${{ secrets.NGROK_URL }}/event-ms:1.0
+      
+      - name: Push Infrastructure-MS Docker Image to Nexus via ngrok
+        run: docker push ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0
