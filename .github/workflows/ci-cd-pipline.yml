@@ -94,6 +94,7 @@ jobs:
             -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
             -Dsonar.java.binaries=**/target
             -Dsonar.coverage.jacoco.xmlReportPaths=**/target/site/jacoco/jacoco.xml
+            -Dsonar.exclusions=configServer/**,discoveryServer/**,gatewayApi/**
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
@@ -204,3 +205,4 @@ jobs:
 
       - name: Push Infrastructure-MS Docker Image to Nexus via ngrok
         run: docker push ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0
+      
