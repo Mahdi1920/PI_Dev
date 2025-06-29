@@ -19,8 +19,8 @@ public class ReservationServiceImpl implements ReservationService {
     private final ReservationRepository reservationRepository;
 
     @Override
-    public ReservationResponse getReservationById(String id) {
-        log.info("Getting reservation by ID: {}", id);
+    public ReservationResponse getReservationById(String id, String currentUserId) {
+        log.info("Getting reservation by ID: {} for user: {}", id, currentUserId);
         
         ReservationDocument document = reservationRepository.findById(id)
                 .orElseThrow(() -> new ReservationNotFoundException("Reservation not found with ID: " + id));
@@ -73,6 +73,16 @@ public class ReservationServiceImpl implements ReservationService {
         log.info("Getting reservations for user: {} and event: {}", userId, eventId);
         
         List<ReservationDocument> documents = reservationRepository.findByUserIdAndEventId(userId, eventId);
+        return documents.stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ReservationResponse> getReservationsByEventIdAndStatus(String eventId, String status) {
+        log.info("Getting reservations for event: {} with status: {}", eventId, status);
+        
+        List<ReservationDocument> documents = reservationRepository.findByEventIdAndStatus(eventId, status);
         return documents.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());

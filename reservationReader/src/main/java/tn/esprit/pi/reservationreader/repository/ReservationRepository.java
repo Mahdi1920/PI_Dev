@@ -16,4 +16,6 @@ public interface ReservationRepository extends MongoRepository<ReservationDocume
     List<ReservationDocument> findByStatus(String status);
 
     List<ReservationDocument> findByUserIdAndEventId(String userId, String eventId);
+
+    List<ReservationDocument> findByEventIdAndStatus(String eventId, String status);
 }

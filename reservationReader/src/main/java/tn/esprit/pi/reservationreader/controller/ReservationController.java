@@ -3,9 +3,11 @@ package tn.esprit.pi.reservationreader.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.reservationreader.dto.ReservationResponse;
 import tn.esprit.pi.reservationreader.service.ReservationService;
+import tn.starter.shared.common.utils.KeycloakUtils;
 
 import java.util.List;
 
@@ -16,30 +18,41 @@ import java.util.List;
 public class ReservationController {
 
     private final ReservationService reservationService;
+    private final KeycloakUtils keycloakUtils;
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('USER', 'PARTICIPANT', 'ADMIN')")
     public ResponseEntity<ReservationResponse> getReservationById(@PathVariable String id) {
         log.info("Getting reservation by ID: {}", id);
         
-        ReservationResponse reservation = reservationService.getReservationById(id);
+        String currentUserId = keycloakUtils.getCurrentUserId();
+        ReservationResponse reservation = reservationService.getReservationById(id, currentUserId);
         return ResponseEntity.ok(reservation);
     }
 
-    @GetMapping("/api/getReservations")
-    public ResponseEntity<List<ReservationResponse>> getReservations(
-            @RequestParam(required = false) String userId,
+    @GetMapping("/my")
+    @PreAuthorize("hasAnyRole('USER', 'PARTICIPANT', 'ADMIN')")
+    public ResponseEntity<List<ReservationResponse>> getMyReservations() {
+        
+        String currentUserId = keycloakUtils.getCurrentUserId();
+        log.info("Getting reservations for user: {}", currentUserId);
+        
+        List<ReservationResponse> reservations = reservationService.getReservationsByUserId(currentUserId);
+        return ResponseEntity.ok(reservations);
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'ORGANISATEUR')")
+    public ResponseEntity<List<ReservationResponse>> getAllReservations(
             @RequestParam(required = false) String eventId,
             @RequestParam(required = false) String status) {
         
-        log.info("Getting reservations with filters - userId: {}, eventId: {}, status: {}", 
-                userId, eventId, status);
+        log.info("Getting all reservations with filters - eventId: {}, status: {}", eventId, status);
         
         List<ReservationResponse> reservations;
         
-        if (userId != null && eventId != null) {
-            reservations = reservationService.getReservationsByUserIdAndEventId(userId, eventId);
-        } else if (userId != null) {
-            reservations = reservationService.getReservationsByUserId(userId);
+        if (eventId != null && status != null) {
+            reservations = reservationService.getReservationsByEventIdAndStatus(eventId, status);
         } else if (eventId != null) {
             reservations = reservationService.getReservationsByEventId(eventId);
         } else if (status != null) {

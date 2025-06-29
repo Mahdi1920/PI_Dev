@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface ReservationService {
 
-    ReservationResponse getReservationById(String id);
+    ReservationResponse getReservationById(String id, String currentUserId);
 
     List<ReservationResponse> getAllReservations();
 
@@ -17,4 +17,6 @@ public interface ReservationService {
     List<ReservationResponse> getReservationsByStatus(String status);
 
     List<ReservationResponse> getReservationsByUserIdAndEventId(String userId, String eventId);
+
+    List<ReservationResponse> getReservationsByEventIdAndStatus(String eventId, String status);
 }

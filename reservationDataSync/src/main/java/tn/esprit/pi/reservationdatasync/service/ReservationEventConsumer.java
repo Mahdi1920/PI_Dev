@@ -46,6 +46,9 @@ public class ReservationEventConsumer {
             case "RESERVATION_CREATED":
                 handleReservationCreated(event);
                 break;
+            case "RESERVATION_CONFIRMED":
+                handleReservationConfirmed(event);
+                break;
             case "RESERVATION_CANCELLED":
                 handleReservationCancelled(event);
                 break;
@@ -80,6 +83,40 @@ public class ReservationEventConsumer {
 
         reservationRepository.save(document);
         log.info("Saved new reservation to MongoDB: {}", event.getReservationId());
+    }
+
+    private void handleReservationConfirmed(ReservationEvent event) {
+        log.info("Processing RESERVATION_CONFIRMED event for reservation: {}", event.getReservationId());
+
+        // Find existing reservation and update status
+        reservationRepository.findByReservationId(event.getReservationId())
+                .ifPresentOrElse(
+                        document -> {
+                            document.setStatus(event.getStatus());
+                            document.setUpdatedAt(LocalDateTime.now());
+                            reservationRepository.save(document);
+                            log.info("Updated reservation status to CONFIRMED: {}", event.getReservationId());
+                        },
+                        () -> {
+                            log.warn("Reservation not found for confirmation: {}", event.getReservationId());
+                            // Create the document anyway to maintain consistency
+                            ReservationDocument document = ReservationDocument.builder()
+                                    .reservationId(event.getReservationId())
+                                    .eventId(event.getEventId())
+                                    .userId(event.getUserId())
+                                    .seatCount(event.getSeatCount())
+                                    .status(event.getStatus())
+                                    .createdAt(event.getTimestamp())
+                                    .updatedAt(LocalDateTime.now())
+                                    .userEmail(event.getUserEmail())
+                                    .eventName(event.getEventName())
+                                    .eventDate(event.getEventDate())
+                                    .totalPrice(event.getTotalPrice())
+                                    .build();
+                            reservationRepository.save(document);
+                            log.info("Created confirmed reservation in MongoDB: {}", event.getReservationId());
+                        }
+                );
     }
 
     private void handleReservationCancelled(ReservationEvent event) {

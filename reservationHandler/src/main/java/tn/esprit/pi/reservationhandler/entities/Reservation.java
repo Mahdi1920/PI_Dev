@@ -31,7 +31,8 @@ public class Reservation {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private ReservationStatus status;
+    @Builder.Default
+    private ReservationStatus status = ReservationStatus.PENDING;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
