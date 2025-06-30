@@ -50,7 +50,7 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-  build-and-docker:
+  build-and-docker-push:
     needs: test-and-sonar
     runs-on: ubuntu-latest
     steps:
@@ -118,12 +118,7 @@ jobs:
           docker tag sabrinealoui/forumms:1.0 ${{ secrets.NGROK_URL }}/forumms:1.0
           docker tag sabrinealoui/messageriems:1.0 ${{ secrets.NGROK_URL }}/messageriems:1.0
           docker tag chaymaa354/infrastructure-ms:1.0 ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0
-  push:
-    needs: build-and-docker
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
+     
       # Login and push images
       - name: Login to Nexus Docker Registry via ngrok
         run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
@@ -140,10 +135,10 @@ jobs:
           docker push ${{ secrets.NGROK_URL }}/event-ms:1.0
           docker push ${{ secrets.NGROK_URL }}/forumms:1.0
           docker push ${{ secrets.NGROK_URL }}/messageriems:1.0
-          docker push ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0
+          docker push ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0    
 
   run-docker-compose:
-    needs: push
+    needs: build-and-docker-push
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
