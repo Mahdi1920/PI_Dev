@@ -34,6 +34,7 @@ jobs:
           mvn test -f messageriems/pom.xml
           mvn test -f reclamationMS/pom.xml
           mvn test -f productMS/pom.xml
+          mvn test -f Infrastructure_ms/pom.xml
           mvn test -f equipeMs/pom.xml
           mvn test -f eventMs/pom.xml
 

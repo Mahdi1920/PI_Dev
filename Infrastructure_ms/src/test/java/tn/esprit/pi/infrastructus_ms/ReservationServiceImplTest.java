@@ -8,13 +8,17 @@ import org.mockito.MockitoAnnotations;
 import tn.esprit.pi.infrastructus_ms.entities.Infrastructure;
 import tn.esprit.pi.infrastructus_ms.entities.Reservation;
 import tn.esprit.pi.infrastructus_ms.mappers.ReservationMapper;
+import tn.esprit.pi.infrastructus_ms.repositories.InfrastructureRepository;
 import tn.esprit.pi.infrastructus_ms.repositories.ReservationRepository;
 import tn.esprit.pi.infrastructus_ms.services.IReservationServiceImpl;
 import tn.starter.shared.common.dto.InfrastructureDTO;
 import tn.starter.shared.common.dto.ReservationDTO;
+
+import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -27,6 +31,9 @@ public class ReservationServiceImplTest {
     @Mock
     private ReservationMapper mapper;
 
+    @Mock
+    private InfrastructureRepository infrastructureRepository;
+
     @InjectMocks
     private IReservationServiceImpl reservationService;
 
@@ -36,7 +43,7 @@ public class ReservationServiceImplTest {
     private InfrastructureDTO infrastructureDTO;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
 
         infrastructure = Infrastructure.builder()
@@ -75,6 +82,19 @@ public class ReservationServiceImplTest {
         // Mock mapping behavior
         when(mapper.toEntity(any(ReservationDTO.class))).thenReturn(reservation);
         when(mapper.toDto(any(Reservation.class))).thenReturn(reservationDTO);
+
+        // Inject mocks into superclass fields if needed
+        Field mapperField = IReservationServiceImpl.class.getSuperclass().getDeclaredField("mapper");
+        mapperField.setAccessible(true);
+        mapperField.set(reservationService, mapper);
+
+        Field repositoryField = IReservationServiceImpl.class.getSuperclass().getDeclaredField("repository");
+        repositoryField.setAccessible(true);
+        repositoryField.set(reservationService, reservationRepository);
+
+        Field infraRepoField = IReservationServiceImpl.class.getDeclaredField("infrastructureRepository");
+        infraRepoField.setAccessible(true);
+        infraRepoField.set(reservationService, infrastructureRepository);
     }
 
     // CREATE
@@ -90,6 +110,7 @@ public class ReservationServiceImplTest {
     @Test
     void testFindById() {
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(mapper.toDto(reservation)).thenReturn(reservationDTO);
         ReservationDTO found = reservationService.retrieveById(1L);
         assertNotNull(found);
         assertEquals(1L, found.id());
@@ -121,8 +142,19 @@ public class ReservationServiceImplTest {
 
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
         when(reservationRepository.save(any())).thenReturn(updated);
-        when(mapper.toDto(updated)).thenReturn(updatedDTO);
-        when(mapper.toEntity(updatedDTO)).thenReturn(updated);
+        when(mapper.toDto(any(Reservation.class))).thenReturn(updatedDTO);
+        // FIX: Mock infrastructure lookup
+        when(infrastructureRepository.findById(1L)).thenReturn(Optional.of(infrastructure));
+
+        doAnswer(invocation -> {
+            ReservationDTO dto = invocation.getArgument(0);
+            Reservation entity = invocation.getArgument(1);
+            entity.setEmail(dto.email());
+            entity.setStartDate(dto.startDate());
+            entity.setEndDate(dto.endDate());
+            entity.setStatus(dto.status());
+            return null;
+        }).when(mapper).updateEntityFromDto(any(ReservationDTO.class), any(Reservation.class));
 
         ReservationDTO result = reservationService.update(updatedDTO);
         assertEquals("updated@example.com", result.email());

@@ -32,11 +32,10 @@ public class InfrastructureServiceImplTest {
     private InfrastructureDTO infra1, infra2;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
 
         infrastructure = Infrastructure.builder()
-                
                 .nom("Stade Olympique")
                 .type("Stade")
                 .localisation("Tunis")
@@ -59,51 +58,17 @@ public class InfrastructureServiceImplTest {
         );
 
         // Mock mapping behavior
-        when(mapper.toDto(any(Infrastructure.class))).thenReturn(infrastructureDTO);
+        when(mapper.toDto(any(Infrastructure.class))).thenReturn(infra1); // or infra2 as needed
         when(mapper.toEntity(any(InfrastructureDTO.class))).thenReturn(infrastructure);
-    }
 
-    @Test
-    void testFindByAvailability() {
-        when(infrastructureRepository.findByDisponible(true)).thenReturn(List.of(infrastructure));
-        when(mapper.toDto(infrastructure)).thenReturn(infra1);
+        // Inject the mapper and repository mocks into the superclass fields
+        java.lang.reflect.Field mapperField = IInfrastructureServiceImpl.class.getSuperclass().getDeclaredField("mapper");
+        mapperField.setAccessible(true);
+        mapperField.set(infrastructureService, mapper);
 
-        List<InfrastructureDTO> result = infrastructureService.findByAvailability(true);
-
-        assertEquals(1, result.size());
-        assertTrue(result.get(0).disponible());
-    }
-
-    @Test
-    void testFindByType() {
-        when(infrastructureRepository.findByType("Piscine")).thenReturn(List.of(infrastructure));
-        when(mapper.toDto(infrastructure)).thenReturn(infra2);
-
-        List<InfrastructureDTO> result = infrastructureService.findByType("Piscine");
-
-        assertEquals(1, result.size());
-        assertEquals("Piscine", result.get(0).type());
-    }
-
-    @Test
-    void testSearchByName() {
-        when(infrastructureRepository.findByNomContaining("Stade")).thenReturn(List.of(infrastructure));
-        when(mapper.toDto(infrastructure)).thenReturn(infra1);
-
-        List<InfrastructureDTO> result = infrastructureService.searchByName("Stade");
-
-        assertFalse(result.isEmpty());
-        assertTrue(result.get(0).nom().contains("Stade"));
-    }
-
-    @Test
-    void testSearchByLocation() {
-        when(infrastructureRepository.findByLocalisationContaining("Sfax")).thenReturn(List.of(infrastructure));
-        when(mapper.toDto(infrastructure)).thenReturn(infra2);
-
-        List<InfrastructureDTO> result = infrastructureService.searchByLocation("Sfax");
-
-        assertEquals("Sfax", result.get(0).localisation());
+        java.lang.reflect.Field repositoryField = IInfrastructureServiceImpl.class.getSuperclass().getDeclaredField("repository");
+        repositoryField.setAccessible(true);
+        repositoryField.set(infrastructureService, infrastructureRepository);
     }
 
     // CREATE
@@ -175,9 +140,55 @@ public class InfrastructureServiceImplTest {
     @Test
     void testFindAll() {
         when(infrastructureRepository.findAll()).thenReturn(List.of(infrastructure));
-        when(mapper.toDto(infrastructure)).thenReturn(infrastructureDTO);
+        when(mapper.toListDto(List.of(infrastructure))).thenReturn(List.of(infrastructureDTO));
 
         List<InfrastructureDTO> result = infrastructureService.retrieveAll();
         assertEquals(1, result.size());
+        assertEquals("Stade Olympique", result.get(0).nom());
+    }
+
+    @Test
+    void testFindByAvailability() {
+        when(infrastructureRepository.findByDisponible(true)).thenReturn(List.of(infrastructure));
+        when(mapper.toListDto(List.of(infrastructure))).thenReturn(List.of(infra1));
+
+        List<InfrastructureDTO> result = infrastructureService.findByAvailability(true);
+
+        assertEquals(1, result.size());
+        assertTrue(result.get(0).disponible());
+    }
+
+    @Test
+    void testFindByType() {
+        infrastructure.setType("Piscine");
+        when(infrastructureRepository.findByType("Piscine")).thenReturn(List.of(infrastructure));
+        when(mapper.toListDto(List.of(infrastructure))).thenReturn(List.of(infra2));
+
+        List<InfrastructureDTO> result = infrastructureService.findByType("Piscine");
+
+        assertEquals(1, result.size());
+        assertEquals("Piscine", result.get(0).type());
+    }
+
+    @Test
+    void testSearchByName() {
+        when(infrastructureRepository.findByNomContaining("Stade")).thenReturn(List.of(infrastructure));
+        when(mapper.toListDto(List.of(infrastructure))).thenReturn(List.of(infra1));
+
+        List<InfrastructureDTO> result = infrastructureService.searchByName("Stade");
+
+        assertFalse(result.isEmpty());
+        assertTrue(result.get(0).nom().contains("Stade"));
+    }
+
+    @Test
+    void testSearchByLocation() {
+        infrastructure.setLocalisation("Sfax");
+        when(infrastructureRepository.findByLocalisationContaining("Sfax")).thenReturn(List.of(infrastructure));
+        when(mapper.toListDto(List.of(infrastructure))).thenReturn(List.of(infra2));
+
+        List<InfrastructureDTO> result = infrastructureService.searchByLocation("Sfax");
+
+        assertEquals("Sfax", result.get(0).localisation());
     }
 }

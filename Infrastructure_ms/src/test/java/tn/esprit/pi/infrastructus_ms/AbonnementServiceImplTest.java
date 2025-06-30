@@ -32,7 +32,7 @@ public class AbonnementServiceImplTest {
     private AbonnementDTO abonnementDTO;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
 
         abonnement = new Abonnement();
@@ -55,6 +55,16 @@ public class AbonnementServiceImplTest {
         // Mock the mapper behavior
         when(abonnementMapper.toEntity(any(AbonnementDTO.class))).thenReturn(abonnement);
         when(abonnementMapper.toDto(any(Abonnement.class))).thenReturn(abonnementDTO);
+
+        // Inject the mapper mock into the superclass field
+        java.lang.reflect.Field mapperField = IAbonnementServiceImpl.class.getSuperclass().getDeclaredField("mapper");
+        mapperField.setAccessible(true);
+        mapperField.set(abonnementService, abonnementMapper);
+
+        // Inject the repository mock into the superclass field
+        java.lang.reflect.Field repositoryField = IAbonnementServiceImpl.class.getSuperclass().getDeclaredField("repository");
+        repositoryField.setAccessible(true);
+        repositoryField.set(abonnementService, abonnementRepository);
     }
 
     @Test
@@ -103,7 +113,16 @@ public class AbonnementServiceImplTest {
 
         when(abonnementRepository.findById(1L)).thenReturn(Optional.of(abonnement));
         when(abonnementRepository.save(any())).thenReturn(updated);
-        when(abonnementMapper.toEntity(any(AbonnementDTO.class))).thenReturn(updated);
+        doAnswer(invocation -> {
+            AbonnementDTO dto = invocation.getArgument(0);
+            Abonnement entity = invocation.getArgument(1);
+            entity.setEmail(dto.email());
+            entity.setStartDate(dto.startDate());
+            entity.setEndDate(dto.endDate());
+            entity.setType(dto.type());
+            entity.setActive(true);
+            return null;
+        }).when(abonnementMapper).updateEntityFromDto(any(AbonnementDTO.class), any(Abonnement.class));
         when(abonnementMapper.toDto(any(Abonnement.class))).thenReturn(updatedDTO);
 
         AbonnementDTO result = abonnementService.update(updatedDTO);
@@ -112,7 +131,7 @@ public class AbonnementServiceImplTest {
         assertEquals(AbonnementType.BRONZE, result.type());
         verify(abonnementRepository, times(1)).findById(1L);
         verify(abonnementRepository, times(1)).save(any());
-        verify(abonnementMapper, atLeastOnce()).toEntity(any(AbonnementDTO.class));
+        verify(abonnementMapper, atLeastOnce()).updateEntityFromDto(any(AbonnementDTO.class), any(Abonnement.class));
         verify(abonnementMapper, atLeastOnce()).toDto(any(Abonnement.class));
     }
 
@@ -129,26 +148,26 @@ public class AbonnementServiceImplTest {
     @Test
     void testFindByEmail() {
         when(abonnementRepository.findByEmail("user@example.com")).thenReturn(List.of(abonnement));
-        when(abonnementMapper.toDto(any(Abonnement.class))).thenReturn(abonnementDTO);
+        when(abonnementMapper.toListDto(List.of(abonnement))).thenReturn(List.of(abonnementDTO));
 
         List<AbonnementDTO> result = abonnementService.findByEmail("user@example.com");
 
         assertEquals(1, result.size());
         assertEquals("user@example.com", result.get(0).email());
         verify(abonnementRepository, times(1)).findByEmail("user@example.com");
-        verify(abonnementMapper, atLeastOnce()).toDto(any(Abonnement.class));
+        verify(abonnementMapper, times(1)).toListDto(List.of(abonnement));
     }
 
     @Test
     void testFindByType() {
         when(abonnementRepository.findByType(AbonnementType.GOLD)).thenReturn(List.of(abonnement));
-        when(abonnementMapper.toDto(any(Abonnement.class))).thenReturn(abonnementDTO);
+        when(abonnementMapper.toListDto(List.of(abonnement))).thenReturn(List.of(abonnementDTO));
 
         List<AbonnementDTO> result = abonnementService.findByType(AbonnementType.GOLD);
 
         assertEquals(1, result.size());
         assertEquals(AbonnementType.GOLD, result.get(0).type());
         verify(abonnementRepository, times(1)).findByType(AbonnementType.GOLD);
-        verify(abonnementMapper, atLeastOnce()).toDto(any(Abonnement.class));
+        verify(abonnementMapper, times(1)).toListDto(List.of(abonnement));
     }
 }

@@ -1,6 +1,5 @@
 package tn.esprit.pi.infrastructus_ms.services;
 import tn.esprit.pi.infrastructus_ms.entities.Infrastructure;
-import tn.esprit.pi.infrastructus_ms.exception.ResourceNotFoundException;
 import tn.esprit.pi.infrastructus_ms.mappers.InfrastructureMapper;
 import tn.esprit.pi.infrastructus_ms.repositories.InfrastructureRepository;
 import tn.starter.shared.common.dto.InfrastructureDTO;
