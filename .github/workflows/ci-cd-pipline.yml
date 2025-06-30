@@ -146,5 +146,11 @@ jobs:
       - name: Login to Nexus Docker Registry via ngrok
         run: echo "${{ secrets.NEXUS_PASSWORD }}" | docker login ${{ secrets.NGROK_URL }} -u ${{ secrets.NEXUS_USERNAME }} --password-stdin
 
+      - name: Install Docker Compose
+        run: |
+          sudo curl -L "https://github.com/docker/compose/releases/download/v2.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+          sudo chmod +x /usr/local/bin/docker-compose
+          docker-compose version
+
       - name: Run Docker Compose
         run: docker-compose up -d
