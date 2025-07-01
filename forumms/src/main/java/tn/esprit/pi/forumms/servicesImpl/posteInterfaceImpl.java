@@ -17,8 +17,6 @@ import java.util.Map;
 import java.util.Optional;
 
 @Service
-//@RequiredArgsConstructor
-//@Slf4j
 public class posteInterfaceImpl implements posteInterface {
     private final posteRepository posteRepository;
     private final commentaireRepository commentaireRepository;

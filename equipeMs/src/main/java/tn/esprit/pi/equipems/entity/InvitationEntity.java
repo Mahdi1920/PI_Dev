@@ -1,6 +1,5 @@
 package tn.esprit.pi.equipems.entity;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.mongodb.core.mapping.Document;

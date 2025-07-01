@@ -8,8 +8,6 @@ import java.util.List;
 
 @Builder
 @Entity
-//@Getter
-//@Setter
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
