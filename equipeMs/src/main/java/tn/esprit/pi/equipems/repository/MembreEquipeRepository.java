@@ -6,7 +6,6 @@ import tn.starter.shared.common.enums.Status;
 import tn.starter.shared.mongo.repositories.BaseRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface MembreEquipeRepository extends BaseRepository<MembreEquipeEntity, String> {
 

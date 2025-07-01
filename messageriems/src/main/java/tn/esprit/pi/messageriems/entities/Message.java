@@ -1,7 +1,5 @@
 package tn.esprit.pi.messageriems.entities;
 
-import jakarta.persistence.*;
-import lombok.*;
 import org.antlr.v4.runtime.misc.NotNull;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,8 +12,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import lombok.experimental.FieldDefaults;
-import org.antlr.v4.runtime.misc.NotNull;
 
 
 @Getter

@@ -1,7 +1,6 @@
 package tn.esprit.pi.sponsorms.mappers;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import tn.esprit.pi.sponsorms.entities.Event;
 import tn.starter.shared.common.dto.EventDTO;

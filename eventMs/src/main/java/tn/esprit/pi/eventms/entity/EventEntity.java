@@ -6,8 +6,6 @@ import jakarta.persistence.Entity;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import tn.starter.shared.jpa.entities.BaseEntity;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalDateTime;
 
 @Entity

@@ -10,25 +10,40 @@ services:
       - mongodb-pi:/data/db
     networks:
       - pi
+  mysqldb:
+    image: mysql:8.0
+    container_name: mysqldb
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=
+      - MYSQL_ALLOW_EMPTY_PASSWORD=true
+      - MYSQL_DATABASE=StreetLeague
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysqldb-pi:/var/lib/mysql
+    networks:
+      - pi
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.5
     container_name: keycloak-pi
     ports:
-      - "9090:8080"
+      - "8080:8080"
     environment:
       - KEYCLOAK_ADMIN=admin
       - KEYCLOAK_ADMIN_PASSWORD=admin
-      - KC_DB=postgres
-      - KC_DB_URL=jdbc:postgresql://postgres:5432/keycloak
-      - KC_DB_USERNAME=keycloak
-      - KC_DB_PASSWORD=keycloak
+      #- KC_DB=postgres
+      #- KC_DB_URL=jdbc:postgresql://postgres:5432/keycloak
+      #- KC_DB_USERNAME=keycloak
+      #- KC_DB_PASSWORD=keycloak
     command: start-dev
-    depends_on:
-      - postgres
+    #volumes:
+      #- keycloak_data:/opt/keycloak/data
     networks:
       - pi
+
   config-server:
-    image: mchabbouh/config-server:1.0
+    image: ${NGROK_URL}/config-server:1.0
     container_name: config-server
     restart: always
     ports:
@@ -46,7 +61,7 @@ services:
   discovery-server:
     depends_on:
       - config-server
-    image: mchabbouh/discovery-server:1.0
+    image: ${NGROK_URL}/discovery-server:1.0
     container_name: discovery-server
     restart: always
     ports:
@@ -56,7 +71,7 @@ services:
     networks:
       - pi
   gateway-api:
-    image: mchabbouh/gateway-api:1.0
+    image: ${NGROK_URL}/gateway-api:1.0
     container_name: gateway-api
     restart: always
     ports:
@@ -74,7 +89,7 @@ services:
       - gateway-api
       - mongodb
       - keycloak
-    image: mchabbouh/sponsor-ms:1.0
+    image: ${NGROK_URL}/sponsor-ms:1.0
     container_name: sponsor-ms
     restart: always
     ports:
@@ -96,19 +111,193 @@ services:
       - pi
     stdin_open: true
     tty: true
-  postgres:
-      image: postgres:15
-      container_name: postgres
-      ports:
-        - "5432:5432"
-      environment:
-        - POSTGRES_DB=keycloak
-        - POSTGRES_USER=keycloak
-        - POSTGRES_PASSWORD=keycloak
-      volumes:
-        - postgres_data-pi:/var/lib/postgresql/data
-      networks:
-        - pi
+  product-ms:
+    depends_on:
+      - config-server
+      - discovery-server
+      - gateway-api
+      - mysqldb
+      - keycloak
+    image: ${NGROK_URL}/product-ms:1.0
+    container_name: product-ms
+    restart: always
+    ports:
+      - "8086:8086"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888/
+      - spring.security.oauth2.resourceserver.jwt.issuer-uri=http://keycloak-pi:8080/realms/streetleague
+      - spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://keycloak-pi:8080/realms/streetleague/protocol/openid-connect/certs
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/StreetLeague?createDatabaseIfNotExist=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    volumes:
+      - product-ms-pi:/app/data/product-ms
+    networks:
+      - pi
+  reclamation-ms:
+    depends_on:
+      - config-server
+      - discovery-server
+      - gateway-api
+      - mongodb
+      - keycloak
+    image: ${NGROK_URL}/reclamation-ms:1.0
+    container_name: reclamation-ms
+    restart: always
+    ports:
+      - "8087:8087"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/StreetLeague
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888/
+      - spring.security.oauth2.resourceserver.jwt.issuer-uri=http://keycloak-pi:8080/realms/streetleague
+      - spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://keycloak-pi:8080/realms/streetleague/protocol/openid-connect/certs
+    volumes:
+      - reclamation-ms-pi:/app/data/reclamation-ms
+    networks:
+      - pi
+  forumms:
+    depends_on:
+      - config-server
+      - discovery-server
+      - gateway-api
+      - mysqldb
+      - keycloak
+    image: ${NGROK_URL}/forumms:1.0
+    container_name: forumms
+    restart: always
+    ports:
+      - "8085:8085"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888/
+      - spring.security.oauth2.resourceserver.jwt.issuer-uri=http://keycloak-pi:8080/realms/streetleague
+      - spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://keycloak-pi:8080/realms/streetleague/protocol/openid-connect/certs
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/StreetLeague?createDatabaseIfNotExist=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    volumes:
+      - forumms-pi:/app/data/forumms
+    networks:
+      - pi
+  messageriems:
+    depends_on:
+      - config-server
+      - discovery-server
+      - gateway-api
+      - mysqldb
+      - keycloak
+    image: ${NGROK_URL}/messageriems:1.0
+    container_name: messageriems
+    restart: always
+    ports:
+      - "8084:8084"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888/
+      - spring.security.oauth2.resourceserver.jwt.issuer-uri=http://keycloak-pi:8080/realms/streetleague
+      - spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://keycloak-pi:8080/realms/streetleague/protocol/openid-connect/certs
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/StreetLeague?createDatabaseIfNotExist=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    volumes:
+      - messageriems-pi:/app/data/messageriems
+    networks:
+      - pi
+  equipe-ms:
+    depends_on:
+      - config-server
+      - discovery-server
+      - gateway-api
+      - mongodb
+      - keycloak
+    image: ${NGROK_URL}/equipe-ms:1.0
+    container_name: equipe-ms
+    restart: always
+    ports:
+      - "8091:8091"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888/
+      - spring.security.oauth2.resourceserver.jwt.issuer-uri=http://keycloak-pi:8080/realms/streetleague
+      - spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://keycloak-pi:8080/realms/streetleague/protocol/openid-connect/certs
+    volumes:
+      - equipe-ms-pi:/app/data/equipe-ms
+    networks:
+      - pi
+  event-ms:
+    depends_on:
+      - config-server
+      - discovery-server
+      - gateway-api
+      - mysqldb
+      - keycloak
+    image: ${NGROK_URL}/event-ms:1.0
+    container_name: event-ms
+    restart: always
+    ports:
+      - "8092:8092"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888/
+      - spring.security.oauth2.resourceserver.jwt.issuer-uri=http://keycloak-pi:8080/realms/streetleague
+      - spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://keycloak-pi:8080/realms/streetleague/protocol/openid-connect/certs
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/StreetLeague?createDatabaseIfNotExist=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    volumes:
+      - event-ms-pi:/app/data/event-ms
+    networks:
+      - pi
+  infrastructure-ms:
+    depends_on:
+      - config-server
+      - discovery-server
+      - gateway-api
+      - mysqldb
+      - keycloak
+    image: ${NGROK_URL}/infrastructure-ms:1.0
+    container_name: infrastructure-ms
+    restart: always
+    ports:
+      - "8090:8090"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888/
+      - spring.security.oauth2.resourceserver.jwt.issuer-uri=http://keycloak-pi:8080/realms/streetleague
+      - spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://keycloak-pi:8080/realms/streetleague/protocol/openid-connect/certs
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/StreetLeague?createDatabaseIfNotExist=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    volumes:
+      - infrastructure-ms-pi:/app/data/infrastructure-ms
+    networks:
+      - pi
+  
+  #postgres:
+  #  image: postgres:15
+  #  container_name: postgres
+  #  ports:
+  #    - "5432:5432"
+  #  environment:
+  #    - POSTGRES_DB=keycloak
+  #    - POSTGRES_USER=keycloak
+  #    - POSTGRES_PASSWORD=keycloak
+  #  volumes:
+  #    - postgres_data-pi:/var/lib/postgresql/data
+  #  networks:
+  #    - pi
 volumes:
   mongodb-pi:
   sponsor-ms-pi:
@@ -116,5 +305,14 @@ volumes:
   discovery-server-pi:
   config-server-pi:
   postgres_data-pi:
+  product-ms-pi:
+  reclamation-ms-pi:
+  forumms-pi:
+  messageriems-pi:
+  equipe-ms-pi:
+  event-ms-pi:
+  infrastructure-ms-pi:
+  mysqldb-pi:
+  keycloak_data:
 networks:
   pi:

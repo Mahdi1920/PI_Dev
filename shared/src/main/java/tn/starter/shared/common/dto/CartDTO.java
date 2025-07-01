@@ -1,6 +1,5 @@
 package tn.starter.shared.common.dto;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
 

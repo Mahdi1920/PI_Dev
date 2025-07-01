@@ -1,10 +1,8 @@
 package tn.esprit.pi.forumms.entities;
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import tn.starter.shared.jpa.entities.BaseEntity;
 
 @Builder
 @Entity

@@ -1,22 +1,15 @@
 package tn.esprit.pi.forumms.controllers;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import tn.esprit.pi.forumms.entities.Post;
 import tn.esprit.pi.forumms.entities.ReportType;
 import tn.esprit.pi.forumms.servicesImpl.posteInterfaceImpl;
-import tn.esprit.pi.forumms.servicesInterfaces.posteInterface;
-import tn.starter.shared.jpa.controllers.GenericController;
 
 import java.util.List;
-import java.util.Optional;
 
-//@RequiredArgsConstructor
 @RestController
 @RequestMapping("api/posts")
-//@CrossOrigin(origins = "http://localhost:4200")
 public class posteController
 {
     private final posteInterfaceImpl postServiceImpl;
@@ -109,4 +102,3 @@ public class posteController
 
 
 }
-

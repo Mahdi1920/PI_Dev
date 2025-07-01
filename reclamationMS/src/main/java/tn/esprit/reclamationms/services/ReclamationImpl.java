@@ -4,8 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tn.esprit.reclamationms.entities.Reclamation;
-import tn.esprit.reclamationms.mappers.ReclamationMapper;
-import tn.esprit.reclamationms.repositories.ReclamationRepository;
 import tn.starter.shared.common.dto.ReclamationDTO;
 import tn.starter.shared.common.utils.EmailService;
 import tn.starter.shared.common.utils.KeycloakUtils;

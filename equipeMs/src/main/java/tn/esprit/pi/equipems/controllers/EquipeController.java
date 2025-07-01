@@ -10,8 +10,6 @@ import tn.starter.shared.common.enums.Position;
 import tn.starter.shared.common.enums.TypeEquipe;
 import tn.starter.shared.mongo.controllers.GenericController;
 import org.springframework.http.ResponseEntity;
-import tn.starter.shared.common.utils.KeycloakUtils;
-
 import java.util.List;
 
 
@@ -21,8 +19,6 @@ import java.util.List;
 public class EquipeController extends GenericController<EquipeDTO, String> {
 
     private final EquipeService equipeService;
-    private final KeycloakUtils keycloakUtils;
-
     // Récupérer adminId par equipeId
     @GetMapping("/{equipeId}/admin")
     public ResponseEntity<String> getAdminId(@PathVariable String equipeId) {

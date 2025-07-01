@@ -2,15 +2,12 @@ package tn.esprit.pi.forumms.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
-import lombok.experimental.FieldDefaults;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Builder
 @Entity
-//@Getter
-//@Setter
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor

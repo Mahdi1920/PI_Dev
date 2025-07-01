@@ -1,6 +1,5 @@
 package tn.esprit.pi.eventms.controllers;
 
-import com.fasterxml.jackson.databind.deser.DataFormatReaders;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,7 +8,6 @@ import tn.esprit.pi.eventms.entity.MatchEntity;
 import tn.esprit.pi.eventms.services.MatchService;
 import tn.starter.shared.common.dto.EquipeDTO;
 import tn.starter.shared.common.dto.MatchDTO;
-import tn.starter.shared.common.dto.TournoiDTO;
 import tn.starter.shared.jpa.controllers.GenericController;
 
 import java.util.List;

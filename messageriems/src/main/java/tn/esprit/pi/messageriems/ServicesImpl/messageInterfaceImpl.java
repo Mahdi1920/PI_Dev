@@ -1,8 +1,6 @@
 package tn.esprit.pi.messageriems.ServicesImpl;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tn.esprit.pi.messageriems.entities.Message;
