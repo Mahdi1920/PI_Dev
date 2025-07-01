@@ -1,14 +1,9 @@
 package tn.esprit.pi.forumms.controllers;
-import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import tn.esprit.pi.forumms.entities.Commentaire;
 import tn.esprit.pi.forumms.servicesInterfaces.commentaireInterface;
-//import tn.starter.shared.common.dto.CommentaireDTO;
-import tn.starter.shared.jpa.controllers.GenericController;
-
 import java.util.List;
 
 //@RequiredArgsConstructor

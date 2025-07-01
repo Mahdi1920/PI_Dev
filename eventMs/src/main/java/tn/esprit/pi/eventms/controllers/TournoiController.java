@@ -1,7 +1,6 @@
 package tn.esprit.pi.eventms.controllers;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi.eventms.entity.MatchEntity;

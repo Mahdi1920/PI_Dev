@@ -3,7 +3,6 @@ package tn.esprit.pi.eventms.services;
 import tn.esprit.pi.eventms.entity.MatchEntity;
 import tn.starter.shared.common.dto.EquipeDTO;
 import tn.starter.shared.common.dto.MatchDTO;
-import tn.starter.shared.common.dto.TournoiDTO;
 import tn.starter.shared.jpa.services.IGenericService;
 
 import java.time.LocalDateTime;

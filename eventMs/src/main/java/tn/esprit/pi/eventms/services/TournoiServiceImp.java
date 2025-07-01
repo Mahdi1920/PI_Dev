@@ -1,7 +1,6 @@
 package tn.esprit.pi.eventms.services;
 import java.util.Random;
 import java.util.Set;
-import java.util.HashSet;
 import java.util.stream.Collectors;
 
 import lombok.RequiredArgsConstructor;

@@ -11,7 +11,6 @@ import tn.esprit.pi.forumms.servicesInterfaces.posteInterface;
 import tn.starter.shared.jpa.controllers.GenericController;
 
 import java.util.List;
-import java.util.Optional;
 
 //@RequiredArgsConstructor
 @RestController
@@ -109,4 +108,3 @@ public class posteController
 
 
 }
-

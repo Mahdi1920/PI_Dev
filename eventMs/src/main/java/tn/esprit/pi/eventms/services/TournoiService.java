@@ -1,7 +1,6 @@
 package tn.esprit.pi.eventms.services;
 
 import tn.esprit.pi.eventms.entity.MatchEntity;
-import tn.starter.shared.common.dto.EventDTO;
 import tn.starter.shared.common.dto.TournoiDTO;
 import tn.starter.shared.jpa.services.IGenericService;
 

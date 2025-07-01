@@ -1,8 +1,6 @@
 package tn.esprit.pi.forumms.servicesImpl;
 
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import tn.esprit.pi.forumms.entities.Post;
@@ -10,8 +8,6 @@ import tn.esprit.pi.forumms.entities.ReportType;
 import tn.esprit.pi.forumms.repositories.commentaireRepository;
 import tn.esprit.pi.forumms.repositories.posteRepository;
 import tn.esprit.pi.forumms.servicesInterfaces.posteInterface;
-import tn.starter.shared.common.dto.PosteDTO;
-import tn.starter.shared.jpa.services.IGenericServiceImpl;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 

@@ -15,8 +15,6 @@ import tn.esprit.pi.equipems.repository.InvitationRepository;
 import tn.esprit.pi.equipems.entity.InvitationEntity;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 

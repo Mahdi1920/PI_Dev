@@ -1,8 +1,6 @@
 package tn.esprit.pi.messageriems.servicesInterfaces;
-import tn.esprit.pi.messageriems.entities.Message;
-import tn.starter.shared.common.dto.MessageDTO;
-import tn.starter.shared.mongo.services.IGenericService;
 
+import tn.esprit.pi.messageriems.entities.Message;
 import java.util.List;
 
 public interface messageInterface {

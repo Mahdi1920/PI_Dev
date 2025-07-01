@@ -4,8 +4,6 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import tn.esprit.productms.entity.LineCart;
-import tn.esprit.productms.repository.CartRepository;
-import tn.esprit.productms.repository.ProduitRepository;
 import tn.starter.shared.common.dto.LineCartDTO;
 import tn.starter.shared.common.mappers.GenericMapper;
 

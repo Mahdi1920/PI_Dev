@@ -1,7 +1,6 @@
 package tn.starter.shared.common.dto;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.OneToMany;
+
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
