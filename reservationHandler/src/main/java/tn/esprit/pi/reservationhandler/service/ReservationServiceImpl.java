@@ -31,14 +31,11 @@ public class ReservationServiceImpl implements ReservationService {
     public ReservationResponse createReservation(ReservationCreateRequest request, String userId, String userEmail) {
         log.info("Creating reservation for user {} and event {}", userId, request.getEventId());
 
-        // Step 1: Validate event existence
-        EventDTO event = validateEventExists(request.getEventId());
-        
-        // Step 2: Create and save reservation with PENDING status
-        Reservation reservation = createReservationEntity(request, userId, userEmail, event);
+        // Create and save reservation with PENDING status (no validation)
+        Reservation reservation = createReservationEntityWithoutValidation(request, userId, userEmail);
         Reservation savedReservation = reservationRepository.save(reservation);
 
-        // Step 3: Publish Kafka event for PENDING reservation
+        // Publish Kafka event for PENDING reservation
         publishReservationCreatedEvent(savedReservation);
 
         log.info("Successfully created pending reservation with ID: {}", savedReservation.getId());
@@ -132,8 +129,27 @@ public class ReservationServiceImpl implements ReservationService {
                 .build();
     }
 
+    private Reservation createReservationEntityWithoutValidation(ReservationCreateRequest request, String userId, String userEmail) {
+        return Reservation.builder()
+                .eventId(request.getEventId())
+                .userId(userId)
+                .seatCount(request.getSeatCount())
+                .status(ReservationStatus.PENDING) // Start with PENDING status
+                .userEmail(userEmail)
+                .eventName("Event-" + request.getEventId()) // Default event name without validation
+                .eventDate(LocalDateTime.now().plusDays(30)) // Default event date
+                .totalPrice(calculateTotalPriceWithoutEvent(request.getSeatCount())) // Calculate price without event data
+                .build();
+    }
+
     private Double calculateTotalPrice(Integer seatCount, EventDTO event) {
         // Use default price since EventDTO doesn't have price field
+        double pricePerSeat = 50.0; // Default price per seat
+        return pricePerSeat * seatCount;
+    }
+
+    private Double calculateTotalPriceWithoutEvent(Integer seatCount) {
+        // Default price per seat when no event validation is performed
         double pricePerSeat = 50.0; // Default price per seat
         return pricePerSeat * seatCount;
     }
