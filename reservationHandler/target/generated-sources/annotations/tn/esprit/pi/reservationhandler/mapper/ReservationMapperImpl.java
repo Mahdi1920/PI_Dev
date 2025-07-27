@@ -7,7 +7,7 @@ import tn.esprit.pi.reservationhandler.entities.Reservation;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-07-01T17:20:55+0100",
+    date = "2025-07-27T02:52:23+0100",
     comments = "version: 1.6.3, compiler: javac, environment: Java 17.0.8 (Oracle Corporation)"
 )
 @Component
