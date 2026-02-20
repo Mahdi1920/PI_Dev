@@ -17,6 +17,9 @@
         <option value="$PROJECT_DIR$/paymentMs/pom.xml" />
         <option value="$PROJECT_DIR$/equipeMs/pom.xml" />
         <option value="$PROJECT_DIR$/eventMs/pom.xml" />
+        <option value="$PROJECT_DIR$/reservationReader/pom.xml" />
+        <option value="$PROJECT_DIR$/reservationHandler/pom.xml" />
+        <option value="$PROJECT_DIR$/reservationDataSync/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">

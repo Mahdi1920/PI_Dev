@@ -1,0 +1,8 @@
+tn\esprit\pi\reservationdatasync\document\ReservationDocument$ReservationDocumentBuilder.class
+tn\esprit\pi\reservationdatasync\service\ReservationEventConsumer.class
+tn\esprit\pi\reservationdatasync\dto\ReservationEvent$ReservationEventBuilder.class
+tn\esprit\pi\reservationdatasync\repository\ReservationRepository.class
+tn\esprit\pi\reservationdatasync\dto\ReservationEvent.class
+tn\esprit\pi\reservationdatasync\config\KafkaConsumerConfig.class
+tn\esprit\pi\reservationdatasync\document\ReservationDocument.class
+tn\esprit\pi\reservationdatasync\ReservationDataSyncApplication.class

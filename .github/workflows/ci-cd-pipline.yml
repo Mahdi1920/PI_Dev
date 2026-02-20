@@ -3,8 +3,7 @@ name: CI/CD Pipeline
 on:
   push:
     branches:
-      - main
-      - mahdi2
+      - sayfx
 
 jobs:
   test-and-sonar:
@@ -29,14 +28,10 @@ jobs:
       # Run tests for all modules (add/remove as needed)
       - name: Run Unit Tests for all modules
         run: |
-          mvn test -f sponsorMs/pom.xml
-          mvn test -f forumms/pom.xml
-          mvn test -f messageriems/pom.xml
-          mvn test -f reclamationMS/pom.xml
-          mvn test -f productMS/pom.xml
-          mvn test -f Infrastructure_ms/pom.xml
-          mvn test -f equipeMs/pom.xml
-          mvn test -f eventMs/pom.xml
+          mvn test -f reservationDataSync/pom.xml
+          mvn test -f reservationReader/pom.xml
+          mvn test -f reservationHandler/pom.xml
+          
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
@@ -99,11 +94,8 @@ jobs:
           docker build -t mchabbouh/sponsor-ms:1.0 ./sponsorMs
           docker build -t omarito47/product-ms:1.0 ./productMS
           docker build -t omarito47/reclamation-ms:1.0 ./reclamationMS
-          docker build -t garfa/equipe-ms:1.0 ./equipeMs
-          docker build -t garfa/event-ms:1.0 ./eventMs
-          docker build -t sabrinealoui/forumms:1.0 ./forumms
-          docker build -t sabrinealoui/messageriems:1.0 ./messageriems
-          docker build -t chaymaa354/infrastructure-ms:1.0 ./Infrastructure_ms
+          docker build -t garfa/equipe-ms:1.0 ./reservationReader
+          docker build -t garfa/event-ms:1.0 ./reservationHandler
       
       # Tag images for Nexus/ngrok
       - name: Tag Docker Images for Nexus
@@ -129,14 +121,10 @@ jobs:
           docker push ${{ secrets.NGROK_URL }}/config-server:1.0
           docker push ${{ secrets.NGROK_URL }}/discovery-server:1.0
           docker push ${{ secrets.NGROK_URL }}/gateway-api:1.0
-          docker push ${{ secrets.NGROK_URL }}/sponsor-ms:1.0
-          docker push ${{ secrets.NGROK_URL }}/product-ms:1.0
-          docker push ${{ secrets.NGROK_URL }}/reclamation-ms:1.0
-          docker push ${{ secrets.NGROK_URL }}/equipe-ms:1.0
-          docker push ${{ secrets.NGROK_URL }}/event-ms:1.0
-          docker push ${{ secrets.NGROK_URL }}/forumms:1.0
-          docker push ${{ secrets.NGROK_URL }}/messageriems:1.0
-          docker push ${{ secrets.NGROK_URL }}/infrastructure-ms:1.0    
+          docker push ${{ secrets.NGROK_URL }}/reservationHandler:1.0
+          docker push ${{ secrets.NGROK_URL }}/reservationReader:1.0
+          docker push ${{  secrets.NGROK_URL }}/reservationDataSync:1.0
+      
 
   run-docker-compose:
     needs: build-and-docker-push
