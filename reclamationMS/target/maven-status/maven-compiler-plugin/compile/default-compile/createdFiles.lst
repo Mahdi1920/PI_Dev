@@ -1,9 +1,0 @@
-tn\esprit\reclamationms\services\IReclamationInterface.class
-tn\esprit\reclamationms\ReclamationMsApplication.class
-tn\esprit\reclamationms\repositories\ReclamationRepository.class
-tn\esprit\reclamationms\mappers\ReclamationMapperImpl.class
-tn\esprit\reclamationms\services\ReclamationImpl.class
-tn\esprit\reclamationms\controllers\ReclamationController.class
-tn\esprit\reclamationms\mappers\ReclamationMapper.class
-tn\esprit\reclamationms\entities\Reclamation$ReclamationBuilder.class
-tn\esprit\reclamationms\entities\Reclamation.class
