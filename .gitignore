@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Local-only configuration and frontend worktrees
+/config/
+/frontend/
 
 # Java / Maven
 **/target/
